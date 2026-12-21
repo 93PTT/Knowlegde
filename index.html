@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16252d">
+<title>Knowledge</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { width: 100%; min-height: 100%; margin: 0; }
+  body {
+    min-height: 100svh;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #fff;
+    background: #192830 url("nen.png") center / cover no-repeat fixed;
+  }
+  body::before { content: ""; position: fixed; inset: 0; background: linear-gradient(160deg, rgba(10,20,28,.32), rgba(10,20,28,.56)); }
+  .screen {
+    position: relative;
+    z-index: 1;
+    min-height: 100svh;
+    padding: max(22px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+  }
+  .panel {
+    width: min(100%, 350px);
+    padding: 27px 20px 23px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 30px;
+    background: rgba(24, 42, 50, .48);
+    box-shadow: 0 22px 60px rgba(0,0,0,.28);
+    -webkit-backdrop-filter: blur(13px);
+    backdrop-filter: blur(13px);
+  }
+  header { text-align: center; margin-bottom: 23px; }
+  .eyebrow { margin: 0 0 5px; color: rgba(255,255,255,.72); font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+  h1 { margin: 0; font-size: 27px; line-height: 1.15; letter-spacing: -.04em; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+  .tile {
+    min-height: 145px; padding: 17px 10px 15px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px;
+    color: white; text-decoration: none; text-align: center;
+    border: 1px solid rgba(255,255,255,.23); border-radius: 23px;
+    background: linear-gradient(145deg, rgba(255,255,255,.19), rgba(255,255,255,.07));
+    box-shadow: 0 9px 20px rgba(0,0,0,.16);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .14s ease, background .14s ease;
+  }
+  .tile:active { transform: scale(.96); background: rgba(255,255,255,.24); }
+  .icon { width: 68px; height: 68px; display: grid; place-items: center; border-radius: 20px; font-size: 34px; background: rgba(255,255,255,.17); box-shadow: inset 0 1px rgba(255,255,255,.2); }
+  .logo { width: 84px; height: 84px; object-fit: contain; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+  .label { font-size: 15px; font-weight: 650; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  @media (max-height: 700px) { .panel { padding: 20px 17px; } header { margin-bottom: 16px; } .tile { min-height: 125px; } .icon { width: 58px; height: 58px; font-size: 29px; } .logo { width: 70px; height: 70px; } }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <section class="panel" aria-label="Chọn chế độ học">
+      <nav class="grid" aria-label="Các chế độ học">
+        <a class="tile" href="#finance"><img class="logo" src="taichinh.png" alt=""><span class="label">Tài chính</span></a>
+        <a class="tile" href="#"></a>
+        <a class="tile" href="#"></a>
+        <a class="tile" href="#"></a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>
+
+
+
+

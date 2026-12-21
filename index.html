@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#16252d">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Knowledge">
+<meta name="theme-color" content="#fff8f1">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>Knowledge</title>
@@ -16,81 +17,69 @@
     min-height: 100svh;
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: #fff;
-    background: #192830 url("nen.png") center / cover no-repeat fixed;
+    background: #fff8f1 url("nen.png") center center / cover no-repeat fixed;
+    color: #2B2540;
   }
   .screen {
-    position: relative;
-    z-index: 1;
     min-height: 100svh;
-    padding: max(16px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom));
-    display: grid;
-    place-items: start center;
+    padding: max(30px, calc(env(safe-area-inset-top) + 16px)) 18px max(20px, env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
   }
   .panel {
-    width: min(100%, 320px);
-    padding: 10px 10px;
-    border: 1px solid rgba(255,255,255,.28);
-    border-radius: 30px;
-    background: #5d757d;
-    box-shadow: 0 22px 60px rgba(0,0,0,.28);
-    -webkit-backdrop-filter: blur(13px);
-    backdrop-filter: blur(13px);
+    width: min(88vw, 360px);
+    padding: 22px 18px;
+    border-radius: 48px;
+    background: #fff;
+    box-shadow: 0 12px 35px rgba(45, 41, 66, .08);
   }
-  header { text-align: center; margin-bottom: 23px; }
-  .eyebrow { margin: 0 0 5px; color: rgba(255,255,255,.72); font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
-  h1 { margin: 0; font-size: 27px; line-height: 1.15; letter-spacing: -.04em; }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
   .tile {
-    min-height: 125px; padding: 10px 8px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px;
-    color: white; text-decoration: none; text-align: center;
-    border: none; border-radius: 23px;
-    background: #667e87;
-    box-shadow: 0 9px 20px rgba(0,0,0,.16);
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #2B2540;
+    text-decoration: none;
+    text-align: center;
     -webkit-tap-highlight-color: transparent;
-    transition: transform .14s ease, background .14s ease;
   }
-  .tile:active { transform: scale(.96); background: rgba(255,255,255,.24); }
-  .icon { width: 68px; height: 68px; display: grid; place-items: center; border-radius: 20px; font-size: 34px; background: rgba(255,255,255,.17); box-shadow: inset 0 1px rgba(255,255,255,.2); }
-  .logo { width: 92px; height: 92px; transform: none; object-fit: contain; border-radius: 24px; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
-  .label { font-size: 15px; font-weight: 650; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
-  @media (max-height: 700px) { .panel { padding: 20px 17px; } header { margin-bottom: 16px; } .tile { min-height: 124px; } .icon { width: 58px; height: 58px; font-size: 29px; } .logo { width: 78px; height: 78px; transform: none; border-radius: 24px; } }
+  .tile:active .logo { transform: scale(.96); }
+  .logo {
+    display: block;
+    width: 78px;
+    height: 78px;
+    border-radius: 20px;
+    transition: transform .12s ease;
+  }
+  .label { font-size: 18px; line-height: 1.15; font-weight: 650; }
+  @media (max-height: 700px) {
+    .screen { padding-top: max(18px, calc(env(safe-area-inset-top) + 8px)); }
+    .panel { padding: 16px; border-radius: 40px; }
+    .tile { min-height: 108px; gap: 7px; }
+    .logo { width: 68px; height: 68px; border-radius: 18px; }
+    .label { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
   <main class="screen">
-    <section class="panel" aria-label="Chọn chế độ học">
-      <nav class="grid" aria-label="Các chế độ học">
-        <a class="tile" href="#finance"><img class="logo" src="taichinh.png" alt=""><span class="label">Tài chính</span></a>
-        <a class="tile" href="#"></a>
-        <a class="tile" href="#"></a>
-        <a class="tile" href="#"></a>
+    <section class="panel" aria-label="Chọn môn học">
+      <nav class="grid" aria-label="Các môn học">
+        <a class="tile" href="#finance"><img class="logo" src="logo-tai-chinh.svg" alt=""><span class="label">Tài chính</span></a>
+        <a class="tile" href="#physics"><img class="logo" src="logo-vat-ly.svg" alt=""><span class="label">Vật lý</span></a>
+        <a class="tile" href="#chemistry"><img class="logo" src="logo-hoa-hoc.svg" alt=""><span class="label">Hóa học</span></a>
+        <a class="tile" href="#biology"><img class="logo" src="logo-sinh-hoc.svg" alt=""><span class="label">Sinh học</span></a>
       </nav>
     </section>
   </main>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

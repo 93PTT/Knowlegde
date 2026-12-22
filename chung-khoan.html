@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Knowledge">
+<meta name="theme-color" content="#fff8f1">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="icon" type="image/png" sizes="48x48" href="favicon.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
+<title>Chứng khoán | Knowledge</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { width: 100%; min-height: 100%; margin: 0; }
+  body { min-height: 100vh; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #2B2540; background: #fff8f1 url("nen.png") center center / cover no-repeat; }
+  .screen { height: 100vh; min-height: 100vh; padding: max(14px, calc(env(safe-area-inset-top) + 4px)) 12px max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+  .topbar { display: flex; align-items: center; gap: 11px; flex: 0 0 auto; }
+  .back { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px; background: #fff; color: #2B2540; text-decoration: none; font-size: 24px; line-height: 1; box-shadow: 0 6px 18px rgba(45,41,66,.08); }
+  h1 { margin: 0; font-size: 22px; line-height: 1.1; font-weight: 750; }
+  .grid-panel { min-height: 0; flex: 1 1 auto; width: 100%; overflow-y: auto; padding: 13px; border-radius: 26px; background: rgba(255,255,255,.97); box-shadow: 0 12px 35px rgba(45,41,66,.08); }
+  .load-status { margin: 2px 3px 12px; color: #676273; text-align: center; font-size: 13px; }
+  .stock-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+  .stock-card { min-width: 0; min-height: 116px; padding: 9px 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: #2B2540; text-decoration: none; text-align: center; border-radius: 19px; background: #fff; box-shadow: 0 3px 13px rgba(45,41,66,.09); -webkit-tap-highlight-color: transparent; transition: transform .12s ease, box-shadow .12s ease; }
+  .stock-card:active { transform: scale(.97); box-shadow: 0 1px 5px rgba(45,41,66,.12); }
+  .company-logo { display: block; width: 48px; height: 48px; border-radius: 14px; }
+  .ticker { font-size: 16px; font-weight: 800; line-height: 1.05; letter-spacing: .02em; }
+  .company-name { font-size: 11px; line-height: 1.1; font-weight: 550; color: #5f5a6c; overflow-wrap: anywhere; }
+  .latest { margin-top: 2px; font-size: 11px; font-weight: 700; }
+  .up { color: #138a3d; } .down { color: #d94752; } .flat { color: #8a751e; }
+  .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10; padding: max(20px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom)); align-items: center; justify-content: center; background: rgba(28,25,40,.48); }
+  .modal-backdrop.open { display: flex; }
+  .modal { width: min(100%, 520px); max-height: 100%; overflow: hidden; display: flex; flex-direction: column; border-radius: 25px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .modal-head { display: flex; align-items: center; gap: 11px; padding: 15px; border-bottom: 1px solid #eeeaf0; }
+  .modal-head .company-logo { width: 44px; height: 44px; border-radius: 13px; }
+  .modal-title { flex: 1; min-width: 0; }
+  .modal-title h2 { margin: 0 0 3px; font-size: 19px; line-height: 1.15; }
+  .modal-title p { margin: 0; color: #696574; font-size: 12px; }
+  .close { width: 36px; height: 36px; border: 0; border-radius: 12px; background: #f2f0f3; color: #383348; font-size: 22px; cursor: pointer; }
+  .detail-summary { display: flex; align-items: baseline; gap: 10px; padding: 11px 15px; background: #fff8f1; }
+  .detail-price { font-size: 24px; font-weight: 800; }
+  .detail-change { font-size: 14px; font-weight: 750; }
+  .detail-table-wrap { overflow: auto; overscroll-behavior: contain; }
+  .detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .detail-table th, .detail-table td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid #eeeaf0; }
+  .detail-table th { position: sticky; top: 0; z-index: 1; background: #eef3f8; color: #373248; font-size: 12px; }
+  .detail-table th:first-child, .detail-table td:first-child { text-align: left; }
+  @media (max-width: 380px) { .grid-panel { padding: 10px; } .stock-grid { gap: 8px; } .stock-card { min-height: 108px; } .company-logo { width: 44px; height: 44px; } .ticker { font-size: 15px; } .company-name, .latest { font-size: 10px; } }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <header class="topbar"><a class="back" href="taichinh.html" aria-label="Quay lại tài chính">‹</a><h1>Chứng khoán</h1></header>
+    <section class="grid-panel" aria-label="Các mã chứng khoán"><p class="load-status" id="loadStatus" aria-live="polite">Đăng nhập Google để đọc bảng tính riêng tư.</p><div class="stock-grid" id="stockGrid"></div></section>
+  </main>
+  <div class="modal-backdrop" id="modalBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTicker">
+      <header class="modal-head"><img class="company-logo" id="modalLogo" alt=""><div class="modal-title"><h2 id="modalTicker"></h2><p id="modalCompany"></p></div><button class="close" id="closeModal" aria-label="Đóng">×</button></header>
+      <div class="detail-summary"><span class="detail-price" id="detailPrice"></span><span class="detail-change" id="detailChange"></span></div>
+      <div class="detail-table-wrap"><table class="detail-table"><thead><tr><th>Ngày</th><th>Giá</th><th>Tăng/giảm</th></tr></thead><tbody id="detailRows"></tbody></table></div>
+    </section>
+  </div>
+<script>
+const SHEET_ID='15VxTLWgFSUw22BrrJvQPZAu3RGoz2p9pb9inTTUzYPc';
+const SHEET_GID=0;
+const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
+const stocks=[
+  {ticker:'VIC',name:'Vingroup',logo:'logo-vic.svg'},
+  {ticker:'VRE',name:'Vincom Retail',logo:'logo-vre.svg'},
+  {ticker:'VPL',name:'Vinpearl',logo:'logo-vpl.svg'},
+  {ticker:'VNM',name:'Vinamilk',logo:'logo-vnm.svg'},
+  {ticker:'VHM',name:'Vinhomes',logo:'logo-vhm.svg'},
+  {ticker:'MWG',name:'Thế Giới Di Động',logo:'logo-mwg.svg'},
+  {ticker:'FPT',name:'FPT',logo:'logo-fpt.svg'},
+  {ticker:'MSN',name:'Tập đoàn MaSan',logo:'logo-msn.svg'}
+];
+const grid=document.getElementById('stockGrid');
+const statusEl=document.getElementById('loadStatus');
+const fmtPrice=value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value);
+const fmtPercent=value=>`${value<0?'-':''}${new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Math.abs(value))}%`;
+function numberValue(raw){
+  if(raw==null||String(raw).trim()==='')return NaN;
+  let text=String(raw).trim().replace(/\s/g,'').replace(/%/g,'');
+  if(text.includes(','))text=text.replace(/\./g,'').replace(',','.');
+  return Number(text);
+}
+function dateValue(raw){
+  const text=String(raw||'').trim();
+  return /^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/.test(text)?text.replace(/-/g,'/'):'';
+}
+function renderRows(parsed){
+  const headerIndex=parsed.findIndex(row=>row.some(cell=>/^(ngày|ngay|date)$/i.test(String(cell).trim())));
+  if(headerIndex<0)throw new Error('Không tìm thấy hàng tiêu đề NGÀY trong sheet.');
+  const dateCol=parsed[headerIndex].findIndex(cell=>/^(ngày|ngay|date)$/i.test(String(cell).trim()));
+  const data=[];
+  for(const row of parsed.slice(headerIndex+1)){
+    const date=dateValue(row[dateCol]);if(!date)continue;
+    const values=stocks.map((stock,i)=>({price:numberValue(row[dateCol+1+i*2]),change:numberValue(row[dateCol+2+i*2])}));
+    if(values.some(v=>!Number.isFinite(v.price)||!Number.isFinite(v.change)))continue;
+    data.push({date,values});
+  }
+  if(!data.length)throw new Error('Đã đọc sheet nhưng không tìm thấy hàng dữ liệu hợp lệ.');
+  return data;
+}
+function openStock(stock,index,history){
+  document.getElementById('modalLogo').src=stock.logo;
+  document.getElementById('modalTicker').textContent=stock.ticker;
+  document.getElementById('modalCompany').textContent=stock.name;
+  const last=history[history.length-1].values[index];
+  const cls=last.change>0?'up':last.change<0?'down':'flat';
+  document.getElementById('detailPrice').textContent=fmtPrice(last.price);
+  const change=document.getElementById('detailChange');change.textContent=fmtPercent(last.change);change.className=`detail-change ${cls}`;
+  document.getElementById('detailRows').innerHTML=history.map(item=>{const v=item.values[index];const c=v.change>0?'up':v.change<0?'down':'flat';return `<tr><td>${item.date}</td><td>${fmtPrice(v.price)}</td><td class="${c}">${fmtPercent(v.change)}</td></tr>`;}).join('');
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function renderCards(history){
+  grid.innerHTML='';
+  stocks.forEach((stock,index)=>{
+    const latest=history[history.length-1].values[index];const cls=latest.change>0?'up':latest.change<0?'down':'flat';
+    const card=document.createElement('button');card.type='button';card.className='stock-card';card.setAttribute('aria-label',`${stock.ticker}, ${stock.name}, mở lịch sử`);
+    card.innerHTML=`<img class="company-logo" src="${stock.logo}" alt=""><span class="ticker">${stock.ticker}</span><span class="company-name">${stock.name}</span><span class="latest ${cls}">${fmtPrice(latest.price)} · ${fmtPercent(latest.change)}</span>`;
+    card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
+  });
+  statusEl.textContent=`Đã tải ${history.length} mốc dữ liệu từ Google Sheet.`;
+}
+let tokenClient=null;
+let accessToken=null;
+function showLogin(message='Đăng nhập Google để đọc bảng tính riêng tư.'){
+  statusEl.textContent=message;
+  const button=document.createElement('button');button.type='button';button.id='googleLogin';button.textContent='Đăng nhập Google';button.style.marginLeft='8px';
+  button.addEventListener('click',signInGoogle);statusEl.appendChild(button);
+}
+function signInGoogle(){
+  if(!window.google?.accounts?.oauth2){showLogin('Google Sign-In chưa tải xong. Thử lại sau vài giây.');return;}
+  tokenClient=window.google.accounts.oauth2.initTokenClient({
+    client_id:CLIENT_ID,
+    scope:'https://www.googleapis.com/auth/spreadsheets.readonly',
+    callback:async response=>{
+      if(response.error){showLogin(`Google không cấp quyền đọc Sheet (${response.error}).`);return;}
+      accessToken=response.access_token;
+      await loadSheet();
+    }
+  });
+  tokenClient.requestAccessToken();
+}
+async function googleGet(url){
+  const response=await fetch(url,{headers:{Authorization:`Bearer ${accessToken}`}});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error?.message||`Google Sheets API trả lỗi ${response.status}.`);
+  return payload;
+}
+async function loadSheet(){
+  statusEl.textContent='Đang đọc dữ liệu Google Sheet…';grid.innerHTML='';
+  try{
+    const base=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}`;
+    const info=await googleGet(`${base}?fields=sheets(properties(sheetId,title))`);
+    const tab=info.sheets?.find(sheet=>Number(sheet.properties.sheetId)===SHEET_GID);
+    if(!tab)throw new Error('Không tìm thấy tab có gid=0 trong Google Sheet.');
+    const range=encodeURIComponent(`'${tab.properties.title.replace(/'/g,"''")}'!A:R`);
+    const result=await googleGet(`${base}/values/${range}?valueRenderOption=FORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`);
+    const history=renderRows(result.values||[]);
+    renderCards(history);
+  }catch(error){
+    statusEl.textContent=`Không đọc được Sheet: ${error.message}`;
+    const retry=document.createElement('button');retry.type='button';retry.textContent='Thử lại';retry.style.marginLeft='8px';retry.addEventListener('click',loadSheet);statusEl.appendChild(retry);
+  }
+}
+showLogin();
+const backdrop=document.getElementById('modalBackdrop');
+document.getElementById('closeModal').addEventListener('click',()=>backdrop.classList.remove('open'));
+backdrop.addEventListener('click',event=>{if(event.target===backdrop)backdrop.classList.remove('open')});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')backdrop.classList.remove('open')});
+
+</script>
+</body>
+</html>
+
+
+
+
+
+

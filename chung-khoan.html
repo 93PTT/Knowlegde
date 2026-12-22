@@ -23,14 +23,14 @@
   .load-status { margin: 1px 3px 12px; color: #676273; text-align: center; font-size: 12px; }
   .load-status:empty { display: none; }
   .stock-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
-  .stock-card { min-width: 0; min-height: 126px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: #2B2540; text-decoration: none; text-align: center; border-radius: 19px; background: #fff; box-shadow: 0 3px 13px rgba(45,41,66,.09); -webkit-tap-highlight-color: transparent; transition: transform .12s ease, box-shadow .12s ease; }
+  .stock-card { min-width: 0; min-height: 150px; padding: 8px 4px; display: grid; grid-template-rows: 68px 17px 24px 15px; align-content: center; justify-items: center; row-gap: 3px; color: #2B2540; text-decoration: none; text-align: center; border-radius: 19px; background: #fff; box-shadow: 0 3px 13px rgba(45,41,66,.09); -webkit-tap-highlight-color: transparent; transition: transform .12s ease, box-shadow .12s ease; }
   .stock-card:active { transform: scale(.97); box-shadow: 0 1px 5px rgba(45,41,66,.12); }
   .company-logo { display: block; width: 68px; height: 68px; padding: 0; object-fit: contain; border-radius: 15px; background: #fff; }
   .company-logo.logo-vre { width: 32px; height: 32px; padding: 0; border-radius: 0; background: transparent; }
   .company-logo.logo-mwg { width: 60px; height: 28px; padding: 0; border-radius: 5px; }
   .ticker { font-size: 15px; font-weight: 800; line-height: 1.05; letter-spacing: .02em; }
-  .company-name { font-size: 10px; line-height: 1.1; font-weight: 550; color: #5f5a6c; overflow-wrap: anywhere; }
-  .latest { margin-top: 2px; font-size: 9px; font-weight: 700; }
+  .company-name { width: 100%; height: 24px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; align-self: center; font-size: 10px; line-height: 12px; font-weight: 550; color: #5f5a6c; overflow-wrap: anywhere; }
+  .latest { width: 100%; height: 15px; line-height: 15px; white-space: nowrap; font-size: 9px; font-weight: 700; }
   .settings-backdrop { display:none; position:fixed; inset:0; z-index:8; align-items:flex-start; justify-content:flex-end; padding: max(62px, calc(env(safe-area-inset-top) + 50px)) 14px 14px; background:rgba(28,25,40,.16); }
   .settings-backdrop.open { display:flex; }
   .settings-menu { width:min(280px, calc(100vw - 28px)); padding:16px; border-radius:20px; background:#fff; box-shadow:0 14px 44px rgba(25,22,38,.2); }
@@ -56,7 +56,7 @@
   .detail-table th, .detail-table td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid #eeeaf0; }
   .detail-table th { position: sticky; top: 0; z-index: 1; background: #eef3f8; color: #373248; font-size: 12px; }
   .detail-table th:first-child, .detail-table td:first-child { text-align: left; }
-  @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 144px; padding-inline:2px; } .company-logo { width: 68px; height: 68px; } .company-logo.logo-vre { width: 32px; height: 32px; } .company-logo.logo-mwg { width: 60px; height: 28px; } .ticker { font-size: 14px; } .company-name { font-size: 9px; } .latest { font-size: 9px; } }
+  @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 150px; padding-inline:2px; } .company-logo { width: 68px; height: 68px; } .company-logo.logo-vre { width: 32px; height: 32px; } .company-logo.logo-mwg { width: 60px; height: 28px; } .ticker { font-size: 14px; } .company-name { font-size: 9px; } .latest { font-size: 9px; } }
 </style>
 </head>
 <body>

@@ -26,6 +26,8 @@
   .stock-card { min-width: 0; min-height: 98px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: #2B2540; text-decoration: none; text-align: center; border-radius: 19px; background: #fff; box-shadow: 0 3px 13px rgba(45,41,66,.09); -webkit-tap-highlight-color: transparent; transition: transform .12s ease, box-shadow .12s ease; }
   .stock-card:active { transform: scale(.97); box-shadow: 0 1px 5px rgba(45,41,66,.12); }
   .company-logo { display: block; width: 42px; height: 42px; padding: 3px; object-fit: contain; border-radius: 12px; background: #fff; }
+  .company-logo.logo-vre { width: 50px; height: 34px; padding: 0; border-radius: 6px; }
+  .company-logo.logo-mwg { width: 64px; height: 30px; padding: 0; border-radius: 5px; }
   .ticker { font-size: 15px; font-weight: 800; line-height: 1.05; letter-spacing: .02em; }
   .company-name { font-size: 10px; line-height: 1.1; font-weight: 550; color: #5f5a6c; overflow-wrap: anywhere; }
   .latest { margin-top: 2px; font-size: 9px; font-weight: 700; }
@@ -40,6 +42,8 @@
   .modal { width: min(100%, 520px); max-height: 100%; overflow: hidden; display: flex; flex-direction: column; border-radius: 25px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
   .modal-head { display: flex; align-items: center; gap: 11px; padding: 15px; border-bottom: 1px solid #eeeaf0; }
   .modal-head .company-logo { width: 44px; height: 44px; border-radius: 13px; }
+  .modal-head .company-logo.logo-vre { width: 54px; height: 36px; border-radius: 6px; }
+  .modal-head .company-logo.logo-mwg { width: 72px; height: 34px; border-radius: 5px; }
   .modal-title { flex: 1; min-width: 0; }
   .modal-title h2 { margin: 0 0 3px; font-size: 19px; line-height: 1.15; }
   .modal-title p { margin: 0; color: #696574; font-size: 12px; }
@@ -73,14 +77,14 @@ const SHEET_ID='15VxTLWgFSUw22BrrJvQPZAu3RGoz2p9pb9inTTUzYPc';
 const SHEET_GID=0;
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
 const stocks=[
-  {ticker:'VIC',name:'Vingroup',logo:'https://www.google.com/s2/favicons?domain=vingroup.net&sz=128'},
-  {ticker:'VRE',name:'Vincom Retail',logo:'https://www.google.com/s2/favicons?domain=vincom.com.vn&sz=128'},
-  {ticker:'VPL',name:'Vinpearl',logo:'https://www.google.com/s2/favicons?domain=vinpearl.com&sz=128'},
-  {ticker:'VNM',name:'Vinamilk',logo:'https://www.google.com/s2/favicons?domain=vinamilk.com.vn&sz=128'},
-  {ticker:'VHM',name:'Vinhomes',logo:'https://www.google.com/s2/favicons?domain=vinhomes.vn&sz=128'},
-  {ticker:'MWG',name:'Thế Giới Di Động',logo:'https://www.google.com/s2/favicons?domain=mwg.vn&sz=128'},
-  {ticker:'FPT',name:'FPT',logo:'https://www.google.com/s2/favicons?domain=fpt.com&sz=128'},
-  {ticker:'MSN',name:'Masan Group',logo:'https://www.google.com/s2/favicons?domain=masangroup.com&sz=128'}
+  {ticker:'VIC',name:'Vingroup',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/vingroup.png'},
+  {ticker:'VRE',name:'Vincom Retail',logo:'https://upload.wikimedia.org/wikipedia/commons/2/29/Logo_vincom.png'},
+  {ticker:'VPL',name:'Vinpearl',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/vinpearl.png'},
+  {ticker:'VNM',name:'Vinamilk',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/vinamilk.png'},
+  {ticker:'VHM',name:'Vinhomes',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/vinhomes.png'},
+  {ticker:'MWG',name:'Thế Giới Di Động',logo:'https://commons.wikimedia.org/wiki/Special:FilePath/Logo-mwg.png'},
+  {ticker:'FPT',name:'FPT',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/fpt.png'},
+  {ticker:'MSN',name:'Masan Group',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/masan.png'}
 ];
 const grid=document.getElementById('stockGrid');
 const statusEl=document.getElementById('loadStatus');
@@ -97,6 +101,7 @@ function dateValue(raw){
   const text=String(raw||'').trim();
   return /^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/.test(text)?text.replace(/-/g,'/'):'';
 }
+function dateOrder(date){const [day,month,year]=date.split('/').map(Number);return new Date(year,month-1,day).getTime();}
 function renderRows(parsed){
   const headerIndex=parsed.findIndex(row=>row.some(cell=>/^(ngày|ngay|date)$/i.test(String(cell).trim())));
   if(headerIndex<0)throw new Error('Không tìm thấy hàng tiêu đề NGÀY trong sheet.');
@@ -109,13 +114,13 @@ function renderRows(parsed){
     data.push({date,values});
   }
   if(!data.length)throw new Error('Đã đọc sheet nhưng không tìm thấy hàng dữ liệu hợp lệ.');
-  return data;
+  return data.sort((a,b)=>dateOrder(b.date)-dateOrder(a.date));
 }
 function openStock(stock,index,history){
-  document.getElementById('modalLogo').src=stock.logo;
+  const modalLogo=document.getElementById('modalLogo');modalLogo.src=stock.logo;modalLogo.className=`company-logo logo-${stock.ticker.toLowerCase()}`;modalLogo.alt=`Logo ${stock.name}`;
   document.getElementById('modalTicker').textContent=stock.ticker;
   document.getElementById('modalCompany').textContent=stock.name;
-  const last=history[history.length-1].values[index];
+  const last=history[0].values[index];
   const cls=last.change>0?'up':last.change<0?'down':'flat';
   document.getElementById('detailPrice').textContent=fmtPrice(last.price);
   const change=document.getElementById('detailChange');change.textContent=fmtPercent(last.change);change.className=`detail-change ${cls}`;
@@ -123,11 +128,12 @@ function openStock(stock,index,history){
   document.getElementById('modalBackdrop').classList.add('open');
 }
 function renderCards(history){
+  history.sort((a,b)=>dateOrder(b.date)-dateOrder(a.date));
   grid.innerHTML='';
   stocks.forEach((stock,index)=>{
-    const latest=history[history.length-1].values[index];const cls=latest.change>0?'up':latest.change<0?'down':'flat';
+    const latest=history[0].values[index];const cls=latest.change>0?'up':latest.change<0?'down':'flat';
     const card=document.createElement('button');card.type='button';card.className='stock-card';card.setAttribute('aria-label',`${stock.ticker}, ${stock.name}, mở lịch sử`);
-    card.innerHTML=`<img class="company-logo" src="${stock.logo}" alt=""><span class="ticker">${stock.ticker}</span><span class="company-name">${stock.name}</span><span class="latest ${cls}">${fmtPrice(latest.price)} · ${fmtPercent(latest.change)}</span>`;
+  card.innerHTML=`<img class="company-logo logo-${stock.ticker.toLowerCase()}" src="${stock.logo}" alt="Logo ${stock.name}"><span class="ticker">${stock.ticker}</span><span class="company-name">${stock.name}</span><span class="latest ${cls}">${fmtPrice(latest.price)} · ${fmtPercent(latest.change)}</span>`;
     card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
   });
   statusEl.textContent='';

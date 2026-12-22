@@ -25,10 +25,9 @@
   .stock-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
   .stock-card { min-width: 0; min-height: 126px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: #2B2540; text-decoration: none; text-align: center; border-radius: 19px; background: #fff; box-shadow: 0 3px 13px rgba(45,41,66,.09); -webkit-tap-highlight-color: transparent; transition: transform .12s ease, box-shadow .12s ease; }
   .stock-card:active { transform: scale(.97); box-shadow: 0 1px 5px rgba(45,41,66,.12); }
-  .logo-window { width: 88px; height: 54px; flex: 0 0 54px; display: grid; place-items: center; overflow: hidden; }
-  .company-logo { display: block; width: 96px; height: 96px; padding: 0; object-fit: contain; border-radius: 15px; background: #fff; }
-  .company-logo.logo-vre { width: 50px; height: 50px; padding: 0; border-radius: 0; background: transparent; }
-  .company-logo.logo-mwg { width: 82px; height: 38px; padding: 0; border-radius: 5px; }
+  .company-logo { display: block; width: 68px; height: 68px; padding: 0; object-fit: contain; border-radius: 15px; background: #fff; }
+  .company-logo.logo-vre { width: 44px; height: 44px; padding: 0; border-radius: 0; background: transparent; }
+  .company-logo.logo-mwg { width: 78px; height: 36px; padding: 0; border-radius: 5px; }
   .ticker { font-size: 15px; font-weight: 800; line-height: 1.05; letter-spacing: .02em; }
   .company-name { font-size: 10px; line-height: 1.1; font-weight: 550; color: #5f5a6c; overflow-wrap: anywhere; }
   .latest { margin-top: 2px; font-size: 9px; font-weight: 700; }
@@ -43,8 +42,8 @@
   .modal { width: min(100%, 520px); max-height: 100%; overflow: hidden; display: flex; flex-direction: column; border-radius: 25px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
   .modal-head { display: flex; align-items: center; gap: 11px; padding: 15px; border-bottom: 1px solid #eeeaf0; }
   .modal-head .company-logo { width: 44px; height: 44px; border-radius: 13px; }
-  .modal-head .company-logo.logo-vre { width: 54px; height: 54px; border-radius: 13px; }
-  .modal-head .company-logo.logo-mwg { width: 82px; height: 38px; border-radius: 5px; }
+  .modal-head .company-logo.logo-vre { width: 44px; height: 44px; border-radius: 0; }
+  .modal-head .company-logo.logo-mwg { width: 78px; height: 36px; border-radius: 5px; }
   .modal-title { flex: 1; min-width: 0; }
   .modal-title h2 { margin: 0 0 3px; font-size: 19px; line-height: 1.15; }
   .modal-title p { margin: 0; color: #696574; font-size: 12px; }
@@ -57,7 +56,7 @@
   .detail-table th, .detail-table td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid #eeeaf0; }
   .detail-table th { position: sticky; top: 0; z-index: 1; background: #eef3f8; color: #373248; font-size: 12px; }
   .detail-table th:first-child, .detail-table td:first-child { text-align: left; }
-  @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 144px; padding-inline:2px; } .logo-window { width: 82px; height: 52px; flex-basis:52px; } .company-logo { width: 90px; height: 90px; } .company-logo.logo-vre { width: 48px; height: 48px; } .company-logo.logo-mwg { width: 78px; height: 36px; } .ticker { font-size: 14px; } .company-name { font-size: 9px; } .latest { font-size: 9px; } }
+  @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 144px; padding-inline:2px; } .company-logo { width: 68px; height: 68px; } .company-logo.logo-vre { width: 44px; height: 44px; } .company-logo.logo-mwg { width: 78px; height: 36px; } .ticker { font-size: 14px; } .company-name { font-size: 9px; } .latest { font-size: 9px; } }
 </style>
 </head>
 <body>
@@ -134,7 +133,7 @@ function renderCards(history){
   stocks.forEach((stock,index)=>{
     const latest=history[0].values[index];const cls=latest.change>0?'up':latest.change<0?'down':'flat';
     const card=document.createElement('button');card.type='button';card.className='stock-card';card.setAttribute('aria-label',`${stock.ticker}, ${stock.name}, mở lịch sử`);
-    card.innerHTML=`<span class="logo-window"><img class="company-logo logo-${stock.ticker.toLowerCase()}" src="${stock.logo}" alt="Logo ${stock.name}"></span><span class="ticker">${stock.ticker}</span><span class="company-name">${stock.name}</span><span class="latest ${cls}">${fmtPrice(latest.price)} · ${fmtPercent(latest.change)}</span>`;
+    card.innerHTML=`<img class="company-logo logo-${stock.ticker.toLowerCase()}" src="${stock.logo}" alt="Logo ${stock.name}"><span class="ticker">${stock.ticker}</span><span class="company-name">${stock.name}</span><span class="latest ${cls}">${fmtPrice(latest.price)} · ${fmtPercent(latest.change)}</span>`;
     card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
   });
   statusEl.textContent='';

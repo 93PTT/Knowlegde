@@ -18,11 +18,12 @@
   .screen { height: 100vh; min-height: 100vh; padding: max(14px, calc(env(safe-area-inset-top) + 4px)) 12px max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
   .screen { position: relative; height: 100vh; min-height: 100vh; padding: max(14px, calc(env(safe-area-inset-top) + 4px)) 12px max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
   .settings-button { align-self: flex-end; width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 15px; background: rgba(255,255,255,.94); color: #2B2540; box-shadow: 0 6px 18px rgba(45,41,66,.1); cursor: pointer; }
-  .settings-button svg { width: 22px; height: 22px; }
+  .settings-button svg { width: 23px; height: 23px; }
   .grid-panel { width: 100%; overflow: auto; padding: 13px; border-radius: 26px; background: rgba(255,255,255,.97); box-shadow: 0 12px 35px rgba(45,41,66,.08); }
   .load-status { margin: 1px 3px 12px; color: #676273; text-align: center; font-size: 12px; }
-  .stock-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 9px; }
-  .stock-card { min-width: 0; min-height: 116px; padding: 9px 3px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: #2B2540; text-decoration: none; text-align: center; border-radius: 19px; background: #fff; box-shadow: 0 3px 13px rgba(45,41,66,.09); -webkit-tap-highlight-color: transparent; transition: transform .12s ease, box-shadow .12s ease; }
+  .load-status:empty { display: none; }
+  .stock-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+  .stock-card { min-width: 0; min-height: 98px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: #2B2540; text-decoration: none; text-align: center; border-radius: 19px; background: #fff; box-shadow: 0 3px 13px rgba(45,41,66,.09); -webkit-tap-highlight-color: transparent; transition: transform .12s ease, box-shadow .12s ease; }
   .stock-card:active { transform: scale(.97); box-shadow: 0 1px 5px rgba(45,41,66,.12); }
   .company-logo { display: block; width: 42px; height: 42px; padding: 3px; object-fit: contain; border-radius: 12px; background: #fff; }
   .ticker { font-size: 15px; font-weight: 800; line-height: 1.05; letter-spacing: .02em; }
@@ -32,7 +33,7 @@
   .settings-backdrop.open { display:flex; }
   .settings-menu { width:min(280px, calc(100vw - 28px)); padding:16px; border-radius:20px; background:#fff; box-shadow:0 14px 44px rgba(25,22,38,.2); }
   .settings-menu h2 { margin:0 0 12px; font-size:17px; }
-  .update-button { width:100%; padding:12px 14px; border:0; border-radius:13px; background:#f2f5f8; color:#2B2540; text-align:left; font:600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; cursor:pointer; }
+  .update-button { width:100%; padding:12px 14px; border:0; border-radius:13px; background:#f2f5f8; color:#2B2540; text-align:left; font:600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; cursor:pointer; }`r`n  .update-button + .update-button { margin-top:8px; }
   .up { color: #138a3d; } .down { color: #d94752; } .flat { color: #8a751e; }
   .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10; padding: max(20px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom)); align-items: center; justify-content: center; background: rgba(28,25,40,.48); }
   .modal-backdrop.open { display: flex; }
@@ -51,15 +52,15 @@
   .detail-table th, .detail-table td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid #eeeaf0; }
   .detail-table th { position: sticky; top: 0; z-index: 1; background: #eef3f8; color: #373248; font-size: 12px; }
   .detail-table th:first-child, .detail-table td:first-child { text-align: left; }
-  @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 104px; padding-inline:2px; } .company-logo { width: 38px; height: 38px; } .ticker { font-size: 14px; } .company-name { font-size: 9px; } .latest { font-size: 8px; } }
+  @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 98px; padding-inline:2px; } .company-logo { width: 38px; height: 38px; } .ticker { font-size: 14px; } .company-name { font-size: 9px; } .latest { font-size: 9px; } }
 </style>
 </head>
 <body>
   <main class="screen">
-    <button class="settings-button" id="openSettings" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.09-.02a1.7 1.7 0 0 0-1.76.59l-.05.08h-3.4l-.03-.09a1.7 1.7 0 0 0-1.45-1.15 1.7 1.7 0 0 0-1.13.31l-.08.06-2.94-1.7.02-.09a1.7 1.7 0 0 0-.59-1.76l-.08-.05v-3.4l.09-.03a1.7 1.7 0 0 0 1.15-1.45 1.7 1.7 0 0 0-.31-1.13l-.06-.08 1.7-2.94.09.02a1.7 1.7 0 0 0 1.76-.59l.05-.08h3.4l.03.09a1.7 1.7 0 0 0 1.45 1.15 1.7 1.7 0 0 0 1.13-.31l.08-.06 2.94 1.7-.02.09a1.7 1.7 0 0 0 .59 1.76l.08.05v3.4l-.09.03a1.7 1.7 0 0 0-1.15 1.45Z"/></svg></button>
+    <button class="settings-button" id="openSettings" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 2h3.6l.5 2a8 8 0 0 1 1.5.9l1.9-.7 1.8 3.1-1.4 1.5a8 8 0 0 1 0 1.8l1.4 1.5-1.8 3.1-1.9-.7a8 8 0 0 1-1.5.9l-.5 2h-3.6l-.5-2a8 8 0 0 1-1.5-.9l-1.9.7-1.8-3.1 1.4-1.5a8 8 0 0 1 0-1.8L4.5 7.3l1.8-3.1 1.9.7a8 8 0 0 1 1.5-.9z" transform="translate(0 2)"/><circle cx="12" cy="12" r="3"/></svg></button>
     <section class="grid-panel" aria-label="Các mã chứng khoán"><p class="load-status" id="loadStatus" aria-live="polite"></p><div class="stock-grid" id="stockGrid"></div></section>
   </main>
-  <div class="settings-backdrop" id="settingsBackdrop"><section class="settings-menu" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Cài đặt</h2><button class="update-button" id="updateData">↻ &nbsp; Cập nhật dữ liệu</button></section></div>
+  <div class="settings-backdrop" id="settingsBackdrop"><section class="settings-menu" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Cài đặt</h2><button class="update-button" id="reloadPage">↻ &nbsp; Load trang</button><button class="update-button" id="updateData">⇩ &nbsp; Cập nhật dữ liệu</button></section></div>
   <div class="modal-backdrop" id="modalBackdrop" role="presentation">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTicker">
       <header class="modal-head"><img class="company-logo" id="modalLogo" alt=""><div class="modal-title"><h2 id="modalTicker"></h2><p id="modalCompany"></p></div><button class="close" id="closeModal" aria-label="Đóng">×</button></header>
@@ -72,14 +73,14 @@ const SHEET_ID='15VxTLWgFSUw22BrrJvQPZAu3RGoz2p9pb9inTTUzYPc';
 const SHEET_GID=0;
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
 const stocks=[
-  {ticker:'VIC',name:'Vingroup',logo:'logo-vic.svg'},
-  {ticker:'VRE',name:'Vincom Retail',logo:'logo-vre.svg'},
-  {ticker:'VPL',name:'Vinpearl',logo:'logo-vpl.svg'},
-  {ticker:'VNM',name:'Vinamilk',logo:'logo-vnm.svg'},
-  {ticker:'VHM',name:'Vinhomes',logo:'logo-vhm.svg'},
-  {ticker:'MWG',name:'Thế Giới Di Động',logo:'logo-mwg.svg'},
-  {ticker:'FPT',name:'FPT',logo:'logo-fpt.svg'},
-  {ticker:'MSN',name:'Masan Group',logo:'logo-msn.svg'}
+  {ticker:'VIC',name:'Vingroup',logo:'https://www.google.com/s2/favicons?domain=vingroup.net&sz=128'},
+  {ticker:'VRE',name:'Vincom Retail',logo:'https://www.google.com/s2/favicons?domain=vincom.com.vn&sz=128'},
+  {ticker:'VPL',name:'Vinpearl',logo:'https://www.google.com/s2/favicons?domain=vinpearl.com&sz=128'},
+  {ticker:'VNM',name:'Vinamilk',logo:'https://www.google.com/s2/favicons?domain=vinamilk.com.vn&sz=128'},
+  {ticker:'VHM',name:'Vinhomes',logo:'https://www.google.com/s2/favicons?domain=vinhomes.vn&sz=128'},
+  {ticker:'MWG',name:'Thế Giới Di Động',logo:'https://www.google.com/s2/favicons?domain=mwg.vn&sz=128'},
+  {ticker:'FPT',name:'FPT',logo:'https://www.google.com/s2/favicons?domain=fpt.com&sz=128'},
+  {ticker:'MSN',name:'Masan Group',logo:'https://www.google.com/s2/favicons?domain=masangroup.com&sz=128'}
 ];
 const grid=document.getElementById('stockGrid');
 const statusEl=document.getElementById('loadStatus');
@@ -129,7 +130,7 @@ function renderCards(history){
     card.innerHTML=`<img class="company-logo" src="${stock.logo}" alt=""><span class="ticker">${stock.ticker}</span><span class="company-name">${stock.name}</span><span class="latest ${cls}">${fmtPrice(latest.price)} · ${fmtPercent(latest.change)}</span>`;
     card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
   });
-  statusEl.textContent=`Đã lưu ${history.length} mốc dữ liệu trên thiết bị.`;
+  statusEl.textContent='';
 }
 let tokenClient=null;
 let accessToken=null;
@@ -174,13 +175,14 @@ async function loadSheet(){
   }
 }
 function showCachedData(){
-  try{const saved=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(saved?.history?.length){renderCards(saved.history);const time=new Date(saved.savedAt).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'});statusEl.textContent=`Dữ liệu đã lưu · cập nhật ${time}`;return;}}catch{}
+  try{const saved=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(saved?.history?.length){renderCards(saved.history);statusEl.textContent='';return;}}catch{}
   statusEl.textContent='Chưa có dữ liệu. Mở Cài đặt để cập nhật từ Google Sheet.';
 }
 showCachedData();
 const settingsBackdrop=document.getElementById('settingsBackdrop');
 document.getElementById('openSettings').addEventListener('click',()=>settingsBackdrop.classList.add('open'));
 settingsBackdrop.addEventListener('click',event=>{if(event.target===settingsBackdrop)settingsBackdrop.classList.remove('open')});
+document.getElementById('reloadPage').addEventListener('click',()=>{settingsBackdrop.classList.remove('open');const url=new URL(window.location.href);url.searchParams.set('refresh',Date.now());window.location.replace(url.href)});
 document.getElementById('updateData').addEventListener('click',()=>{settingsBackdrop.classList.remove('open');signInGoogle()});
 const backdrop=document.getElementById('modalBackdrop');
 document.getElementById('closeModal').addEventListener('click',()=>backdrop.classList.remove('open'));
@@ -190,6 +192,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape')backdrop.cla
 </script>
 </body>
 </html>
+
 
 
 

@@ -29,7 +29,7 @@ input:focus{border-color:#f79a2a}
 </style>
 </head>
 <body>
-<div class="top"><input id="q" type="search" placeholder="Tìm kiếm" aria-label="Tìm kiếm" autocomplete="off"><button class="dot" id="home" type="button" aria-label="Về trang chính" title="Về trang chính"></button></div>
+<div class="top"><input id="q" type="search" placeholder="Tìm kiếm" aria-label="Tìm kiếm" autocomplete="off"><button class="dot" id="home" type="button" aria-label="Tải lại trang Tài chính" title="Tải lại trang Tài chính"></button></div>
 <main id="hive" aria-label="Các mục tài chính"></main>
 <script>
 const F=[
@@ -52,7 +52,12 @@ hive.addEventListener('click',event=>{
  if(item?.[3]){window.location.href=item[3];return;}
  selected=button.dataset.name;draw();
 });
-document.getElementById('home').addEventListener('click',()=>{window.location.href='index.html'});
+document.getElementById('home').addEventListener('click',()=>{
+ if(!confirm('Anh có muốn tải lại trang Tài chính không?'))return;
+ const url=new URL(window.location.href);
+ url.searchParams.set('refresh',Date.now());
+ window.location.replace(url.href);
+});
 draw();
 </script>
 </body>

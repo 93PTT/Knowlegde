@@ -206,7 +206,7 @@ function makeField(item,kind){
 EXPENSES.forEach(item=>document.getElementById('expenseFields').appendChild(makeField(item,'expense')));
 INCOMES.forEach(item=>document.getElementById('incomeFields').appendChild(makeField(item,'income')));
 function setStatus(message,type=''){statusEl.textContent=message;statusEl.className='status'+(type?' '+type:'')}
-function dateParts(){const [year,month,day]=dateInput.value.split('-').map(Number);return{year,month,day,row:7+day,tab:`${month}${year}`}}
+function dateParts(){const [year,month,day]=dateInput.value.split('-').map(Number);return{year,month,day,row:7+day,tab:`${month}/${year}`}}
 const fmtTotal=value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value||0);
 const addAmounts=(row,indices)=>indices.reduce((sum,index)=>{const value=Number(row?.[index]);return sum+(Number.isFinite(value)?value:0)},0);
 function setTotal(id,value){document.getElementById(id).textContent=fmtTotal(value)}
@@ -224,9 +224,10 @@ async function tabName(){const info=await api(`https://sheets.googleapis.com/v4/
 async function loadDay(){
  if(!dateInput.value){setStatus('Chọn ngày trước khi tải dữ liệu.','error');return}
  const {month,day,year}=dateParts();setStatus('Đang đọc thu chi và tổng hợp từ Google Sheet…');
+ if(year!==2027){setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027 rồi bấm tải dữ liệu.','error');return}
  try{
   await tabName();const ranges=[];
-  for(let m=1;m<=12;m++){const tab=`${m}${year}`;ranges.push(`'${tab}'!C8:L38`,`'${tab}'!P8:S38`)}
+  for(let m=1;m<=12;m++){const tab=`${m}/${year}`;ranges.push(`'${tab}'!C8:L38`,`'${tab}'!P8:S38`)}
   const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${ranges.map(range=>'ranges='+encodeURIComponent(range)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);
   const values=data.valueRanges||[];
   const totals={day:{expense:0,income:0,main:0,outlier:0,other:0},month:{expense:0,income:0,main:0,outlier:0,other:0},year:{expense:0,income:0,main:0,outlier:0,other:0}};
@@ -251,7 +252,7 @@ async function loadDay(){
   updateDayTotals();setStatus(`Đã tải dữ liệu ngày ${day}/${month}/${year}.`,'ok');
  }catch(error){setStatus(`Không tải được dữ liệu: ${error.message}`,'error')}
 }
-async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}const {row,year}=dateParts();setStatus('Đang lưu vào Google Sheet…');try{const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(item.key).value;if(item.note)expenseValues[offset+1]=document.getElementById(item.note).value});const incomeValues=[...INCOMES.map(item=>document.getElementById(item.key).value),document.getElementById('incomeNote').value];await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});await loadDay();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){setStatus(`Không lưu được dữ liệu: ${error.message}`,'error')}}
+async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}const {row,year}=dateParts();if(year!==2027){setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027 rồi bấm ghi dữ liệu.','error');return}setStatus('Đang lưu vào Google Sheet…');try{const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(item.key).value;if(item.note)expenseValues[offset+1]=document.getElementById(item.note).value});const incomeValues=[...INCOMES.map(item=>document.getElementById(item.key).value),document.getElementById('incomeNote').value];await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});await loadDay();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){setStatus(`Không lưu được dữ liệu: ${error.message}`,'error')}}
 document.getElementById('load').addEventListener('click',()=>signIn(loadDay));
 document.getElementById('save').addEventListener('click',()=>signIn(saveDay));
 dateInput.addEventListener('change',()=>{showDate();setStatus('Chọn “Đọc dữ liệu” để xem nội dung ngày này.')});

@@ -13,62 +13,54 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{min-height:100vh;background:#1a1a1a;color:#eee;font-family:-apple-system,Helvetica,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 16px)}
-.top{display:flex;align-items:center;gap:8px}
-.date-wrap{position:relative;flex:1;min-width:0}
-.date-wrap:before{content:'Ngày';position:absolute;left:18px;top:5px;color:#999;font-size:11px;pointer-events:none}
+html,body{width:100%;height:100%;overflow:hidden}
+body{height:100vh;height:100dvh;background:#1a1a1a;color:#eee;font-family:-apple-system,Helvetica,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:7px;flex:none}
+.date-wrap{position:relative;width:142px;flex:none}
 input,select{font:inherit;color:#eee;outline:none}
-#date{width:100%;height:48px;padding:13px 14px 0 18px;border:1px solid #444;border-radius:24px;background:#232323;color-scheme:dark;font-size:15px}
+#date{appearance:none;-webkit-appearance:none;width:100%;height:38px;padding:0 8px;border:1px solid #444;border-radius:20px;background:#232323;color-scheme:dark;font-size:13px;text-align:center}
+#date::-webkit-calendar-picker-indicator{display:none;-webkit-appearance:none}
+#date::-webkit-date-and-time-value{text-align:center}
 #date:focus,.amount:focus,.note:focus{border-color:#f0689a}
-.action{width:34px;height:34px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;color:#fff;cursor:pointer}
+.actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:1}
+.action{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;color:#fff;cursor:pointer}
 .action svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #reload{background:#f0689a}#load{background:#4f9cf5}#save{background:#38c07f}
-h1{margin:16px 4px 4px;font-size:22px;line-height:28px}
-.hint{margin:0 4px 13px;color:#999;font-size:13px;line-height:18px}
-.status{min-height:20px;margin:0 4px 8px;color:#bbb;font-size:13px;line-height:20px}
+.status{height:18px;flex:none;margin:2px 4px 4px;color:#bbb;font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status.error{color:#ff8585}.status.ok{color:#5ed28f}
-.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
-.total{min-width:0;padding:9px 8px;border:1px solid #383838;border-radius:12px;background:#202020;text-align:center}
-.total span{display:block;color:#999;font-size:11px;line-height:15px}
-.total strong{display:block;margin-top:2px;font-size:14px;line-height:19px;font-variant-numeric:tabular-nums}
-.total.expense strong{color:#f0689a}.total.income strong{color:#38c07f}.total.balance strong{color:#4f9cf5}
-.section{margin-top:10px;padding:12px;border:1px solid #383838;border-radius:14px;background:#202020}
-.section h2{margin:0 2px 9px;font-size:16px;line-height:21px}
-.fields{display:grid;grid-template-columns:1fr;gap:7px}
-.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,34%);align-items:center;gap:8px;min-height:42px;padding:5px 7px 5px 10px;border:1px solid #383838;border-radius:11px;background:#242424}
-.field label{min-width:0;font-size:13px;line-height:17px}
-.amount,.note{width:100%;height:32px;min-width:0;padding:0 9px;border:1px solid #414141;border-radius:9px;background:#1a1a1a;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
-.note{text-align:left;font-size:12px}
-.field.with-note{grid-template-columns:minmax(78px,.9fr) minmax(82px,.8fr) minmax(90px,1fr)}
-.field.with-note label{font-size:12px}
+.section{min-height:0;margin-top:7px;padding:9px;border:1px solid #383838;border-radius:14px;background:#202020;flex:none}
+.section h2{margin:0 2px 7px;font-size:15px;line-height:19px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(62px,36%);align-items:center;gap:4px;min-height:38px;padding:4px 6px 4px 8px;border:1px solid #383838;border-radius:10px;background:#242424}
+.field label{min-width:0;font-size:11px;line-height:14px}
+.amount,.note{width:100%;height:28px;min-width:0;padding:0 6px;border:1px solid #414141;border-radius:8px;background:#1a1a1a;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.note{text-align:left;font-size:11px}
+.field.with-note{grid-template-columns:minmax(0,1fr) minmax(62px,34%);grid-template-areas:"label amount" "note note";padding-bottom:5px}
+.field.with-note label{grid-area:label;font-size:10px}
+.field.with-note .amount{grid-area:amount}
+.field.with-note .note{grid-area:note;height:24px}
+.field.text-field{grid-template-columns:minmax(0,1fr) minmax(72px,42%)}
+.field.text-field .note{text-align:left}
 .note::placeholder{color:#777}
-.savebar{display:flex;gap:8px;margin-top:12px}
-.save-button,.back-button{height:44px;border:1px solid #444;border-radius:13px;background:#232323;color:#eee;font:inherit;font-size:14px;cursor:pointer}
-.save-button{flex:1;border-color:#38c07f;background:#17392b;color:#7ee4a9;font-weight:700}
-.back-button{padding:0 14px}
 button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
-@media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:1fr 1fr}.field.with-note{grid-template-columns:minmax(70px,.8fr) minmax(70px,.7fr) minmax(80px,1fr)}}
+@media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.section{margin-top:5px;padding:7px}.section h2{margin-bottom:5px}.fields{gap:4px}.field{min-height:34px;padding-top:3px;padding-bottom:3px}.field.with-note .note{height:21px}}
+@media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header class="top">
- <div class="date-wrap"><input id="date" type="date" aria-label="Chọn ngày" min="2027-01-01" max="2027-12-31"></div>
- <button class="action" id="reload" type="button" title="Tải lại trang" aria-label="Tải lại trang"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>
- <button class="action" id="load" type="button" title="Đọc dữ liệu từ Google Sheet" aria-label="Đọc dữ liệu từ Google Sheet"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></button>
+ <div class="date-wrap"><input id="date" type="date" aria-label="Chọn ngày"></div>
+ <div class="actions">
+ <button class="action" id="reload" type="button" title="Tải lại trang" aria-label="Tải lại trang"></button>
+ <button class="action" id="load" type="button" title="Tải dữ liệu từ Google Sheet" aria-label="Tải dữ liệu từ Google Sheet"></button>
+ <button class="action" id="save" type="button" title="Ghi dữ liệu vào Google Sheet" aria-label="Ghi dữ liệu vào Google Sheet"></button>
+ </div>
 </header>
-<h1>Chi tiêu</h1>
-<p class="hint">Nhập thu chi theo ngày · đơn vị: nghìn đồng</p>
 <p id="status" class="status" aria-live="polite"></p>
-<section class="totals" aria-label="Tổng trong ngày">
- <div class="total expense"><span>Chi tiêu</span><strong id="expenseTotal">0</strong></div>
- <div class="total income"><span>Thu nhập</span><strong id="incomeTotal">0</strong></div>
- <div class="total balance"><span>Còn lại</span><strong id="balanceTotal">0</strong></div>
-</section>
-<form id="entryForm">
+<main id="entryForm">
+ <section class="section"><h2>Khoản thu</h2><div class="fields" id="incomeFields"></div></section>
  <section class="section"><h2>Khoản chi</h2><div class="fields" id="expenseFields"></div></section>
- <section class="section"><h2>Thu nhập</h2><div class="fields" id="incomeFields"></div></section>
- <div class="savebar"><button class="back-button" id="back" type="button">Quay lại</button><button class="save-button" type="submit">Lưu vào Google Sheet</button></div>
-</form>
+</main>
 <script>
 const SHEET_ID='1_eFknIk7UaFY5Q-LD6OA1J6tLxl0rlXajsZDnL9TRrA';
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
@@ -90,9 +82,9 @@ const INCOMES=[
 ];
 const dateInput=document.getElementById('date'),statusEl=document.getElementById('status');
 let accessToken=null,tokenClient=null,pendingAction=null;
-const today=new Date();dateInput.value=`2027-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+const today=new Date();dateInput.value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 function makeField(item){
- const wrap=document.createElement('div');wrap.className='field'+(item.note?' with-note':'');
+ const wrap=document.createElement('div');wrap.className='field'+(item.note?' with-note':'')+(item.text?' text-field':'');
  const label=document.createElement('label');label.htmlFor=item.key;label.textContent=item.label;wrap.appendChild(label);
  const input=document.createElement('input');input.id=item.key;input.name=item.key;input.className=item.text?'note':'amount';input.type=item.text?'text':'number';
  if(!item.text){input.inputMode='decimal';input.min='0';input.step='any';input.placeholder='0'}else input.placeholder='Ghi chú';
@@ -102,10 +94,6 @@ function makeField(item){
 }
 EXPENSES.forEach(item=>document.getElementById('expenseFields').appendChild(makeField(item)));
 INCOMES.forEach(item=>document.getElementById('incomeFields').appendChild(makeField(item)));
-function parseAmount(value){const n=Number(String(value||'').replace(',','.'));return Number.isFinite(n)?n:0}
-function money(n){return new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(n)}
-function updateTotals(){const expense=EXPENSES.reduce((sum,x)=>sum+parseAmount(document.getElementById(x.key).value),0);const income=INCOMES.filter(x=>!x.text).reduce((sum,x)=>sum+parseAmount(document.getElementById(x.key).value),0);document.getElementById('expenseTotal').textContent=money(expense);document.getElementById('incomeTotal').textContent=money(income);document.getElementById('balanceTotal').textContent=money(income-expense)}
-document.getElementById('entryForm').addEventListener('input',updateTotals);
 function setStatus(message,type=''){statusEl.textContent=message;statusEl.className='status'+(type?' '+type:'')}
 function dateParts(){const [year,month,day]=dateInput.value.split('-').map(Number);return{year,month,day,row:7+day,tab:`${month}${year}`}}
 function signIn(action){
@@ -117,14 +105,12 @@ function signIn(action){
 }
 async function api(url,options={}){const response=await fetch(url,{...options,headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json',...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error?.message||`Google Sheets API báo lỗi ${response.status}.`);return data}
 async function tabName(){const info=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets(properties(sheetId,title))`);const wanted=dateParts().tab;const tab=info.sheets?.find(s=>s.properties.title===wanted);if(!tab)throw new Error(`Không tìm thấy tab ${wanted} trong Google Sheet.`);return tab.properties.title}
-async function loadDay(){const {row}=dateParts();if(!dateInput.value){setStatus('Chọn ngày trước khi tải dữ liệu.','error');return}setStatus('Đang đọc ngày đã chọn từ Google Sheet…');try{const tab=await tabName();const ranges=[`'${tab}'!C${row}:L${row}`,`'${tab}'!P${row}:S${row}`].map(encodeURIComponent);const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?ranges=${ranges.join('&ranges=')}&valueRenderOption=UNFORMATTED_VALUE`);const values=data.valueRanges||[];const expenses=values[0]?.values?.[0]||[];const incomes=values[1]?.values?.[0]||[];EXPENSES.forEach(x=>{const offset=x.col.charCodeAt(0)-'C'.charCodeAt(0);document.getElementById(x.key).value=expenses[offset]??'';if(x.note)document.getElementById(x.note).value=expenses[offset+1]??''});INCOMES.forEach(x=>{const offset=x.col.charCodeAt(0)-'P'.charCodeAt(0);document.getElementById(x.key).value=incomes[offset]??''});updateTotals();setStatus(`Đã tải dữ liệu ngày ${dateParts().day}/${dateParts().month}/2027.`,'ok')}catch(error){setStatus(`Không tải được dữ liệu: ${error.message}`,'error')}}
-async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}setStatus('Đang lưu vào Google Sheet…');try{const {row}=dateParts();const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(x=>{const offset=x.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(x.key).value; if(x.note)expenseValues[offset+1]=document.getElementById(x.note).value});const incomeValues=INCOMES.map(x=>document.getElementById(x.key).value);await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});updateTotals();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/2027 vào Google Sheet.`,'ok')}catch(error){setStatus(`Không lưu được dữ liệu: ${error.message}`,'error')}}
+async function loadDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi tải dữ liệu.','error');return}const {row,year}=dateParts();setStatus('Đang đọc ngày đã chọn từ Google Sheet…');try{const tab=await tabName();const ranges=[`'${tab}'!C${row}:L${row}`,`'${tab}'!P${row}:S${row}`].map(encodeURIComponent);const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?ranges=${ranges.join('&ranges=')}&valueRenderOption=UNFORMATTED_VALUE`);const values=data.valueRanges||[];const expenses=values[0]?.values?.[0]||[];const incomes=values[1]?.values?.[0]||[];EXPENSES.forEach(x=>{const offset=x.col.charCodeAt(0)-'C'.charCodeAt(0);document.getElementById(x.key).value=expenses[offset]??'';if(x.note)document.getElementById(x.note).value=expenses[offset+1]??''});INCOMES.forEach(x=>{const offset=x.col.charCodeAt(0)-'P'.charCodeAt(0);document.getElementById(x.key).value=incomes[offset]??''});setStatus(`Đã tải dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year}.`,'ok')}catch(error){setStatus(`Không tải được dữ liệu: ${error.message}`,'error')}}
+async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}const {row,year}=dateParts();setStatus('Đang lưu vào Google Sheet…');try{const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(x=>{const offset=x.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(x.key).value; if(x.note)expenseValues[offset+1]=document.getElementById(x.note).value});const incomeValues=INCOMES.map(x=>document.getElementById(x.key).value);await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){setStatus(`Không lưu được dữ liệu: ${error.message}`,'error')}}
 document.getElementById('load').addEventListener('click',()=>signIn(loadDay));
-document.getElementById('entryForm').addEventListener('submit',event=>{event.preventDefault();signIn(saveDay)});
+document.getElementById('save').addEventListener('click',()=>signIn(saveDay));
 dateInput.addEventListener('change',()=>setStatus('Chọn “Đọc dữ liệu” để xem nội dung ngày này.'));
 document.getElementById('reload').addEventListener('click',()=>{if(!confirm('Anh có muốn tải lại trang Chi tiêu không?'))return;const url=new URL(location.href);url.searchParams.set('refresh',Date.now());location.replace(url.href)});
-document.getElementById('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='taichinh.html'});
-updateTotals();
 </script>
 </body>
 </html>

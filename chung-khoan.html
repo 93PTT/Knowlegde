@@ -34,22 +34,6 @@
   .settings-menu h2 { margin:0 0 12px; font-size:17px; }
   .update-button { width:100%; padding:12px 14px; border:0; border-radius:13px; background:#f2f5f8; color:#2B2540; text-align:left; font:600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; cursor:pointer; }
   .up { color: #138a3d; } .down { color: #d94752; } .flat { color: #8a751e; }
-  .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10; padding: max(20px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom)); align-items: center; justify-content: center; background: rgba(28,25,40,.48); }
-  .modal-backdrop.open { display: flex; }
-  .modal { width: min(100%, 520px); max-height: 100%; overflow: hidden; display: flex; flex-direction: column; border-radius: 25px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
-  .modal-head { display: flex; align-items: center; gap: 11px; padding: 15px; border-bottom: 1px solid #eeeaf0; }
-  .modal-title { flex: 1; min-width: 0; }
-  .modal-title h2 { margin: 0 0 3px; font-size: 19px; line-height: 1.15; }
-  .modal-title p { margin: 0; color: #696574; font-size: 12px; }
-  .close { width: 36px; height: 36px; border: 0; border-radius: 12px; background: #f2f0f3; color: #383348; font-size: 22px; cursor: pointer; }
-  .detail-summary { display: flex; align-items: baseline; gap: 10px; padding: 11px 15px; background: #fff8f1; }
-  .detail-price { font-size: 24px; font-weight: 800; }
-  .detail-change { font-size: 14px; font-weight: 750; }
-  .detail-table-wrap { overflow: auto; overscroll-behavior: contain; }
-  .detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .detail-table th, .detail-table td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid #eeeaf0; }
-  .detail-table th { position: sticky; top: 0; z-index: 1; background: #eef3f8; color: #373248; font-size: 12px; }
-  .detail-table th:first-child, .detail-table td:first-child { text-align: left; }
   @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 124px; padding-inline:2px; } .ticker { font-size: 18px; } .company-name { font-size: 9px; } .latest { font-size: 18px; } }
   .screen { height:auto; min-height:100vh; min-height:100dvh; padding:calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px); gap:12px; }
   .top { display:flex; align-items:center; justify-content:flex-end; gap:0; }
@@ -62,11 +46,6 @@
   .company-name { color:#aaa; }
   .up { color:#38c07f; } .down { color:#f06464; } .flat { color:#aaa; }
   .load-status { color:#bbb; }
-  .modal { background:#232323; color:#eee; }
-  .modal-head,.detail-table td { border-color:#444; }
-  .modal-title p { color:#aaa; }
-  .close { background:#333; color:#eee; }
-  .detail-summary,.detail-table th { background:#303030; color:#eee; }
   .screen { height:100vh; height:100dvh; }
   .grid-panel { flex:1; min-height:0; }
   .stock-grid { height:100%; grid-template-rows:repeat(4,minmax(124px,1fr)); }
@@ -78,6 +57,25 @@
   .pct.up { background:#12382a; color:#3ddc97; }
   .pct.down { background:#451f22; color:#ff6b6b; }
   .pct.flat { background:#3d3418; color:#e8c33c; }
+  #sheet { position:fixed; inset:0; z-index:10; background:#141414; padding:calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 8px); display:flex; }
+  #sheet[hidden] { display:none; }
+  #sheet section { flex:1; display:flex; flex-direction:column; min-height:0; background:#202020; border:.5px solid #333; border-radius:22px; overflow:hidden; }
+  #sheet header { display:flex; justify-content:space-between; align-items:center; padding:14px 16px 8px; }
+  #sheet h2 { font-size:20px; }
+  #sheet header p { color:#999; font-size:14px; }
+  #sheet header button { width:36px; height:36px; border:0; border-radius:50%; background:#303030; color:#eee; font-size:20px; }
+  #price { font-size:30px; font-weight:700; padding:0 16px 10px; }
+  #chart svg { display:block; width:calc(100% - 24px); margin:0 12px; }
+  .hl { display:flex; justify-content:space-between; padding:6px 16px 10px; color:#999; font-size:13px; }
+  .hl b { color:#eee; margin-left:4px; }
+  .detail-head,.detail-row { display:grid; grid-template-columns:1.3fr 1fr 1fr; padding:0 16px; font-size:14px; line-height:36px; font-variant-numeric:tabular-nums; }
+  .detail-head { color:#999; font-size:13px; border-bottom:.5px solid #555; }
+  .detail-head span+span,.detail-row span+span { text-align:right; }
+  #rows { overflow-y:auto; min-height:0; }
+  #rows .detail-row { border-bottom:.5px solid #2e2e2e; }
+  #rows .detail-row span:last-child { justify-self:end; min-width:68px; text-align:center; line-height:24px; margin:6px 0; border-radius:7px; }
+  #rows .detail-row span.up:last-child { background:#12382a; color:#3ddc97; }
+  #rows .detail-row span.down:last-child { background:#451f22; color:#ff6b6b; }
 </style>
 </head>
 <body>
@@ -89,11 +87,13 @@
     </nav>
     <section class="grid-panel" aria-label="Các mã chứng khoán"><p class="load-status" id="loadStatus" aria-live="polite"></p><div class="stock-grid" id="stockGrid"></div></section>
   </main>
-  <div class="modal-backdrop" id="modalBackdrop" role="presentation">
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTicker">
-      <header class="modal-head"><div class="modal-title"><h2 id="modalTicker"></h2><p id="modalCompany"></p></div><button class="close" id="closeModal" aria-label="Đóng">×</button></header>
-      <div class="detail-summary"><span class="detail-price" id="detailPrice"></span><span class="detail-change" id="detailChange"></span></div>
-      <div class="detail-table-wrap"><table class="detail-table"><thead><tr><th>Ngày</th><th>Giá</th><th>Tăng/giảm</th></tr></thead><tbody id="detailRows"></tbody></table></div>
+  <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="code" hidden>
+    <section>
+      <header><div><h2 id="code"></h2><p id="name"></p></div><button id="closeSheet" aria-label="Đóng">×</button></header>
+      <div id="price"></div>
+      <div id="chart"></div>
+      <div class="detail-head"><span>Ngày</span><span>Giá</span><span>Tăng/giảm</span></div>
+      <div id="rows"></div>
     </section>
   </div>
 <script>
@@ -144,14 +144,21 @@ function renderRows(parsed){
   return data.sort((a,b)=>dateOrder(b.date)-dateOrder(a.date));
 }
 function openStock(stock,index,history){
-  document.getElementById('modalTicker').textContent=stock.ticker;
-  document.getElementById('modalCompany').textContent=stock.name;
+  document.getElementById('code').textContent=stock.ticker;
+  document.getElementById('name').textContent=stock.name;
   const rows=history.filter(item=>Number.isFinite(item.values[index].price)||Number.isFinite(item.values[index].change));
   const last=rows[0]?.values[index]||{};
-  document.getElementById('detailPrice').textContent=displayPrice(last.price);
-  const change=document.getElementById('detailChange');change.textContent=displayChange(last.change);change.className=`detail-change ${changeClass(last.change)}`;
-  document.getElementById('detailRows').innerHTML=rows.map(item=>{const v=item.values[index];return `<tr><td>${item.date}</td><td>${displayPrice(v.price)}</td><td class="${changeClass(v.change)}">${displayChange(v.change)}</td></tr>`;}).join('');
-  document.getElementById('modalBackdrop').classList.add('open');
+  document.getElementById('price').textContent=displayPrice(last.price);
+  document.getElementById('rows').innerHTML=rows.map(item=>{const v=item.values[index];return `<div class="detail-row"><span>${item.date}</span><span>${displayPrice(v.price)}</span><span class="${changeClass(v.change)}">${displayChange(v.change)}</span></div>`;}).join('')||'<div class="detail-row"><span>Chưa có dữ liệu</span></div>';
+  const values=rows.filter(item=>Number.isFinite(item.values[index].price)).map(item=>item.values[index].price).reverse();
+  if(values.length){
+    const lo=Math.min(...values),hi=Math.max(...values),fmt=value=>fmtPrice(value);
+    const points=values.map((value,i)=>[values.length===1?160:4+i*312/(values.length-1),8+(hi-value)*84/(hi-lo||1)]);
+    const line=points.map(point=>point.map(value=>value.toFixed(1)).join(',')).join(' '),end=points[points.length-1];
+    document.getElementById('chart').innerHTML=`<svg viewBox="0 0 320 100" role="img" aria-label="Giá cổ phiếu từ ${fmt(lo)} đến ${fmt(hi)}"><defs><linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${stock.color}" stop-opacity=".35"/><stop offset="1" stop-color="${stock.color}" stop-opacity="0"/></linearGradient></defs><polygon points="4,100 ${line} 316,100" fill="url(#priceFill)"/><polyline points="${line}" fill="none" stroke="${stock.color}" stroke-width="2" stroke-linejoin="round"/><circle cx="${end[0]}" cy="${end[1]}" r="3.5" fill="#fff"/></svg><div class="hl"><span>Thấp nhất <b>${fmt(lo)}</b></span><span>Cao nhất <b>${fmt(hi)}</b></span></div>`;
+  }else document.getElementById('chart').innerHTML='';
+  document.getElementById('sheet').hidden=false;
+  document.getElementById('rows').scrollTop=0;
 }
 function renderCards(history){
   history.sort((a,b)=>dateOrder(b.date)-dateOrder(a.date));
@@ -214,10 +221,9 @@ function showCachedData(){
 showCachedData();
 document.getElementById('reloadPage').addEventListener('click',()=>{if(!confirm('Anh có muốn tải lại trang không?'))return;const url=new URL(window.location.href);url.searchParams.set('refresh',Date.now());window.location.replace(url.href)});
 document.getElementById('updateData').addEventListener('click',signInGoogle);
-const backdrop=document.getElementById('modalBackdrop');
-document.getElementById('closeModal').addEventListener('click',()=>backdrop.classList.remove('open'));
-backdrop.addEventListener('click',event=>{if(event.target===backdrop)backdrop.classList.remove('open')});
-document.addEventListener('keydown',event=>{if(event.key==='Escape')backdrop.classList.remove('open')});
+const sheet=document.getElementById('sheet');
+document.getElementById('closeSheet').addEventListener('click',()=>sheet.hidden=true);
+document.addEventListener('keydown',event=>{if(event.key==='Escape')sheet.hidden=true});
 
 </script>
 </body>

@@ -50,7 +50,7 @@
   .detail-table th, .detail-table td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid #eeeaf0; }
   .detail-table th { position: sticky; top: 0; z-index: 1; background: #eef3f8; color: #373248; font-size: 12px; }
   .detail-table th:first-child, .detail-table td:first-child { text-align: left; }
-  @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 132px; padding-inline:2px; } .ticker { font-size: 24px; } .company-name { font-size: 9px; } .latest { font-size: 19px; } }
+  @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 124px; padding-inline:2px; } .ticker { font-size: 22px; } .company-name { font-size: 9px; } .latest { font-size: 18px; } }
   .screen { height:auto; min-height:100vh; min-height:100dvh; padding:calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px); gap:12px; }
   .top { display:flex; align-items:center; justify-content:flex-end; gap:0; }
   .dot { width:44px; height:44px; flex:none; padding:0; border:0; border-radius:50%; background:radial-gradient(circle,var(--dot) 11px,transparent 11.5px); cursor:pointer; }
@@ -67,14 +67,14 @@
   .modal-title p { color:#aaa; }
   .close { background:#333; color:#eee; }
   .detail-summary,.detail-table th { background:#303030; color:#eee; }
-  .stock-card { grid-template-rows:30px 16px 25px 24px; min-height:132px; padding:12px 8px; row-gap:5px; }
-  .ticker { font-size:26px; line-height:30px; align-self:center; font-weight:800; letter-spacing:.5px; }
-  .company-name { height:16px; line-height:16px; font-size:12px; }
-  .latest { height:25px; line-height:25px; font-size:21px; color:#fff; font-variant-numeric:tabular-nums; }
-  .change-badge { min-width:76px; padding:3px 8px; border-radius:8px; font-size:13px; line-height:18px; font-weight:700; text-align:center; background:#333; color:#aaa; font-variant-numeric:tabular-nums; }
-  .change-badge.up { background:#12382a; color:#3ddc97; }
-  .change-badge.down { background:#451f22; color:#ff6b6b; }
-  .change-badge.flat { background:#3d3418; color:#e8c33c; }
+  .stock-card { grid-template-rows:27px 15px 22px 23px; min-height:124px; padding:10px 8px; row-gap:4px; }
+  .ticker { font-size:23px; line-height:27px; align-self:center; font-weight:800; letter-spacing:.4px; }
+  .company-name { height:15px; line-height:15px; font-size:11px; }
+  .latest { height:22px; line-height:22px; font-size:19px; font-weight:700; color:#fff; font-variant-numeric:tabular-nums; }
+  .change-badge { min-width:76px; padding:3px 9px; border-radius:8px; font-size:12px; line-height:17px; font-weight:750; text-align:center; background:#383838; color:#ddd; font-variant-numeric:tabular-nums; }
+  .change-badge.up { background:#1c6249; color:#b4ffdc; }
+  .change-badge.down { background:#873943; color:#ffe0e3; }
+  .change-badge.flat { background:#77631f; color:#fff0a8; }
 </style>
 </head>
 <body>
@@ -157,7 +157,7 @@ function renderCards(history){
     const latest=history.find(item=>Number.isFinite(item.values[index].price)||Number.isFinite(item.values[index].change))?.values[index]||{};const cls=changeClass(latest.change);
     const card=document.createElement('button');card.type='button';card.className='stock-card';card.setAttribute('aria-label',`${stock.ticker}, ${stock.name}, mở lịch sử`);
     const changeLabel=Number.isFinite(latest.change)?`${latest.change>0?'▲ +':latest.change<0?'▼ ':''}${fmtPercent(latest.change)}`:'—';
-    card.innerHTML=`<strong class="ticker">${stock.ticker}</strong><span class="company-name">${stock.name}</span><span class="latest">${displayPrice(latest.price)}</span><span class="change-badge ${cls}">${changeLabel}</span>`;
+    card.innerHTML=`<strong class="ticker" style="color:${stock.color}">${stock.ticker}</strong><span class="company-name">${stock.name}</span><span class="latest">${displayPrice(latest.price)}</span><span class="change-badge ${cls}">${changeLabel}</span>`;
     card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
   });
   statusEl.textContent='';

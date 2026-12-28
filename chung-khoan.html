@@ -55,6 +55,13 @@
   #rows .detail-row span:last-child { justify-self:end; min-width:68px; text-align:center; line-height:24px; margin:6px 0; border-radius:7px; }
   #rows .detail-row span.up:last-child { background:#12382a; color:#3ddc97; }
   #rows .detail-row span.down:last-child { background:#451f22; color:#ff6b6b; }
+  /* Vừa một màn hình, không cuộn */
+  html, body { overflow:hidden; }
+  @media (display-mode:standalone) { .screen { height:100vh; } }
+  .grid-panel { display:flex; flex-direction:column; overflow:hidden; }
+  .stock-grid { flex:1; min-height:0; gap:6px; }
+  .stock-card { flex:1 1 0; min-height:0; max-height:64px; padding-top:2px; padding-bottom:2px; overflow:hidden; }
+  .ticker { width:42px; height:min(42px, 5vh); }
 </style>
 </head>
 <body>

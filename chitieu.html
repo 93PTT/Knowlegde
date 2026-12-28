@@ -27,12 +27,12 @@ input,select{font:inherit;color:#eee;outline:none}
 #reload{background:#f0689a}#load{background:#4f9cf5}#save{background:#38c07f}
 .status{height:18px;flex:none;margin:2px 4px 4px;color:#bbb;font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status.error{color:#ff8585}.status.ok{color:#5ed28f}
-.summary-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 66px;gap:7px;flex:none}
-.summary-card,.details-button{min-width:0;height:64px;padding:9px 11px;border:1px solid #383838;border-radius:14px;background:#222;color:#eee}
+.summary-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 48px;gap:6px;flex:none}
+.summary-card,.details-button{min-width:0;height:68px;padding:8px 9px;border:1px solid #383838;border-radius:14px;background:#222;color:#eee}
 .summary-card span{display:block;color:#999;font-size:13px;line-height:17px;white-space:nowrap}
 .summary-card strong{display:block;margin-top:3px;font-size:27px;line-height:30px;font-variant-numeric:tabular-nums}
-#yearIncome{color:#38c07f}#yearExpense{color:#f0689a}
-.details-button{padding:0;font:inherit;font-size:13px;color:#4f9cf5;cursor:pointer}
+#yearIncome{color:#38c07f}#yearExpense{color:#f0689a}#yearSavings{color:#4f9cf5}
+.details-button{padding:0 2px;font:inherit;font-size:11px;color:#4f9cf5;cursor:pointer}
 .section{min-height:0;margin-top:7px;padding:11px;border:1px solid #383838;border-radius:14px;background:#202020;display:flex;flex:1;flex-direction:column}
 #entryForm>.section:first-child{flex:2}#entryForm>.section:last-child{flex:3}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px;flex:none}
@@ -51,13 +51,13 @@ input,select{font:inherit;color:#eee;outline:none}
 .income-field.text-field{display:grid;grid-template-columns:1fr;grid-template-rows:1fr 26px;grid-template-areas:"label" "note";align-items:center;padding:3px 8px}
 .income-field.text-field label{grid-area:label}
 .income-field.text-field .note{grid-area:note;width:100%;height:26px;color:#888;text-align:left}
-.expense-field{display:grid;grid-template-columns:minmax(0,1fr) 38px;grid-template-rows:1fr;align-items:center;gap:4px;padding:6px 8px}
-.expense-field label{font-size:13px;line-height:17px;white-space:normal;overflow:hidden;text-overflow:ellipsis}
-.expense-field .amount{height:27px;padding:0;border:0;border-radius:0;background:transparent;text-align:right;color:#888;font-size:16px}
-.expense-field.with-note{grid-template-areas:"label amount" "note note";grid-template-rows:1fr 23px}
+.expense-field{display:grid;grid-template-columns:minmax(0,1fr) 42px;grid-template-rows:1fr;align-items:center;gap:5px;padding:9px}
+.expense-field label{font-size:14px;line-height:18px;white-space:normal;overflow:hidden;text-overflow:ellipsis}
+.expense-field .amount{height:29px;padding:0;border:0;border-radius:0;background:transparent;text-align:right;color:#888;font-size:17px}
+.expense-field.with-note{grid-template-areas:"label amount" "note note";grid-template-rows:1fr 26px}
 .expense-field.with-note label{grid-area:label}
 .expense-field.with-note .amount{grid-area:amount}
-.expense-field.with-note .note{grid-area:note;height:26px;padding:0;border:0;border-top:1px solid #383838;border-radius:0;background:transparent;text-align:left;color:#888;font-size:13px}
+.expense-field.with-note .note{grid-area:note;height:26px;padding:0;border:0;border-top:1px solid #383838;border-radius:0;background:transparent;text-align:left;color:#888;font-size:14px}
 .field.text-field{grid-template-columns:minmax(0,1fr) minmax(72px,42%)}
 .field.text-field .note{text-align:left}
 .note::placeholder{color:#777}
@@ -73,6 +73,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .details-table th:first-child,.details-table td:first-child{text-align:left}
 .details-table td:first-child{color:#bbb}
 .details-table .expense-value{color:#f0689a}.details-table .income-value{color:#38c07f}
+@media(max-width:390px){.summary-card span{font-size:11px}}
 .calendar-backdrop{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:20px;background:#0009}
 .calendar-backdrop[hidden]{display:none}
 .calendar-panel{width:min(100%,350px);padding:16px;border:1px solid #444;border-radius:20px;background:#242424;box-shadow:0 12px 40px #0008}
@@ -86,7 +87,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .calendar-day.today{box-shadow:inset 0 0 0 1px #4f9cf5}
 .calendar-day.selected{background:#4f9cf5;color:#fff;font-weight:700}
 button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
-@media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card,.details-button{height:58px;padding-top:7px;padding-bottom:7px}.section{margin-top:5px;padding:7px}.section-head{margin-bottom:4px}.fields{gap:4px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.expense-field{gap:2px;padding:4px 6px}.expense-field.with-note{grid-template-rows:1fr 20px}.expense-field .amount{height:20px}.expense-field.with-note .note{height:20px}}
+@media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card,.details-button{height:62px;padding-top:6px;padding-bottom:6px}.section{margin-top:5px;padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.expense-field{gap:3px;padding:7px}.expense-field.with-note{grid-template-rows:1fr 23px}.expense-field .amount{height:24px}.expense-field.with-note .note{height:23px}}
 @media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -104,6 +105,7 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 <section class="summary-top" aria-label="Tổng thu chi năm">
  <article class="summary-card"><span>Tổng thu năm</span><strong id="yearIncome">0</strong></article>
  <article class="summary-card"><span>Tổng chi năm</span><strong id="yearExpense">0</strong></article>
+ <article class="summary-card"><span>Tiết kiệm</span><strong id="yearSavings">0</strong></article>
  <button class="details-button" id="showDetails" type="button">Chi tiết</button>
 </section>
 <main id="entryForm" style="display:flex;flex:1;min-height:0;flex-direction:column;gap:7px">
@@ -119,6 +121,7 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
    <tr><td>Chính</td><td id="dayMain">0</td><td id="monthMain">0</td><td id="yearMain">0</td></tr>
    <tr><td>Outlier</td><td id="dayOutlier">0</td><td id="monthOutlier">0</td><td id="yearOutlier">0</td></tr>
    <tr><td>Thu nhập khác</td><td id="dayOtherIncome">0</td><td id="monthOtherIncome">0</td><td id="yearOtherIncome">0</td></tr>
+   <tr><td>Tiết kiệm</td><td id="daySavings">0</td><td id="monthSavings">0</td><td id="yearSavingsDetails">0</td></tr>
   </tbody></table>
  </section>
 </div>
@@ -187,7 +190,7 @@ function dateParts(){const [year,month,day]=dateInput.value.split('-').map(Numbe
 const fmtTotal=value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value||0);
 const addAmounts=(row,indices)=>indices.reduce((sum,index)=>{const value=Number(row?.[index]);return sum+(Number.isFinite(value)?value:0)},0);
 function setTotal(id,value){document.getElementById(id).textContent=fmtTotal(value)}
-function updateDayTotals(){const expense=EXPENSES.reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);const income=INCOMES.filter(item=>!item.text).reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);setTotal('dayExpense',expense);setTotal('dayIncome',income)}
+function updateDayTotals(){const expense=EXPENSES.reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);const income=INCOMES.filter(item=>!item.text).reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);setTotal('dayExpense',expense);setTotal('dayIncome',income);setTotal('daySavings',income-expense)}
 function signIn(action){
  pendingAction=action;
  if(accessToken){action();return}
@@ -220,7 +223,8 @@ async function loadDay(){
   EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);document.getElementById(item.key).value=expenses[offset]??'';if(item.note)document.getElementById(item.note).value=expenses[offset+1]??''});
   INCOMES.forEach(item=>{const offset=item.col.charCodeAt(0)-'P'.charCodeAt(0);document.getElementById(item.key).value=incomes[offset]??''});
   for(const period of ['day','month','year'])for(const key of ['income','expense','main','outlier','other']){const id=period==='day'?`${period}${key[0].toUpperCase()}${key.slice(1)}`:period==='month'?`${period}${key[0].toUpperCase()}${key.slice(1)}`:`${period}${key[0].toUpperCase()}${key.slice(1)}`;const detailId=key==='income'?'Income':key==='expense'?'Expense':key==='other'?'OtherIncome':key[0].toUpperCase()+key.slice(1);const target=document.getElementById(id)||document.getElementById(`${period}${detailId}`);if(target)target.textContent=fmtTotal(totals[period][key]);}
-  document.getElementById('yearIncome').textContent=fmtTotal(totals.year.income);document.getElementById('yearExpense').textContent=fmtTotal(totals.year.expense);
+  document.getElementById('yearIncome').textContent=fmtTotal(totals.year.income);document.getElementById('yearExpense').textContent=fmtTotal(totals.year.expense);document.getElementById('yearSavings').textContent=fmtTotal(totals.year.income-totals.year.expense);
+  setTotal('daySavings',totals.day.income-totals.day.expense);setTotal('monthSavings',totals.month.income-totals.month.expense);setTotal('yearSavingsDetails',totals.year.income-totals.year.expense);
   setTotal('dayIncome',totals.day.income);setTotal('dayExpense',totals.day.expense);setTotal('monthIncome',totals.month.income);setTotal('monthExpense',totals.month.expense);setTotal('yearIncomeDetails',totals.year.income);setTotal('yearExpenseDetails',totals.year.expense);
   setTotal('dayMain',totals.day.main);setTotal('monthMain',totals.month.main);setTotal('yearMain',totals.year.main);setTotal('dayOutlier',totals.day.outlier);setTotal('monthOutlier',totals.month.outlier);setTotal('yearOutlier',totals.year.outlier);setTotal('dayOtherIncome',totals.day.other);setTotal('monthOtherIncome',totals.month.other);setTotal('yearOtherIncome',totals.year.other);
   updateDayTotals();setStatus(`Đã tải dữ liệu ngày ${day}/${month}/${year}.`,'ok');

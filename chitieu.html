@@ -16,10 +16,10 @@
 html,body{width:100%;height:100%;overflow:hidden}
 body{height:100vh;height:100dvh;background:#1a1a1a;color:#eee;font-family:-apple-system,Helvetica,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:7px;flex:none}
-.date-wrap{position:relative;width:156px;height:38px;flex:none;display:grid;place-items:center;border:1px solid #444;border-radius:20px;background:#232323}
+.date-wrap{position:relative;width:156px;height:38px;flex:none;display:grid;place-items:center;border:1px solid #444;border-radius:20px;background:#232323;color:#eee;font:inherit;cursor:pointer}
 input,select{font:inherit;color:#eee;outline:none}
-#dateDisplay{font-size:12px;white-space:nowrap;pointer-events:none}
-#date{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#dateDisplay{font-size:13px;white-space:nowrap;pointer-events:none}
+#date{display:none}
 #date:focus,.amount:focus,.note:focus{border-color:#f0689a}
 .actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:1}
 .action{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;color:#fff;cursor:pointer}
@@ -29,33 +29,35 @@ input,select{font:inherit;color:#eee;outline:none}
 .status.error{color:#ff8585}.status.ok{color:#5ed28f}
 .summary-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 66px;gap:7px;flex:none}
 .summary-card,.details-button{min-width:0;height:64px;padding:9px 11px;border:1px solid #383838;border-radius:14px;background:#222;color:#eee}
-.summary-card span{display:block;color:#999;font-size:12px;line-height:16px;white-space:nowrap}
-.summary-card strong{display:block;margin-top:3px;font-size:25px;line-height:28px;font-variant-numeric:tabular-nums}
+.summary-card span{display:block;color:#999;font-size:13px;line-height:17px;white-space:nowrap}
+.summary-card strong{display:block;margin-top:3px;font-size:27px;line-height:30px;font-variant-numeric:tabular-nums}
 #yearIncome{color:#38c07f}#yearExpense{color:#f0689a}
 .details-button{padding:0;font:inherit;font-size:13px;color:#4f9cf5;cursor:pointer}
-.section{min-height:0;margin-top:7px;padding:9px;border:1px solid #383838;border-radius:14px;background:#202020;display:flex;flex:1;flex-direction:column}
+.section{min-height:0;margin-top:7px;padding:11px;border:1px solid #383838;border-radius:14px;background:#202020;display:flex;flex:1;flex-direction:column}
 #entryForm>.section:first-child{flex:2}#entryForm>.section:last-child{flex:3}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px;flex:none}
-.section-head h2{font-size:15px;line-height:20px}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:1;min-height:0}
+.section-head h2{font-size:17px;line-height:22px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1;min-height:0}
 #incomeFields{grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:4px}
 #expenseFields{grid-template-rows:repeat(4,minmax(0,1fr))}
 .field{display:grid;grid-template-columns:minmax(0,1fr) minmax(62px,36%);align-items:center;gap:4px;min-height:38px;padding:4px 6px 4px 8px;border:1px solid #383838;border-radius:10px;background:#242424}
-.field label{min-width:0;font-size:12px;line-height:16px}
-.amount,.note{width:100%;height:29px;min-width:0;padding:0 6px;border:1px solid #414141;border-radius:8px;background:#1a1a1a;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
-.note{text-align:left;font-size:12px}
+.field label{min-width:0;font-size:13px;line-height:17px}
+.amount,.note{width:100%;height:30px;min-width:0;padding:0 6px;border:1px solid #414141;border-radius:8px;background:#1a1a1a;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.note{text-align:left;font-size:13px}
 .income-field{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;border-radius:0;border-width:0 0 1px;background:transparent}
-.income-field label{font-size:13px}
-.income-field .amount,.income-field .note{width:72px;height:27px;padding:0;border:0;background:transparent;font-size:14px}
+.income-field label{font-size:14px}
+.income-field .amount,.income-field .note{width:72px;height:29px;padding:0;border:0;background:transparent;font-size:16px}
 .income-field .amount{color:#777}
-.income-field.text-field .note{width:130px;color:#888}
+.income-field.text-field{display:grid;grid-template-columns:1fr;grid-template-rows:1fr 26px;grid-template-areas:"label" "note";align-items:center;padding:3px 8px}
+.income-field.text-field label{grid-area:label}
+.income-field.text-field .note{grid-area:note;width:100%;height:26px;color:#888;text-align:left}
 .expense-field{display:grid;grid-template-columns:minmax(0,1fr) 38px;grid-template-rows:1fr;align-items:center;gap:4px;padding:6px 8px}
-.expense-field label{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.expense-field .amount{height:25px;padding:0;border:0;border-radius:0;background:transparent;text-align:right;color:#888;font-size:14px}
+.expense-field label{font-size:13px;line-height:17px;white-space:normal;overflow:hidden;text-overflow:ellipsis}
+.expense-field .amount{height:27px;padding:0;border:0;border-radius:0;background:transparent;text-align:right;color:#888;font-size:16px}
 .expense-field.with-note{grid-template-areas:"label amount" "note note";grid-template-rows:1fr 23px}
 .expense-field.with-note label{grid-area:label}
 .expense-field.with-note .amount{grid-area:amount}
-.expense-field.with-note .note{grid-area:note;height:24px;padding:0;border:0;border-top:1px solid #383838;border-radius:0;background:transparent;text-align:left;color:#888;font-size:12px}
+.expense-field.with-note .note{grid-area:note;height:26px;padding:0;border:0;border-top:1px solid #383838;border-radius:0;background:transparent;text-align:left;color:#888;font-size:13px}
 .field.text-field{grid-template-columns:minmax(0,1fr) minmax(72px,42%)}
 .field.text-field .note{text-align:left}
 .note::placeholder{color:#777}
@@ -71,6 +73,18 @@ input,select{font:inherit;color:#eee;outline:none}
 .details-table th:first-child,.details-table td:first-child{text-align:left}
 .details-table td:first-child{color:#bbb}
 .details-table .expense-value{color:#f0689a}.details-table .income-value{color:#38c07f}
+.calendar-backdrop{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:20px;background:#0009}
+.calendar-backdrop[hidden]{display:none}
+.calendar-panel{width:min(100%,350px);padding:16px;border:1px solid #444;border-radius:20px;background:#242424;box-shadow:0 12px 40px #0008}
+.calendar-head{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;margin-bottom:12px}
+.calendar-head strong{text-align:center;font-size:16px}
+.calendar-nav{width:38px;height:38px;border:1px solid #414141;border-radius:12px;background:#2a2a2a;color:#eee;font-size:21px;cursor:pointer}
+.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calendar-weekdays{margin-bottom:6px;color:#999;font-size:11px}
+.calendar-day{aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:#eee;font:inherit;font-size:14px;cursor:pointer}
+.calendar-day.outside{color:#777}
+.calendar-day.today{box-shadow:inset 0 0 0 1px #4f9cf5}
+.calendar-day.selected{background:#4f9cf5;color:#fff;font-weight:700}
 button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 @media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card,.details-button{height:58px;padding-top:7px;padding-bottom:7px}.section{margin-top:5px;padding:7px}.section-head{margin-bottom:4px}.fields{gap:4px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.expense-field{gap:2px;padding:4px 6px}.expense-field.with-note{grid-template-rows:1fr 20px}.expense-field .amount{height:20px}.expense-field.with-note .note{height:20px}}
 @media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -78,7 +92,8 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 </head>
 <body>
 <header class="top">
- <label class="date-wrap" aria-label="Chọn ngày"><span id="dateDisplay"></span><input id="date" type="date" aria-label="Chọn ngày"></label>
+ <button class="date-wrap" id="openCalendar" type="button" aria-label="Chọn ngày"><span id="dateDisplay"></span></button>
+ <input id="date" type="hidden">
  <div class="actions">
  <button class="action" id="reload" type="button" title="Tải lại trang" aria-label="Tải lại trang"></button>
  <button class="action" id="load" type="button" title="Tải dữ liệu từ Google Sheet" aria-label="Tải dữ liệu từ Google Sheet"></button>
@@ -107,6 +122,13 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
   </tbody></table>
  </section>
 </div>
+<div class="calendar-backdrop" id="calendar" hidden>
+ <section class="calendar-panel" role="dialog" aria-modal="true" aria-label="Chọn ngày">
+  <header class="calendar-head"><button class="calendar-nav" id="prevMonth" type="button" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button class="calendar-nav" id="nextMonth" type="button" aria-label="Tháng sau">›</button></header>
+  <div class="calendar-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+  <div class="calendar-days" id="calendarDays"></div>
+ </section>
+</div>
 <script>
 const SHEET_ID='1_eFknIk7UaFY5Q-LD6OA1J6tLxl0rlXajsZDnL9TRrA';
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
@@ -130,11 +152,30 @@ const dateInput=document.getElementById('date'),statusEl=document.getElementById
 let accessToken=null,tokenClient=null,pendingAction=null;
 const today=new Date();dateInput.value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 function showDate(){if(!dateInput.value){document.getElementById('dateDisplay').textContent='';return}const [y,m,d]=dateInput.value.split('-');document.getElementById('dateDisplay').textContent=`${d}/${m}/${y}`}
+let calendarYear=today.getFullYear(),calendarMonth=today.getMonth()+1;
+function renderCalendar(){
+ const selected=dateInput.value?dateInput.value.split('-').map(Number):[calendarYear,calendarMonth,today.getDate()];
+ document.getElementById('calendarTitle').textContent=`Tháng ${calendarMonth} năm ${calendarYear}`;
+ const grid=document.getElementById('calendarDays');grid.replaceChildren();
+ const first=new Date(calendarYear,calendarMonth-1,1),offset=(first.getDay()+6)%7,days=new Date(calendarYear,calendarMonth,0).getDate();
+ const prevDays=new Date(calendarYear,calendarMonth-1,0).getDate();
+ for(let i=0;i<42;i++){
+  let y=calendarYear,m=calendarMonth,d=i-offset+1,outside=false;
+  if(d<1){d=prevDays+d;m--;outside=true;if(m<1){m=12;y--}}
+  else if(d>days){d-=days;m++;outside=true;if(m>12){m=1;y++}}
+  const button=document.createElement('button');button.type='button';button.className='calendar-day'+(outside?' outside':'');
+  if(y===today.getFullYear()&&m===today.getMonth()+1&&d===today.getDate())button.classList.add('today');
+  if(y===selected[0]&&m===selected[1]&&d===selected[2])button.classList.add('selected');
+  button.textContent=d;button.setAttribute('aria-label',`${d}/${m}/${y}`);
+  button.addEventListener('click',()=>{dateInput.value=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;calendarYear=y;calendarMonth=m;showDate();document.getElementById('calendar').hidden=true;setStatus('Chọn “Đọc dữ liệu” để xem nội dung ngày này.')});
+  grid.appendChild(button);
+ }
+}
 function makeField(item,kind){
  const wrap=document.createElement('div');wrap.className='field '+(kind==='income'?'income-field':'expense-field')+(item.note?' with-note':'')+(item.text?' text-field':'');
  const label=document.createElement('label');label.htmlFor=item.key;label.textContent=item.label;wrap.appendChild(label);
  const input=document.createElement('input');input.id=item.key;input.name=item.key;input.className=item.text?'note':'amount';input.type=item.text?'text':'number';
- if(!item.text){input.inputMode='decimal';input.min='0';input.step='any';input.placeholder='0'}else input.placeholder='Ghi chú';
+ if(!item.text){input.inputMode='decimal';input.min='0';input.step='any';input.placeholder='0'}else input.placeholder='';
  wrap.appendChild(input);
  if(item.note){const note=document.createElement('input');note.id=item.note;note.name=item.note;note.className='note';note.type='text';note.placeholder='Ghi chú';note.setAttribute('aria-label',item.label+' ghi chú');wrap.appendChild(note)}
  return wrap;
@@ -195,6 +236,12 @@ document.getElementById('showDetails').addEventListener('click',()=>details.hidd
 document.getElementById('closeDetails').addEventListener('click',()=>details.hidden=true);
 details.addEventListener('click',event=>{if(event.target===details)details.hidden=true});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')details.hidden=true});
+const calendar=document.getElementById('calendar');
+document.getElementById('openCalendar').addEventListener('click',()=>{const [year,month]=dateInput.value.split('-').map(Number);calendarYear=year;calendarMonth=month;renderCalendar();calendar.hidden=false});
+document.getElementById('prevMonth').addEventListener('click',()=>{calendarMonth--;if(calendarMonth<1){calendarMonth=12;calendarYear--}renderCalendar()});
+document.getElementById('nextMonth').addEventListener('click',()=>{calendarMonth++;if(calendarMonth>12){calendarMonth=1;calendarYear++}renderCalendar()});
+calendar.addEventListener('click',event=>{if(event.target===calendar)calendar.hidden=true});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')calendar.hidden=true});
 document.getElementById('reload').addEventListener('click',()=>{if(!confirm('Anh có muốn tải lại trang Chi tiêu không?'))return;const url=new URL(location.href);url.searchParams.set('refresh',Date.now());location.replace(url.href)});
 showDate();updateDayTotals();
 </script>

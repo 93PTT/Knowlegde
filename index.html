@@ -1,92 +1,63 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Knowledge">
-<meta name="theme-color" content="#fff8f1">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon.png?v=3">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
-<title>Knowledge</title>
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<title>Môn học | Knowledge</title>
 <style>
-  * { box-sizing: border-box; }
-  html, body { width: 100%; min-height: 100%; margin: 0; }
-  body {
-    height: 100vh;
-    min-height: 100vh;
-    overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #fff8f1 url("nen.png") center center / cover no-repeat;
-    color: #2B2540;
-  }
-    .screen {
-    height: 100vh;
-    min-height: 100vh;
-    padding: max(18px, calc(env(safe-area-inset-top) + 4px)) 18px max(20px, env(safe-area-inset-bottom));
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-  }
-  .panel {
-    width: min(86vw, 350px);
-    padding: 18px 16px;
-    border-radius: 44px;
-    background: #fff;
-    box-shadow: 0 12px 35px rgba(45, 41, 66, .08);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 8px;
-  }
-  .tile {
-    min-height: 110px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    color: #2B2540;
-    text-decoration: none;
-    text-align: center;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .tile:active .logo { transform: scale(.96); }
-  .logo {
-    display: block;
-    width: 72px;
-    height: 72px;
-    border-radius: 20px;
-    transition: transform .12s ease;
-  }
-  .label { font-size: 18px; line-height: 1.15; font-weight: 650; }
-  @media (max-height: 700px) {
-    .screen { padding-top: max(14px, calc(env(safe-area-inset-top) + 2px)); }
-    .panel { padding: 14px; border-radius: 38px; }
-    .tile { min-height: 100px; gap: 6px; }
-    .logo { width: 64px; height: 64px; border-radius: 18px; }
-    .label { font-size: 16px; }
-  }
+:root{color-scheme:dark;--s:clamp(44px,calc((100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 240px)/5),84px)}
+@supports(height:100dvh){:root{--s:clamp(44px,calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 240px)/5),84px)}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#1a1a1a;color:#eee;font-family:-apple-system,Helvetica,sans-serif;padding:calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px)}
+input{width:100%;height:48px;border-radius:24px;border:1px solid #444;background:#232323;color:#eee;font:inherit;font-size:16px;padding:0 20px;outline:none}
+input:focus{border-color:#f79a2a}
+#hive{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:calc(var(--s)*.6 + 22px);gap:8px;padding-top:12px}
+button{min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:0 10px;background:#232323;border:1px solid #444;border-radius:14px;color:#eee;font:400 15px -apple-system,Helvetica,sans-serif;text-align:left;cursor:pointer}
+button i{width:34px;height:34px;border-radius:10px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button[aria-pressed="true"]{border:2px solid var(--c)}
+button:focus-visible{outline:2px solid #6ab0f3}
+button:active{filter:brightness(1.2)}
+#none{grid-column:1/-1;text-align:center;color:#999}
 </style>
 </head>
 <body>
-  <main class="screen">
-    <section class="panel" aria-label="Chọn môn học">
-      <nav class="grid" aria-label="Các môn học">
-        <a class="tile" href="taichinh.html"><img class="logo" src="logo-tai-chinh.svg" alt=""><span class="label">Tài chính</span></a>
-        <a class="tile" href="#physics"><img class="logo" src="logo-vat-ly.svg" alt=""><span class="label">Vật lý</span></a>
-        <a class="tile" href="#chemistry"><img class="logo" src="logo-hoa-hoc.svg" alt=""><span class="label">Hóa học</span></a>
-        <a class="tile" href="#biology"><img class="logo" src="logo-sinh-hoc.svg" alt=""><span class="label">Sinh học</span></a>
-      </nav>
-    </section>
-  </main>
+<input id="q" type="search" placeholder="Tìm kiếm" aria-label="Tìm kiếm" autocomplete="off">
+<div id="hive"></div>
+<script>
+const S=[
+ ['Tài chính','#f0689a','<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M6 6l2-3h8l2 3M3 11h18M16 15.5h1"/>','taichinh.html'],
+ ['Vật lý','#2bbbe0','<ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r="1"/>'],
+ ['Hóa học','#f79a2a','<path d="M9 3h6M10 3v6l-6 10a1.5 1.5 0 001.3 2h13.4a1.5 1.5 0 001.3-2L14 9V3M7 15h10"/>'],
+ ['Sinh học','#38c07f','<path d="M5 19C3 11 9 4 20 4c0 11-7 17-15 15zM4 20L15 9"/>'],
+ ['Y học','#f06464','<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'],
+ ['Thiên văn học','#9b7bf0','<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-20 12 12)"/>'],
+ ['Địa lý','#4f9cf5','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-7 6-7 12 0 18 7-6 7-12 0-18z"/>'],
+ ['Toán học','#e8c33c','<path d="M4 7h6M7 4v6M14 7h6M5 15l4 4M9 15l-4 4M14 15h6M14 19h6"/>'],
+ ['Triết học','#c98d6a','<path d="M3 8l9-5 9 5zM6 11v7M12 11v7M18 11v7M3 21h18"/>'],
+ ['Máy tính','#8fa3b8','<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>']
+];
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
+const hive=document.getElementById('hive'),q=document.getElementById('q');
+let sel='Tài chính';
+function draw(){
+ const list=S.filter(x=>plain(x[0]).includes(plain(q.value)));
+ hive.innerHTML=list.map(([name,c,d])=>`<button type="button" aria-pressed="${name===sel}" data-n="${name}" style="--c:${c}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></i><span>${name}</span></button>`).join('')||'<p id="none">Không tìm thấy môn này</p>';
+}
+q.addEventListener('input',draw);
+hive.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ sel=b.dataset.n;
+ const item=S.find(x=>x[0]===sel);
+ if(item?.[3]){window.location.href=item[3];return;}
+ draw();
+});
+draw();
+</script>
 </body>
 </html>
-
-
-
-
-
-

@@ -74,7 +74,8 @@
   .modal-title p { color:#aaa; }
   .close { background:#333; color:#eee; }
   .detail-summary,.detail-table th { background:#303030; color:#eee; }
-  .stock-card { grid-template-rows:20px 18px 18px; min-height:88px; padding:10px 6px; row-gap:3px; }
+  .stock-card { grid-template-rows:38px 18px 14px 18px; min-height:116px; padding:8px 6px; row-gap:3px; }
+  .stock-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:13px; background:var(--stock-color); color:#fff; font-size:17px; font-weight:800; line-height:1; }
   .ticker { font-size:17px; align-self:center; }
   .company-name { height:auto; line-height:14px; font-size:12px; }
   .latest { height:18px; line-height:18px; font-size:12px; }
@@ -102,14 +103,14 @@ const SHEET_ID='15VxTLWgFSUw22BrrJvQPZAu3RGoz2p9pb9inTTUzYPc';
 const SHEET_GID=0;
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
 const stocks=[
-  {ticker:'VIC',name:'Vingroup',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/vingroup.png'},
-  {ticker:'VRE',name:'Vincom Retail',logo:'https://companieslogo.com/img/orig/VRE.VN-ea7addc8.svg?download=true&t=1723710420'},
-  {ticker:'VPL',name:'Vinpearl',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/vinpearl.png'},
-  {ticker:'VNM',name:'Vinamilk',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/vinamilk.png'},
-  {ticker:'VHM',name:'Vinhomes',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/vinhomes.png'},
-  {ticker:'MWG',name:'Thế Giới Di Động',logo:'https://commons.wikimedia.org/wiki/Special:FilePath/Logo-mwg.png'},
-  {ticker:'FPT',name:'FPT',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/fpt.png'},
-  {ticker:'MSN',name:'Masan Group',logo:'https://cdn.jsdelivr.net/npm/vnlogos@0.10.0/logos/brands/masan.png'}
+  {ticker:'VIC',name:'Vingroup',color:'#f06464'},
+  {ticker:'VRE',name:'Vincom Retail',color:'#f0689a'},
+  {ticker:'VPL',name:'Vinpearl',color:'#f79a2a'},
+  {ticker:'VNM',name:'Vinamilk',color:'#4f9cf5'},
+  {ticker:'VHM',name:'Vinhomes',color:'#c98d6a'},
+  {ticker:'MWG',name:'Thế Giới Di Động',color:'#e8c33c'},
+  {ticker:'FPT',name:'FPT',color:'#38c07f'},
+  {ticker:'MSN',name:'Masan Group',color:'#2bbbe0'}
 ];
 const grid=document.getElementById('stockGrid');
 const statusEl=document.getElementById('loadStatus');
@@ -160,7 +161,8 @@ function renderCards(history){
   stocks.forEach((stock,index)=>{
     const latest=history.find(item=>Number.isFinite(item.values[index].price)||Number.isFinite(item.values[index].change))?.values[index]||{};const cls=changeClass(latest.change);
     const card=document.createElement('button');card.type='button';card.className='stock-card';card.setAttribute('aria-label',`${stock.ticker}, ${stock.name}, mở lịch sử`);
-    card.innerHTML=`<span class="ticker">${stock.ticker}</span><span class="company-name">${stock.name}</span><span class="latest ${cls}">${displayPrice(latest.price)} · ${displayChange(latest.change)}</span>`;
+    card.style.setProperty('--stock-color',stock.color);
+    card.innerHTML=`<span class="stock-mark" aria-hidden="true">${stock.ticker.slice(0,1)}</span><span class="ticker">${stock.ticker}</span><span class="company-name">${stock.name}</span><span class="latest ${cls}">${displayPrice(latest.price)} · ${displayChange(latest.change)}</span>`;
     card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
   });
   statusEl.textContent='';

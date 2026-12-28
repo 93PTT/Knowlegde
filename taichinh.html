@@ -1,87 +1,59 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Knowledge">
-<meta name="theme-color" content="#fff8f1">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon.png?v=3">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
-<title>Knowledge</title>
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<title>Tài chính | Knowledge</title>
 <style>
-  * { box-sizing: border-box; }
-  html, body { width: 100%; min-height: 100%; margin: 0; }
-  body {
-    height: 100vh;
-    min-height: 100vh;
-    overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #fff8f1 url("nen.png") center center / cover no-repeat;
-    color: #2B2540;
-  }
-  .screen {
-    height: 100vh;
-    min-height: 100vh;
-    padding: max(18px, calc(env(safe-area-inset-top) + 4px)) 18px max(20px, env(safe-area-inset-bottom));
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-  }
-  .panel {
-    width: min(86vw, 350px);
-    padding: 18px 16px;
-    border-radius: 44px;
-    background: #fff;
-    box-shadow: 0 12px 35px rgba(45, 41, 66, .08);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 8px;
-  }
-  .tile {
-    min-height: 110px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    color: #2B2540;
-    text-decoration: none;
-    text-align: center;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .tile:active .logo { transform: scale(.96); }
-  .logo {
-    display: block;
-    width: 72px;
-    height: 72px;
-    border-radius: 20px;
-    transition: transform .12s ease;
-  }
-  .label { font-size: 18px; line-height: 1.15; font-weight: 650; }
-  @media (max-height: 700px) {
-    .screen { padding-top: max(14px, calc(env(safe-area-inset-top) + 2px)); }
-    .panel { padding: 14px; border-radius: 38px; }
-    .tile { min-height: 100px; gap: 6px; }
-    .logo { width: 64px; height: 64px; border-radius: 18px; }
-    .label { font-size: 16px; }
-  }
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#1a1a1a;color:#eee;font-family:-apple-system,Helvetica,sans-serif;padding:calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px)}
+.top{display:flex;gap:10px;align-items:center;flex:none}
+input{flex:1;min-width:0;height:48px;border-radius:24px;border:1px solid #444;background:#232323;color:#eee;font:inherit;font-size:16px;padding:0 20px;outline:none}
+input:focus{border-color:#f79a2a}
+.dot{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:radial-gradient(circle,#f0689a 11px,transparent 11.5px);cursor:pointer}
+#hive{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:108px;align-content:center;gap:12px;width:100%;max-width:252px;margin:0 auto;padding:12px 0 90px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#232323;border:1px solid #444;border-radius:16px;color:#eee;text-decoration:none;font-size:15px;font-weight:700;text-align:center;cursor:pointer}
+.tile i{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--c);color:#fff}
+.tile svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile:active i{filter:brightness(1.15)}
+.tile:focus-visible,.dot:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
+.tile[aria-pressed="true"]{border:2px solid var(--c)}
+#none{grid-column:1/-1;text-align:center;color:#999}
+@media(max-height:500px){#hive{grid-auto-rows:88px;padding:12px 0;gap:8px}.tile i{width:38px;height:38px;border-radius:11px}.tile svg{width:26px;height:26px}}
 </style>
 </head>
 <body>
-  <main class="screen">
-    <section class="panel" aria-label="Các mục tài chính">
-      <nav class="grid" aria-label="Danh mục tài chính">
-        <a class="tile" href="chung-khoan.html"><img class="logo" src="logo-chung-khoan.svg" alt=""><span class="label">Chứng khoán</span></a>
-        <a class="tile" href="#gold"><img class="logo" src="logo-vang.svg" alt=""><span class="label">Vàng</span></a>
-        <a class="tile" href="#savings"><img class="logo" src="logo-tiet-kiem.svg" alt=""><span class="label">Tiết kiệm</span></a>
-        <a class="tile" href="#expenses"><img class="logo" src="logo-chi-tieu.svg" alt=""><span class="label">Chi tiêu</span></a>
-      </nav>
-    </section>
-  </main>
+<div class="top"><input id="q" type="search" placeholder="Tìm kiếm" aria-label="Tìm kiếm" autocomplete="off"><button class="dot" id="home" type="button" aria-label="Về trang chính" title="Về trang chính"></button></div>
+<main id="hive" aria-label="Các mục tài chính"></main>
+<script>
+const F=[
+ ['Chứng khoán','#f0689a','<path d="M4 21v-5M9 21v-8M14 21v-7M19 21V9M3 11l6-4 5 3 6-6M15 4h5v5"/>','chung-khoan.html'],
+ ['Vàng','#f79a2a','<path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>'],
+ ['Tiết kiệm','#2bbbe0','<path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/><circle cx="12" cy="16" r="2"/>'],
+ ['Chi tiêu','#38c07f','<path d="M13 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M8 8h6M8 12h5M8 16h3"/><circle cx="17" cy="17" r="4"/><path d="M17 15v4M15 17h4"/>']
+];
+const hive=document.getElementById('hive'),q=document.getElementById('q');
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
+let selected='';
+function draw(){
+ const list=F.filter(item=>plain(item[0]).includes(plain(q.value)));
+ hive.innerHTML=list.map(([name,color,icon])=>`<button type="button" class="tile" data-name="${name}" aria-pressed="${name===selected}" style="--c:${color}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i><span>${name}</span></button>`).join('')||'<p id="none">Không tìm thấy</p>';
+}
+q.addEventListener('input',draw);
+hive.addEventListener('click',event=>{
+ const button=event.target.closest('button');if(!button)return;
+ const item=F.find(x=>x[0]===button.dataset.name);
+ if(item?.[3]){window.location.href=item[3];return;}
+ selected=button.dataset.name;draw();
+});
+document.getElementById('home').addEventListener('click',()=>{window.location.href='index.html'});
+draw();
+</script>
 </body>
 </html>
-

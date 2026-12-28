@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a1a">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="icon" type="image/png" href="logo.png?v=5">
+<link rel="apple-touch-icon" href="logo.png?v=5">
+<title>Chi tiêu | Knowledge</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:#1a1a1a;color:#eee;font-family:-apple-system,Helvetica,sans-serif;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.top{display:flex;align-items:center;gap:8px}
+.date-wrap{position:relative;flex:1;min-width:0}
+.date-wrap:before{content:'Ngày';position:absolute;left:18px;top:5px;color:#999;font-size:11px;pointer-events:none}
+input,select{font:inherit;color:#eee;outline:none}
+#date{width:100%;height:48px;padding:13px 14px 0 18px;border:1px solid #444;border-radius:24px;background:#232323;color-scheme:dark;font-size:15px}
+#date:focus,.amount:focus,.note:focus{border-color:#f0689a}
+.action{width:34px;height:34px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;color:#fff;cursor:pointer}
+.action svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#reload{background:#f0689a}#load{background:#4f9cf5}#save{background:#38c07f}
+h1{margin:16px 4px 4px;font-size:22px;line-height:28px}
+.hint{margin:0 4px 13px;color:#999;font-size:13px;line-height:18px}
+.status{min-height:20px;margin:0 4px 8px;color:#bbb;font-size:13px;line-height:20px}
+.status.error{color:#ff8585}.status.ok{color:#5ed28f}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.total{min-width:0;padding:9px 8px;border:1px solid #383838;border-radius:12px;background:#202020;text-align:center}
+.total span{display:block;color:#999;font-size:11px;line-height:15px}
+.total strong{display:block;margin-top:2px;font-size:14px;line-height:19px;font-variant-numeric:tabular-nums}
+.total.expense strong{color:#f0689a}.total.income strong{color:#38c07f}.total.balance strong{color:#4f9cf5}
+.section{margin-top:10px;padding:12px;border:1px solid #383838;border-radius:14px;background:#202020}
+.section h2{margin:0 2px 9px;font-size:16px;line-height:21px}
+.fields{display:grid;grid-template-columns:1fr;gap:7px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,34%);align-items:center;gap:8px;min-height:42px;padding:5px 7px 5px 10px;border:1px solid #383838;border-radius:11px;background:#242424}
+.field label{min-width:0;font-size:13px;line-height:17px}
+.amount,.note{width:100%;height:32px;min-width:0;padding:0 9px;border:1px solid #414141;border-radius:9px;background:#1a1a1a;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.note{text-align:left;font-size:12px}
+.field.with-note{grid-template-columns:minmax(78px,.9fr) minmax(82px,.8fr) minmax(90px,1fr)}
+.field.with-note label{font-size:12px}
+.note::placeholder{color:#777}
+.savebar{display:flex;gap:8px;margin-top:12px}
+.save-button,.back-button{height:44px;border:1px solid #444;border-radius:13px;background:#232323;color:#eee;font:inherit;font-size:14px;cursor:pointer}
+.save-button{flex:1;border-color:#38c07f;background:#17392b;color:#7ee4a9;font-weight:700}
+.back-button{padding:0 14px}
+button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
+@media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:1fr 1fr}.field.with-note{grid-template-columns:minmax(70px,.8fr) minmax(70px,.7fr) minmax(80px,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="date-wrap"><input id="date" type="date" aria-label="Chọn ngày" min="2027-01-01" max="2027-12-31"></div>
+ <button class="action" id="reload" type="button" title="Tải lại trang" aria-label="Tải lại trang"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button>
+ <button class="action" id="load" type="button" title="Đọc dữ liệu từ Google Sheet" aria-label="Đọc dữ liệu từ Google Sheet"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></button>
+</header>
+<h1>Chi tiêu</h1>
+<p class="hint">Nhập thu chi theo ngày · đơn vị: nghìn đồng</p>
+<p id="status" class="status" aria-live="polite"></p>
+<section class="totals" aria-label="Tổng trong ngày">
+ <div class="total expense"><span>Chi tiêu</span><strong id="expenseTotal">0</strong></div>
+ <div class="total income"><span>Thu nhập</span><strong id="incomeTotal">0</strong></div>
+ <div class="total balance"><span>Còn lại</span><strong id="balanceTotal">0</strong></div>
+</section>
+<form id="entryForm">
+ <section class="section"><h2>Khoản chi</h2><div class="fields" id="expenseFields"></div></section>
+ <section class="section"><h2>Thu nhập</h2><div class="fields" id="incomeFields"></div></section>
+ <div class="savebar"><button class="back-button" id="back" type="button">Quay lại</button><button class="save-button" type="submit">Lưu vào Google Sheet</button></div>
+</form>
+<script>
+const SHEET_ID='1_eFknIk7UaFY5Q-LD6OA1J6tLxl0rlXajsZDnL9TRrA';
+const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
+const EXPENSES=[
+ {key:'food',label:'Ăn và vật dụng',col:'C',note:'foodNote',noteCol:'D'},
+ {key:'otherExpense',label:'Khác',col:'E',note:'otherExpenseNote',noteCol:'F'},
+ {key:'clothing',label:'Quần áo và mỹ phẩm',col:'G'},
+ {key:'health',label:'Y tế',col:'H'},
+ {key:'milkToys',label:'Sữa và đồ chơi',col:'I'},
+ {key:'tools',label:'Đồ nghề',col:'J'},
+ {key:'family',label:'Gửi nội ngoại',col:'K'},
+ {key:'housing',label:'Nhà ở và học',col:'L'}
+];
+const INCOMES=[
+ {key:'mainIncome',label:'Chính',col:'P'},
+ {key:'outlier',label:'Outlier',col:'Q'},
+ {key:'otherIncome',label:'Khác',col:'R'},
+ {key:'incomeNote',label:'Ghi chú thu nhập',col:'S',text:true}
+];
+const dateInput=document.getElementById('date'),statusEl=document.getElementById('status');
+let accessToken=null,tokenClient=null,pendingAction=null;
+const today=new Date();dateInput.value=`2027-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+function makeField(item){
+ const wrap=document.createElement('div');wrap.className='field'+(item.note?' with-note':'');
+ const label=document.createElement('label');label.htmlFor=item.key;label.textContent=item.label;wrap.appendChild(label);
+ const input=document.createElement('input');input.id=item.key;input.name=item.key;input.className=item.text?'note':'amount';input.type=item.text?'text':'number';
+ if(!item.text){input.inputMode='decimal';input.min='0';input.step='any';input.placeholder='0'}else input.placeholder='Ghi chú';
+ wrap.appendChild(input);
+ if(item.note){const note=document.createElement('input');note.id=item.note;note.name=item.note;note.className='note';note.type='text';note.placeholder='Ghi chú';note.setAttribute('aria-label',item.label+' ghi chú');wrap.appendChild(note)}
+ return wrap;
+}
+EXPENSES.forEach(item=>document.getElementById('expenseFields').appendChild(makeField(item)));
+INCOMES.forEach(item=>document.getElementById('incomeFields').appendChild(makeField(item)));
+function parseAmount(value){const n=Number(String(value||'').replace(',','.'));return Number.isFinite(n)?n:0}
+function money(n){return new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(n)}
+function updateTotals(){const expense=EXPENSES.reduce((sum,x)=>sum+parseAmount(document.getElementById(x.key).value),0);const income=INCOMES.filter(x=>!x.text).reduce((sum,x)=>sum+parseAmount(document.getElementById(x.key).value),0);document.getElementById('expenseTotal').textContent=money(expense);document.getElementById('incomeTotal').textContent=money(income);document.getElementById('balanceTotal').textContent=money(income-expense)}
+document.getElementById('entryForm').addEventListener('input',updateTotals);
+function setStatus(message,type=''){statusEl.textContent=message;statusEl.className='status'+(type?' '+type:'')}
+function dateParts(){const [year,month,day]=dateInput.value.split('-').map(Number);return{year,month,day,row:7+day,tab:`${month}${year}`}}
+function signIn(action){
+ pendingAction=action;
+ if(accessToken){action();return}
+ if(!window.google?.accounts?.oauth2){setStatus('Google Sign-In chưa sẵn sàng. Hãy thử lại sau vài giây.','error');return}
+ tokenClient=window.google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets',callback:async response=>{if(response.error){setStatus(`Google không cấp quyền Sheet (${response.error}).`,'error');return}accessToken=response.access_token;const next=pendingAction;pendingAction=null;await next?.()}});
+ tokenClient.requestAccessToken();
+}
+async function api(url,options={}){const response=await fetch(url,{...options,headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json',...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error?.message||`Google Sheets API báo lỗi ${response.status}.`);return data}
+async function tabName(){const info=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets(properties(sheetId,title))`);const wanted=dateParts().tab;const tab=info.sheets?.find(s=>s.properties.title===wanted);if(!tab)throw new Error(`Không tìm thấy tab ${wanted} trong Google Sheet.`);return tab.properties.title}
+async function loadDay(){const {row}=dateParts();if(!dateInput.value){setStatus('Chọn ngày trước khi tải dữ liệu.','error');return}setStatus('Đang đọc ngày đã chọn từ Google Sheet…');try{const tab=await tabName();const ranges=[`'${tab}'!C${row}:L${row}`,`'${tab}'!P${row}:S${row}`].map(encodeURIComponent);const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?ranges=${ranges.join('&ranges=')}&valueRenderOption=UNFORMATTED_VALUE`);const values=data.valueRanges||[];const expenses=values[0]?.values?.[0]||[];const incomes=values[1]?.values?.[0]||[];EXPENSES.forEach(x=>{const offset=x.col.charCodeAt(0)-'C'.charCodeAt(0);document.getElementById(x.key).value=expenses[offset]??'';if(x.note)document.getElementById(x.note).value=expenses[offset+1]??''});INCOMES.forEach(x=>{const offset=x.col.charCodeAt(0)-'P'.charCodeAt(0);document.getElementById(x.key).value=incomes[offset]??''});updateTotals();setStatus(`Đã tải dữ liệu ngày ${dateParts().day}/${dateParts().month}/2027.`,'ok')}catch(error){setStatus(`Không tải được dữ liệu: ${error.message}`,'error')}}
+async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}setStatus('Đang lưu vào Google Sheet…');try{const {row}=dateParts();const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(x=>{const offset=x.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(x.key).value; if(x.note)expenseValues[offset+1]=document.getElementById(x.note).value});const incomeValues=INCOMES.map(x=>document.getElementById(x.key).value);await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});updateTotals();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/2027 vào Google Sheet.`,'ok')}catch(error){setStatus(`Không lưu được dữ liệu: ${error.message}`,'error')}}
+document.getElementById('load').addEventListener('click',()=>signIn(loadDay));
+document.getElementById('entryForm').addEventListener('submit',event=>{event.preventDefault();signIn(saveDay)});
+dateInput.addEventListener('change',()=>setStatus('Chọn “Đọc dữ liệu” để xem nội dung ngày này.'));
+document.getElementById('reload').addEventListener('click',()=>{if(!confirm('Anh có muốn tải lại trang Chi tiêu không?'))return;const url=new URL(location.href);url.searchParams.set('refresh',Date.now());location.replace(url.href)});
+document.getElementById('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='taichinh.html'});
+updateTotals();
+</script>
+</body>
+</html>

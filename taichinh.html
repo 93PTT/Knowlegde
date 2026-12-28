@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" type="image/png" href="logo.png?v=5">
+<link rel="apple-touch-icon" href="logo.png?v=5">
+<title>Tài chính | Knowledge</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#1a1a1a;color:#eee;font-family:-apple-system,Helvetica,sans-serif;padding:calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px)}
+.top{display:flex;align-items:center;gap:10px}
+input{flex:1;min-width:0;height:48px;border-radius:24px;border:1px solid #444;background:#232323;color:#eee;font:inherit;font-size:16px;padding:0 20px;outline:none}
+input:focus{border-color:#f79a2a}
+.dot{width:30px;height:30px;flex:none;border:0;border-radius:50%;background:#f0689a;cursor:pointer}
+h1{margin:16px 4px 12px;font-size:22px;line-height:28px}
+#hive{display:flex;flex-direction:column;gap:8px}
+.tile{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 14px 8px 10px;background:#232323;border:1px solid #444;border-radius:14px;color:#eee;font-family:inherit;text-align:left;cursor:pointer}
+.tile i{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--c);color:#fff}
+.tile svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile-copy{flex:1;min-width:0}
+.tile-copy strong{font-size:15px;line-height:19px;font-weight:400}
+.tile-arrow{color:#999;font-size:22px}
+.tile[aria-pressed="true"]{border:2px solid var(--c)}
+.tile:active{filter:brightness(1.2)}
+.tile:focus-visible,.dot:focus-visible{outline:2px solid #6ab0f3}
+#none{text-align:center;color:#999;padding:20px}
+</style>
+</head>
+<body>
+<div class="top"><input id="q" type="search" placeholder="Tìm kiếm" aria-label="Tìm kiếm" autocomplete="off"><button class="dot" id="home" type="button" aria-label="Tải lại trang Tài chính" title="Tải lại trang Tài chính"></button></div>
+<h1>Tài chính</h1>
+<main id="hive" aria-label="Các mục tài chính"></main>
+<script>
+const F=[
+ ['Chứng khoán','#f0689a','<path d="M4 21v-5M9 21v-8M14 21v-7M19 21V9M3 11l6-4 5 3 6-6M15 4h5v5"/>','Danh mục và giá','chung-khoan.html'],
+ ['Vàng','#f79a2a','<path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>','Giá và số đang giữ'],
+ ['Tiết kiệm','#2bbbe0','<path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/><circle cx="12" cy="16" r="2"/>','Sổ và kỳ hạn'],
+ ['Chi tiêu','#38c07f','<path d="M13 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M8 8h6M8 12h5M8 16h3"/><circle cx="17" cy="17" r="4"/><path d="M17 15v4M15 17h4"/>','Ghi khoản thu chi']
+];
+const hive=document.getElementById('hive'),q=document.getElementById('q');
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
+let selected='';
+function draw(){
+ const list=F.filter(item=>plain(item[0]+' '+item[3]).includes(plain(q.value)));
+ hive.innerHTML=list.map(([name,color,icon])=>`<button type="button" class="tile" data-name="${name}" aria-pressed="${name===selected}" style="--c:${color}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></i><span class="tile-copy"><strong>${name}</strong></span><span class="tile-arrow" aria-hidden="true">›</span></button>`).join('')||'<p id="none">Không tìm thấy</p>';
+}
+q.addEventListener('input',draw);
+hive.addEventListener('click',event=>{
+ const button=event.target.closest('button');if(!button)return;
+ const item=F.find(x=>x[0]===button.dataset.name);
+ if(item?.[4]){window.location.href=item[4];return;}
+ selected=button.dataset.name;draw();
+});
+document.getElementById('home').addEventListener('click',()=>{
+ if(!confirm('Anh có muốn tải lại trang Tài chính không?'))return;
+ const url=new URL(window.location.href);
+ url.searchParams.set('refresh',Date.now());
+ window.location.replace(url.href);
+});
+draw();
+</script>
+</body>
+</html>

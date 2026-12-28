@@ -25,9 +25,6 @@
   .stock-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
   .stock-card { min-width: 0; min-height: 150px; padding: 8px 4px; display: grid; grid-template-rows: 68px 17px 24px 15px; align-content: center; justify-items: center; row-gap: 3px; color: #2B2540; text-decoration: none; text-align: center; border-radius: 19px; background: #fff; box-shadow: 0 3px 13px rgba(45,41,66,.09); -webkit-tap-highlight-color: transparent; transition: transform .12s ease, box-shadow .12s ease; }
   .stock-card:active { transform: scale(.97); box-shadow: 0 1px 5px rgba(45,41,66,.12); }
-  .company-logo { display: block; width: 68px; height: 68px; align-self: center; justify-self: center; padding: 0; object-fit: contain; border-radius: 15px; background: #fff; }
-  .company-logo.logo-vre { width: 32px; height: 32px; padding: 0; border-radius: 0; background: transparent; }
-  .company-logo.logo-mwg { width: 60px; height: 28px; padding: 0; border-radius: 5px; }
   .ticker { font-size: 15px; font-weight: 800; line-height: 1.05; letter-spacing: .02em; }
   .company-name { width: 100%; height: 24px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; align-self: center; font-size: 10px; line-height: 12px; font-weight: 550; color: #5f5a6c; overflow-wrap: anywhere; }
   .latest { width: 100%; height: 15px; line-height: 15px; white-space: nowrap; font-size: 9px; font-weight: 700; }
@@ -41,9 +38,6 @@
   .modal-backdrop.open { display: flex; }
   .modal { width: min(100%, 520px); max-height: 100%; overflow: hidden; display: flex; flex-direction: column; border-radius: 25px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
   .modal-head { display: flex; align-items: center; gap: 11px; padding: 15px; border-bottom: 1px solid #eeeaf0; }
-  .modal-head .company-logo { width: 44px; height: 44px; border-radius: 13px; }
-  .modal-head .company-logo.logo-vre { width: 32px; height: 32px; border-radius: 0; }
-  .modal-head .company-logo.logo-mwg { width: 60px; height: 28px; border-radius: 5px; }
   .modal-title { flex: 1; min-width: 0; }
   .modal-title h2 { margin: 0 0 3px; font-size: 19px; line-height: 1.15; }
   .modal-title p { margin: 0; color: #696574; font-size: 12px; }
@@ -56,7 +50,7 @@
   .detail-table th, .detail-table td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid #eeeaf0; }
   .detail-table th { position: sticky; top: 0; z-index: 1; background: #eef3f8; color: #373248; font-size: 12px; }
   .detail-table th:first-child, .detail-table td:first-child { text-align: left; }
-  @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 150px; padding-inline:2px; } .company-logo { width: 68px; height: 68px; } .company-logo.logo-vre { width: 32px; height: 32px; } .company-logo.logo-mwg { width: 60px; height: 28px; } .ticker { font-size: 14px; } .company-name { font-size: 9px; } .latest { font-size: 9px; } }
+  @media (max-width: 380px) { .grid-panel { padding: 9px; } .stock-grid { gap: 7px; } .stock-card { min-height: 132px; padding-inline:2px; } .ticker { font-size: 24px; } .company-name { font-size: 9px; } .latest { font-size: 19px; } }
   .screen { height:auto; min-height:100vh; min-height:100dvh; padding:calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px); gap:12px; }
   .top { display:flex; align-items:center; justify-content:flex-end; gap:0; }
   .dot { width:44px; height:44px; flex:none; padding:0; border:0; border-radius:50%; background:radial-gradient(circle,var(--dot) 11px,transparent 11.5px); cursor:pointer; }
@@ -65,7 +59,6 @@
   .grid-panel { width:100%; padding:0; border-radius:0; background:transparent; box-shadow:none; overflow:visible; }
   .stock-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .stock-card { background:#232323; border:1px solid #444; border-radius:16px; box-shadow:none; color:#eee; min-height:150px; }
-  .company-logo { background:transparent; }
   .company-name { color:#aaa; }
   .up { color:#38c07f; } .down { color:#f06464; } .flat { color:#aaa; }
   .load-status { color:#bbb; }
@@ -74,12 +67,14 @@
   .modal-title p { color:#aaa; }
   .close { background:#333; color:#eee; }
   .detail-summary,.detail-table th { background:#303030; color:#eee; }
-  .stock-card { grid-template-rows:38px 18px 14px 18px; min-height:116px; padding:8px 6px; row-gap:3px; }
-  .stock-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:13px; background:var(--stock-color); color:#fff; font-size:17px; font-weight:800; line-height:1; }
-  .ticker { font-size:17px; align-self:center; }
-  .company-name { height:auto; line-height:14px; font-size:12px; }
-  .latest { height:18px; line-height:18px; font-size:12px; }
-  .modal-head .company-logo { display:none; }
+  .stock-card { grid-template-rows:30px 16px 25px 24px; min-height:132px; padding:12px 8px; row-gap:5px; }
+  .ticker { font-size:26px; line-height:30px; align-self:center; font-weight:800; letter-spacing:.5px; }
+  .company-name { height:16px; line-height:16px; font-size:12px; }
+  .latest { height:25px; line-height:25px; font-size:21px; color:#fff; font-variant-numeric:tabular-nums; }
+  .change-badge { min-width:76px; padding:3px 8px; border-radius:8px; font-size:13px; line-height:18px; font-weight:700; text-align:center; background:#333; color:#aaa; font-variant-numeric:tabular-nums; }
+  .change-badge.up { background:#12382a; color:#3ddc97; }
+  .change-badge.down { background:#451f22; color:#ff6b6b; }
+  .change-badge.flat { background:#3d3418; color:#e8c33c; }
 </style>
 </head>
 <body>
@@ -161,8 +156,8 @@ function renderCards(history){
   stocks.forEach((stock,index)=>{
     const latest=history.find(item=>Number.isFinite(item.values[index].price)||Number.isFinite(item.values[index].change))?.values[index]||{};const cls=changeClass(latest.change);
     const card=document.createElement('button');card.type='button';card.className='stock-card';card.setAttribute('aria-label',`${stock.ticker}, ${stock.name}, mở lịch sử`);
-    card.style.setProperty('--stock-color',stock.color);
-    card.innerHTML=`<span class="stock-mark" aria-hidden="true">${stock.ticker.slice(0,1)}</span><span class="ticker">${stock.ticker}</span><span class="company-name">${stock.name}</span><span class="latest ${cls}">${displayPrice(latest.price)} · ${displayChange(latest.change)}</span>`;
+    const changeLabel=Number.isFinite(latest.change)?`${latest.change>0?'▲ +':latest.change<0?'▼ ':''}${fmtPercent(latest.change)}`:'—';
+    card.innerHTML=`<strong class="ticker">${stock.ticker}</strong><span class="company-name">${stock.name}</span><span class="latest">${displayPrice(latest.price)}</span><span class="change-badge ${cls}">${changeLabel}</span>`;
     card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
   });
   statusEl.textContent='';

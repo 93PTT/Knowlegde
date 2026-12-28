@@ -72,12 +72,24 @@ input,select{font:inherit;color:#eee;outline:none}
 .details-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .details-head h2{font-size:17px}
 .details-close{width:30px;height:30px;border:1px solid #444;border-radius:50%;background:#292929;color:#eee;font-size:20px;line-height:1;cursor:pointer}
-.details-table{width:100%;border-collapse:collapse;font-size:12px}
-.details-table th,.details-table td{padding:8px 4px;border-bottom:1px solid #383838;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.details-table th{color:#999;font-size:11px;font-weight:500}
-.details-table th:first-child,.details-table td:first-child{text-align:left}
-.details-table td:first-child{color:#bbb}
-.details-table .expense-value{color:#f0689a}.details-table .income-value{color:#38c07f}
+.details-panel{max-height:calc(100dvh - 40px);overflow-y:auto}
+.detail-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;padding:4px;border-radius:11px;background:#181818}
+.detail-tab{height:34px;border:0;border-radius:8px;background:transparent;color:#999;font:inherit;font-size:13px;cursor:pointer}
+.detail-tab.active{background:#303030;color:#eee;font-weight:700}
+.detail-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.detail-metric{min-width:0;padding:8px;border:1px solid #383838;border-radius:10px;background:#252525}
+.detail-metric span{display:block;color:#999;font-size:11px;line-height:15px}
+.detail-metric strong{display:block;margin-top:2px;font-size:15px;line-height:19px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.detail-metric.income strong{color:#38c07f}.detail-metric.expense strong{color:#f0689a}.detail-metric.savings strong{color:#4f9cf5}
+.detail-section{margin-top:10px}
+.detail-section h3{margin-bottom:5px;font-size:14px}
+.detail-list{display:grid;grid-template-columns:1fr;gap:4px}
+.detail-list.expenses{grid-template-columns:repeat(2,minmax(0,1fr))}
+.detail-item{min-width:0;padding:7px 8px;border:1px solid #383838;border-radius:9px;background:#252525}
+.detail-item-line{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.detail-item-name{min-width:0;font-size:12px;line-height:16px;overflow-wrap:anywhere}
+.detail-item-value{flex:none;color:#ddd;font-size:13px;font-variant-numeric:tabular-nums}
+.detail-item-note{display:block;margin-top:4px;padding-top:4px;border-top:1px solid #383838;color:#999;font-size:11px;line-height:15px;overflow-wrap:anywhere}
 @media(max-width:390px){.summary-card span{font-size:11px}}
 .calendar-backdrop{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:20px;background:#0009}
 .calendar-backdrop[hidden]{display:none}
@@ -133,14 +145,8 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 <div class="details-backdrop" id="details" hidden>
  <section class="details-panel" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
   <div class="details-head"><h2 id="detailsTitle">Tổng thu chi</h2><button class="details-close" id="closeDetails" type="button" aria-label="Đóng">×</button></div>
-  <table class="details-table"><thead><tr><th></th><th>Ngày</th><th>Tháng</th><th>Năm</th></tr></thead><tbody>
-   <tr><td>Tổng thu</td><td class="income-value" id="dayIncome">0</td><td class="income-value" id="monthIncome">0</td><td class="income-value" id="yearIncomeDetails">0</td></tr>
-   <tr><td>Tổng chi</td><td class="expense-value" id="dayExpense">0</td><td class="expense-value" id="monthExpense">0</td><td class="expense-value" id="yearExpenseDetails">0</td></tr>
-   <tr><td>Chính</td><td id="dayMain">0</td><td id="monthMain">0</td><td id="yearMain">0</td></tr>
-   <tr><td>Outlier</td><td id="dayOutlier">0</td><td id="monthOutlier">0</td><td id="yearOutlier">0</td></tr>
-   <tr><td>Thu nhập khác</td><td id="dayOtherIncome">0</td><td id="monthOtherIncome">0</td><td id="yearOtherIncome">0</td></tr>
-   <tr><td>Tiết kiệm</td><td id="daySavings">0</td><td id="monthSavings">0</td><td id="yearSavingsDetails">0</td></tr>
-  </tbody></table>
+  <div class="detail-tabs" role="tablist" aria-label="Khoảng thời gian"><button class="detail-tab active" id="detailMonthTab" type="button" role="tab" aria-selected="true">Tháng</button><button class="detail-tab" id="detailYearTab" type="button" role="tab" aria-selected="false">Năm</button></div>
+  <div id="detailContent"></div>
  </section>
 </div>
 <div class="calendar-backdrop" id="calendar" hidden>
@@ -176,7 +182,7 @@ const INCOMES=[
  {key:'otherIncome',label:'✨ Khác',col:'R',note:'incomeNote',noteCol:'S'}
 ];
 const dateInput=document.getElementById('date'),statusEl=document.getElementById('status');
-let accessToken=null,tokenClient=null,pendingAction=null;
+let accessToken=null,tokenClient=null,pendingAction=null,loadedTotals=null,detailPeriod='day';
 const today=new Date();dateInput.value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 function showDate(){if(!dateInput.value){document.getElementById('dateDisplay').textContent='';return}const [y,m,d]=dateInput.value.split('-');document.getElementById('dateDisplay').textContent=`${d}/${m}/${y}`}
 let calendarYear=today.getFullYear(),calendarMonth=today.getMonth()+1;
@@ -228,8 +234,9 @@ function saveLocalDraft(){if(!dateInput.value)return;const values={};for(const i
 function removeLocalDraft(date){const drafts=readDrafts();delete drafts[date];try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts))}catch{}}
 function restoreLocalDraft(date){const draft=readDrafts()[date];if(!draft)return false;for(const item of [...EXPENSES,...INCOMES]){document.getElementById(item.key).value=draft.values?.[item.key]??'';if(item.note){const noteValue=draft.values?.[item.note]??'';document.getElementById(item.note).value=noteValue;showNoteDot(item.note,noteValue)}}styleAmounts();updateDayTotals();setStatus('Dữ liệu ngày này chưa tải lên Google Sheet · bản nhập vẫn lưu trên máy.','error');return true}
 function styleAmounts(){document.querySelectorAll('.amount').forEach(input=>input.classList.toggle('has-value',input.value!==''&&Number(input.value)!==0))}
-function clearDateFields(){for(const item of EXPENSES){document.getElementById(item.key).value='';if(item.note){document.getElementById(item.note).value='';showNoteDot(item.note,'')}}for(const item of INCOMES){document.getElementById(item.key).value='';if(item.note){document.getElementById(item.note).value='';showNoteDot(item.note,'')}}for(const id of ['dayIncome','dayExpense','monthIncome','monthExpense','yearIncomeDetails','yearExpenseDetails','dayMain','monthMain','yearMain','dayOutlier','monthOutlier','yearOutlier','dayOtherIncome','monthOtherIncome','yearOtherIncome','daySavings','monthSavings','yearSavingsDetails'])setTotal(id,0);setAnnualTotal('yearIncome',0);setAnnualTotal('yearExpense',0);setAnnualTotal('yearSavings',0);setAnnualTotal('summaryDayExpense',0);setAnnualTotal('summaryMonthExpense',0);setAnnualTotal('summaryMonthSavings',0);styleAmounts()}
-function updateDayTotals(){const expense=EXPENSES.reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);const income=INCOMES.reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);setTotal('dayExpense',expense);setTotal('dayIncome',income);setTotal('daySavings',income-expense);setAnnualTotal('summaryDayExpense',expense)}
+function clearDateFields(){loadedTotals=null;for(const item of EXPENSES){document.getElementById(item.key).value='';if(item.note){document.getElementById(item.note).value='';showNoteDot(item.note,'')}}for(const item of INCOMES){document.getElementById(item.key).value='';if(item.note){document.getElementById(item.note).value='';showNoteDot(item.note,'')}}setAnnualTotal('yearIncome',0);setAnnualTotal('yearExpense',0);setAnnualTotal('yearSavings',0);setAnnualTotal('summaryDayExpense',0);setAnnualTotal('summaryMonthExpense',0);setAnnualTotal('summaryMonthSavings',0);styleAmounts()}
+function amountOf(item){return Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0}
+function updateDayTotals(){const expense=EXPENSES.reduce((sum,item)=>sum+amountOf(item),0);setAnnualTotal('summaryDayExpense',expense)}
 function showNoteDot(key,value){const button=document.querySelector(`.note-trigger[data-note="${key}"]`);if(button){const dot=button.querySelector('.note-dot');dot.hidden=!String(value||'').trim()}}
 function signIn(action){
  pendingAction=action;
@@ -250,15 +257,19 @@ async function loadDay(){
   for(let m=1;m<=12;m++){const tab=`${m}/${year}`;ranges.push(`'${tab}'!C8:L38`,`'${tab}'!P8:S38`)}
   const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${ranges.map(range=>'ranges='+encodeURIComponent(range)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);
   const values=data.valueRanges||[];
-  const totals={day:{expense:0,income:0,main:0,outlier:0,other:0},month:{expense:0,income:0,main:0,outlier:0,other:0},year:{expense:0,income:0,main:0,outlier:0,other:0}};
+  const blankPeriod=()=>({expense:0,income:0,main:0,outlier:0,other:0,expenseItems:Object.fromEntries(EXPENSES.map(item=>[item.key,0])),incomeItems:Object.fromEntries(INCOMES.map(item=>[item.key,0]))});
+  const totals={day:blankPeriod(),month:blankPeriod(),year:blankPeriod()};
   for(let m=1;m<=12;m++){
    const expenseRows=values[(m-1)*2]?.values||[],incomeRows=values[(m-1)*2+1]?.values||[];
    for(let d=0;d<expenseRows.length;d++){
-    const expense=addAmounts(expenseRows[d],[0,2,4,5,6,7,8,9]);
-    const main=addAmounts(incomeRows[d],[0]),outlier=addAmounts(incomeRows[d],[1]),other=addAmounts(incomeRows[d],[2]),income=main+outlier+other;
-    totals.year.expense+=expense;totals.year.income+=income;totals.year.main+=main;totals.year.outlier+=outlier;totals.year.other+=other;
-    if(m===month){totals.month.expense+=expense;totals.month.income+=income;totals.month.main+=main;totals.month.outlier+=outlier;totals.month.other+=other}
-    if(m===month&&d===day-1){totals.day.expense=expense;totals.day.income=income;totals.day.main=main;totals.day.outlier=outlier;totals.day.other=other}
+    const expenseItems=Object.fromEntries(EXPENSES.map(item=>[item.key,Number(expenseRows[d]?.[item.col.charCodeAt(0)-67])||0]));
+    const incomeItems=Object.fromEntries(INCOMES.map(item=>[item.key,Number(incomeRows[d]?.[item.col.charCodeAt(0)-80])||0]));
+    const expense=Object.values(expenseItems).reduce((sum,value)=>sum+value,0);
+    const main=incomeItems.mainIncome,outlier=incomeItems.outlier,other=incomeItems.otherIncome,income=main+outlier+other;
+    const accumulate=period=>{period.expense+=expense;period.income+=income;period.main+=main;period.outlier+=outlier;period.other+=other;for(const item of EXPENSES)period.expenseItems[item.key]+=expenseItems[item.key];for(const item of INCOMES)period.incomeItems[item.key]+=incomeItems[item.key]};
+    accumulate(totals.year);
+    if(m===month)accumulate(totals.month);
+    if(m===month&&d===day-1)totals.day={expense,income,main,outlier,other,expenseItems,incomeItems};
    }
   }
   const expenses=values[(month-1)*2]?.values?.[day-1]||[],incomes=values[(month-1)*2+1]?.values?.[day-1]||[];
@@ -269,7 +280,7 @@ async function loadDay(){
   setTotal('daySavings',totals.day.income-totals.day.expense);setTotal('monthSavings',totals.month.income-totals.month.expense);setTotal('yearSavingsDetails',totals.year.income-totals.year.expense);setAnnualTotal('summaryMonthExpense',totals.month.expense);setAnnualTotal('summaryMonthSavings',totals.month.income-totals.month.expense);
   setTotal('dayIncome',totals.day.income);setTotal('dayExpense',totals.day.expense);setTotal('monthIncome',totals.month.income);setTotal('monthExpense',totals.month.expense);setTotal('yearIncomeDetails',totals.year.income);setTotal('yearExpenseDetails',totals.year.expense);
   setTotal('dayMain',totals.day.main);setTotal('monthMain',totals.month.main);setTotal('yearMain',totals.year.main);setTotal('dayOutlier',totals.day.outlier);setTotal('monthOutlier',totals.month.outlier);setTotal('yearOutlier',totals.year.outlier);setTotal('dayOtherIncome',totals.day.other);setTotal('monthOtherIncome',totals.month.other);setTotal('yearOtherIncome',totals.year.other);
-  removeLocalDraft(dateInput.value);styleAmounts();updateDayTotals();setStatus(`Đã tải dữ liệu ngày ${day}/${month}/${year}.`,'ok');
+  loadedTotals=totals;removeLocalDraft(dateInput.value);styleAmounts();updateDayTotals();if(!details.hidden)renderDetails(detailPeriod);setStatus(`Đã tải dữ liệu ngày ${day}/${month}/${year}.`,'ok');
  }catch(error){setStatus(`Không tải được dữ liệu: ${error.message}`,'error')}
 }
 async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}const {row,year}=dateParts();if(year!==2027){setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027 rồi bấm ghi dữ liệu.','error');return}setStatus('Đang lưu vào Google Sheet…');try{const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(item.key).value;if(item.note)expenseValues[offset+1]=document.getElementById(item.note).value});const incomeValues=[...INCOMES.map(item=>document.getElementById(item.key).value),document.getElementById('incomeNote').value];await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});removeLocalDraft(dateInput.value);await loadDay();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){saveLocalDraft();setStatus(`Chưa tải lên Google Sheet; dữ liệu vẫn được lưu trên máy. Lỗi: ${error.message}`,'error')}}
@@ -285,7 +296,24 @@ document.getElementById('applyNote').addEventListener('click',()=>{if(activeNote
 document.getElementById('cancelNote').addEventListener('click',closeNote);
 noteDialog.addEventListener('click',event=>{if(event.target===noteDialog)closeNote()});
 const details=document.getElementById('details');
-document.getElementById('showDetails').addEventListener('click',()=>details.hidden=false);
+function safeText(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function renderDetails(period){
+ detailPeriod=period;
+ const isYear=period==='year',data=isYear?loadedTotals?.year:loadedTotals?.month;
+ const expenseItems=data?.expenseItems||Object.fromEntries(EXPENSES.map(item=>[item.key,0]));
+ const incomeItems=data?.incomeItems||Object.fromEntries(INCOMES.map(item=>[item.key,amountOf(item)]));
+ const expense=data?.expense||0,income=data?.income||0;
+ const monthlyIncome=loadedTotals?.month?.income||0;
+ const metric=(label,value,kind)=>`<article class="detail-metric ${kind}"><span>${label}</span><strong>${fmtTotal(value)}</strong></article>`;
+ const itemMarkup=(item,value)=>`<div class="detail-item"><div class="detail-item-line"><span class="detail-item-name">${safeText(item.label)}</span><strong class="detail-item-value">${fmtTotal(value)}</strong></div></div>`;
+ document.getElementById('detailMonthTab').classList.toggle('active',!isYear);document.getElementById('detailMonthTab').setAttribute('aria-selected',String(!isYear));
+ document.getElementById('detailYearTab').classList.toggle('active',isYear);document.getElementById('detailYearTab').setAttribute('aria-selected',String(isYear));
+ document.getElementById('detailsTitle').textContent=isYear?'Chi tiết năm':'Chi tiết tháng';
+ document.getElementById('detailContent').innerHTML=`<div class="detail-metrics">${metric(isYear?'Tổng thu năm':'Tổng thu tháng',income,'income')}${metric(isYear?'Tổng chi năm':'Tổng chi tháng',expense,'expense')}${metric(isYear?'Tổng thu tháng':'Tổng thu chính tháng',isYear?monthlyIncome:(data?.main||0),'income')}${metric(isYear?'Tiết kiệm năm':'Tiết kiệm tháng',income-expense,'savings')}</div><section class="detail-section"><h3>Khoản thu</h3><div class="detail-list">${INCOMES.map(item=>itemMarkup(item,incomeItems[item.key]||0)).join('')}</div></section><section class="detail-section"><h3>Khoản chi</h3><div class="detail-list expenses">${EXPENSES.map(item=>itemMarkup(item,expenseItems[item.key]||0)).join('')}</div></section>`;
+}
+document.getElementById('showDetails').addEventListener('click',()=>{renderDetails('month');details.hidden=false});
+document.getElementById('detailMonthTab').addEventListener('click',()=>renderDetails('month'));
+document.getElementById('detailYearTab').addEventListener('click',()=>renderDetails('year'));
 document.getElementById('closeDetails').addEventListener('click',()=>details.hidden=true);
 details.addEventListener('click',event=>{if(event.target===details)details.hidden=true});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;closeNote()}});

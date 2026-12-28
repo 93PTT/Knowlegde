@@ -27,15 +27,15 @@ input,select{font:inherit;color:#eee;outline:none}
 #reload{background:#f0689a}#load{background:#4f9cf5}#save{background:#38c07f}
 .status{height:18px;flex:none;margin:2px 4px 4px;color:#bbb;font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status.error{color:#ff8585}.status.ok{color:#5ed28f}
-.summary-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 48px;gap:6px;flex:none;margin-bottom:7px}
+.summary-tools{display:flex;justify-content:flex-end;height:22px;margin-bottom:5px}
+.summary-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none;margin-bottom:7px}
 .summary-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none;margin-bottom:20px}
-.summary-card,.details-button{min-width:0;height:68px;padding:8px 9px;border:1px solid #383838;border-radius:14px;background:#222;color:#eee}
-.summary-card span{display:block;color:#999;font-size:13px;line-height:17px;white-space:nowrap}
-.summary-card strong{display:block;max-width:100%;margin-top:3px;font-size:27px;line-height:30px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;letter-spacing:-.04em}
-.summary-bottom .summary-card{height:62px;padding:7px 9px}
-.summary-bottom .summary-card span{font-size:11px;line-height:14px}
-#yearIncome{color:#38c07f}#yearExpense{color:#f0689a}#yearSavings{color:#4f9cf5}
-.details-button{padding:0 2px;font:inherit;font-size:11px;color:#4f9cf5;cursor:pointer}
+.summary-card,.details-button{min-width:0;height:62px;padding:7px 9px;border:1px solid #383838;border-radius:14px;background:#222;color:#eee}
+.summary-card span{display:block;color:#999;font-size:clamp(10px,2.8vw,12px);line-height:15px;white-space:nowrap;overflow:hidden}
+.summary-card strong{display:block;max-width:100%;margin-top:3px;font-size:27px;line-height:29px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;letter-spacing:-.04em}
+#summaryDayExpense{color:#f0689a}#summaryMonthExpense{color:#f79a2a}#yearExpense{color:#f06464}
+#summaryMonthSavings{color:#38c07f}#yearSavings{color:#4f9cf5}#yearIncome{color:#2bbbe0}
+.details-button{height:22px;padding:0 9px;border:1px solid #383838;border-radius:10px;background:#222;color:#4f9cf5;font:inherit;font-size:11px;cursor:pointer}
 .section{min-height:0;margin:0;padding:11px;border:1px solid #383838;border-radius:14px;background:#202020;display:flex;flex-direction:column}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px;flex:none}
 .section-head h2{font-size:17px;line-height:22px}
@@ -98,7 +98,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .note-actions button{height:36px;padding:0 14px;border:1px solid #444;border-radius:10px;background:#292929;color:#ddd;font:inherit;cursor:pointer}
 .note-actions .note-apply{border-color:#38c07f;background:#17392b;color:#7ee4a9}
 button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
-@media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card,.details-button{height:62px;padding-top:6px;padding-bottom:6px}#entryForm{grid-template-rows:178px minmax(0,1fr)!important}.section{padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.expense-field{gap:3px;padding:7px}.expense-field.with-note{grid-template-rows:1fr 23px}.expense-field .amount{height:24px}.expense-field.with-note .note{height:23px}}
+@media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card{height:62px;padding-top:6px;padding-bottom:6px}.summary-tools{height:18px;margin-bottom:4px}.details-button{height:18px}#entryForm{grid-template-rows:178px minmax(0,1fr)!important}.section{padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.expense-field{gap:3px;padding:7px}.expense-field.with-note{grid-template-rows:1fr 23px}.expense-field .amount{height:24px}.expense-field.with-note .note{height:23px}}
 @media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -113,16 +113,16 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
  </div>
 </header>
 <p id="status" class="status" aria-live="polite"></p>
+<div class="summary-tools"><button class="details-button" id="showDetails" type="button">Chi tiết</button></div>
 <section class="summary-top" aria-label="Tổng thu chi năm">
- <article class="summary-card"><span>Tổng thu năm</span><strong id="yearIncome">0</strong></article>
- <article class="summary-card"><span>Tổng chi năm</span><strong id="yearExpense">0</strong></article>
- <article class="summary-card"><span>Tiết kiệm năm</span><strong id="yearSavings">0</strong></article>
- <button class="details-button" id="showDetails" type="button">Chi tiết</button>
-</section>
-<section class="summary-bottom" aria-label="Tổng theo tháng và ngày">
  <article class="summary-card"><span>Tổng chi ngày</span><strong id="summaryDayExpense">0</strong></article>
  <article class="summary-card"><span>Tổng chi tháng</span><strong id="summaryMonthExpense">0</strong></article>
+ <article class="summary-card"><span>Tổng chi năm</span><strong id="yearExpense">0</strong></article>
+</section>
+<section class="summary-bottom" aria-label="Tổng theo tháng và ngày">
  <article class="summary-card"><span>Tiết kiệm tháng</span><strong id="summaryMonthSavings">0</strong></article>
+ <article class="summary-card"><span>Tiết kiệm năm</span><strong id="yearSavings">0</strong></article>
+ <article class="summary-card"><span>Tổng thu</span><strong id="yearIncome">0</strong></article>
 </section>
 <main id="entryForm" style="display:grid;grid-template-rows:clamp(185px,26vh,215px) minmax(0,1fr);flex:1;min-height:0;gap:20px">
  <section class="section"><div class="section-head"><h2>Khoản thu</h2></div><div class="fields" id="incomeFields"></div></section>

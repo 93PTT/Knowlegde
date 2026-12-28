@@ -48,15 +48,21 @@
   .load-status { color:#bbb; }
   .screen { height:100vh; height:100dvh; }
   .grid-panel { flex:1; min-height:0; }
-  .stock-grid { height:100%; grid-template-rows:repeat(4,minmax(124px,1fr)); }
-  .stock-card { grid-template-rows:24px 15px 23px 22px; min-height:124px; padding:10px 8px; row-gap:4px; background:#202020; border:.5px solid #333; }
-  .ticker { font-size:18px; line-height:24px; align-self:center; font-weight:800; letter-spacing:.5px; }
-  .company-name { height:15px; line-height:15px; font-size:11px; }
-  .latest { height:23px; line-height:23px; font-size:19px; font-weight:700; color:#fff; font-variant-numeric:tabular-nums; }
-  .pct { min-width:76px; padding:3px 8px; border-radius:8px; font-size:13px; line-height:17px; font-weight:700; text-align:center; background:#333; color:#aaa; font-variant-numeric:tabular-nums; }
-  .pct.up { background:#12382a; color:#3ddc97; }
-  .pct.down { background:#451f22; color:#ff6b6b; }
-  .pct.flat { background:#3d3418; color:#e8c33c; }
+  h1 { margin:2px 4px 0; font-size:16px; line-height:20px; font-weight:750; color:#f7f5fa; }
+  .grid-panel { flex:1; min-height:0; overflow-y:auto; }
+  .stock-head { display:grid; grid-template-columns:minmax(0,1fr) 48px 48px; padding:0 8px 5px; color:#aaa; font-size:8px; line-height:12px; }
+  .stock-head span:nth-child(n+2) { text-align:right; }
+  .stock-grid { height:auto; grid-template-columns:1fr; grid-auto-rows:38px; grid-template-rows:none; align-content:start; gap:0; }
+  .stock-card { display:grid; grid-template-columns:minmax(0,1fr) 48px 48px; grid-template-rows:1fr; align-items:center; column-gap:0; min-height:38px; padding:3px 8px; background:transparent; border:0; border-bottom:.5px solid #292830; border-radius:0; text-align:left; }
+  .stock-id { min-width:0; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; }
+  .ticker { width:auto; height:auto; display:block; background:none; color:var(--stock-color); font-size:11px; line-height:13px; font-weight:800; letter-spacing:0; }
+  .company-name { width:100%; height:auto; align-self:auto; text-align:left; font-size:8px; line-height:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .latest { width:auto; height:auto; line-height:16px; text-align:right; font-size:13px; font-weight:750; color:#fff; font-variant-numeric:tabular-nums; }
+  .pct { justify-self:end; min-width:24px; padding:1px 0; border-radius:0; font-size:9px; line-height:13px; font-weight:600; text-align:right; background:transparent; color:#aaa; font-variant-numeric:tabular-nums; }
+  .pct.up { background:transparent; color:#3ddc97; }
+  .pct.down { background:transparent; color:#ff6b6b; }
+  .pct.flat { background:transparent; color:#aaa; }
+  @media (max-width:380px) { .screen { padding-left:10px; padding-right:10px; } .stock-head,.stock-card { grid-template-columns:minmax(0,1fr) 44px 44px; } }
   #sheet { position:fixed; inset:0; z-index:10; background:#141414; padding:calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 8px); display:flex; }
   #sheet[hidden] { display:none; }
   #sheet section { flex:1; display:flex; flex-direction:column; min-height:0; background:#202020; border:.5px solid #333; border-radius:22px; overflow:hidden; }
@@ -85,7 +91,8 @@
       <button class="dot" id="updateData" style="--dot:#4f9cf5" aria-label="Cập nhật Google Sheet" title="Cập nhật Google Sheet"></button>
       <button class="dot" style="--dot:#38c07f" aria-label="Chưa có chức năng" disabled></button>
     </nav>
-    <section class="grid-panel" aria-label="Các mã chứng khoán"><p class="load-status" id="loadStatus" aria-live="polite"></p><div class="stock-grid" id="stockGrid"></div></section>
+    <h1>Chứng khoán</h1>
+    <section class="grid-panel" aria-label="Các mã chứng khoán"><p class="load-status" id="loadStatus" aria-live="polite"></p><div class="stock-head" aria-hidden="true"><span>Mã</span><span>Giá</span><span>Thay đổi</span></div><div class="stock-grid" id="stockGrid"></div></section>
   </main>
   <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="code" hidden>
     <section>
@@ -166,8 +173,9 @@ function renderCards(history){
   stocks.forEach((stock,index)=>{
     const latest=history.find(item=>Number.isFinite(item.values[index].price)||Number.isFinite(item.values[index].change))?.values[index]||{};const cls=changeClass(latest.change);
     const card=document.createElement('button');card.type='button';card.className='stock-card';card.setAttribute('aria-label',`${stock.ticker}, ${stock.name}, mở lịch sử`);
-    const changeLabel=Number.isFinite(latest.change)?`${latest.change>0?'▲ +':latest.change<0?'▼ ':''}${fmtPercent(latest.change)}`:'—';
-    card.innerHTML=`<strong class="ticker" style="color:${stock.color}">${stock.ticker}</strong><small class="company-name">${stock.name}</small><em class="latest">${displayPrice(latest.price)}</em><span class="pct ${cls}">${changeLabel}</span>`;
+    card.style.setProperty('--stock-color',stock.color);
+    const compactChange=Number.isFinite(latest.change)?`${latest.change>0?'+':''}${fmtPercent(latest.change)}`:'—';
+    card.innerHTML=`<span class="stock-id"><strong class="ticker">${stock.ticker}</strong><small class="company-name">${stock.name}</small></span><em class="latest">${displayPrice(latest.price)}</em><span class="pct ${cls}">${compactChange}</span>`;
     card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
   });
   statusEl.textContent='';

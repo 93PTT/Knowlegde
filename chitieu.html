@@ -37,26 +37,22 @@ input,select{font:inherit;color:#eee;outline:none}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px;flex:none}
 .section-head h2{font-size:17px;line-height:22px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1;min-height:0}
-#incomeFields{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:4px}
+#incomeFields{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:4px}
 #expenseFields{grid-template-rows:repeat(4,minmax(0,1fr))}
 .field{display:grid;grid-template-columns:minmax(0,1fr) minmax(62px,36%);align-items:center;gap:4px;min-height:38px;padding:4px 6px 4px 8px;border:1px solid #383838;border-radius:10px;background:#242424}
 .field label{min-width:0;font-size:13px;line-height:17px}
 .amount,.note{width:100%;height:30px;min-width:0;padding:0 6px;border:1px solid #414141;border-radius:8px;background:#1a1a1a;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
 .note{text-align:left;font-size:13px}
 .income-field{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;border-radius:0;border-width:0 0 1px;background:transparent}
-.income-field label{font-size:14px}
+.income-field label,.income-field .note-trigger{font-size:14px}
 .income-field .amount,.income-field .note{width:72px;height:29px;padding:0;border:0;background:transparent;font-size:16px}
 .income-field .amount{color:#777}
-.income-field.text-field{display:grid;grid-template-columns:1fr;grid-template-rows:1fr 30px;grid-template-areas:"label" "note";align-items:center;padding:4px 8px}
-.income-field.text-field label{grid-area:label}
-.income-field.text-field .note{grid-area:note;width:100%;height:30px;color:#888;text-align:left;border-top:1px solid #383838}
 .expense-field{display:grid;grid-template-columns:minmax(0,1fr) 42px;grid-template-rows:1fr;align-items:center;gap:5px;padding:9px}
-.expense-field label{font-size:14px;line-height:18px;white-space:normal;overflow:hidden;text-overflow:ellipsis}
+.expense-field label,.expense-field .note-trigger{font-size:14px;line-height:18px;white-space:normal;overflow:hidden;text-overflow:ellipsis}
 .expense-field .amount{height:29px;padding:0;border:0;border-radius:0;background:transparent;text-align:right;color:#888;font-size:17px}
-.expense-field.with-note{grid-template-areas:"label amount" "note note";grid-template-rows:1fr 26px}
-.expense-field.with-note label{grid-area:label}
-.expense-field.with-note .amount{grid-area:amount}
-.expense-field.with-note .note{grid-area:note;height:26px;padding:0;border:0;border-top:1px solid #383838;border-radius:0;background:transparent;text-align:left;color:#888;font-size:14px}
+.note-trigger{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:0;border:0;background:transparent;color:#eee;font:inherit;text-align:left;cursor:pointer}
+.note-dot{width:6px;height:6px;flex:none;border-radius:50%;background:#38c07f}
+.note-dot[hidden]{display:none}
 .field.text-field{grid-template-columns:minmax(0,1fr) minmax(72px,42%)}
 .field.text-field .note{text-align:left}
 .note::placeholder{color:#777}
@@ -85,6 +81,14 @@ input,select{font:inherit;color:#eee;outline:none}
 .calendar-day.outside{color:#777}
 .calendar-day.today{box-shadow:inset 0 0 0 1px #4f9cf5}
 .calendar-day.selected{background:#4f9cf5;color:#fff;font-weight:700}
+.note-backdrop{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:20px;background:#0009}
+.note-backdrop[hidden]{display:none}
+.note-panel{width:min(100%,360px);padding:16px;border:1px solid #444;border-radius:16px;background:#202020;box-shadow:0 12px 40px #0008}
+.note-panel h2{margin-bottom:12px;font-size:17px}
+.note-editor{display:block;width:100%;min-height:130px;resize:vertical;padding:11px;border:1px solid #414141;border-radius:11px;background:#1a1a1a;color:#eee;font:14px -apple-system,Helvetica,sans-serif;line-height:20px}
+.note-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.note-actions button{height:36px;padding:0 14px;border:1px solid #444;border-radius:10px;background:#292929;color:#ddd;font:inherit;cursor:pointer}
+.note-actions .note-apply{border-color:#38c07f;background:#17392b;color:#7ee4a9}
 button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 @media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card,.details-button{height:62px;padding-top:6px;padding-bottom:6px}#entryForm{grid-template-rows:178px minmax(0,1fr)!important}.section{padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.expense-field{gap:3px;padding:7px}.expense-field.with-note{grid-template-rows:1fr 23px}.expense-field .amount{height:24px}.expense-field.with-note .note{height:23px}}
 @media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -129,6 +133,13 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
   <header class="calendar-head"><button class="calendar-nav" id="prevMonth" type="button" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button class="calendar-nav" id="nextMonth" type="button" aria-label="Tháng sau">›</button></header>
   <div class="calendar-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
   <div class="calendar-days" id="calendarDays"></div>
+</section>
+</div>
+<div class="note-backdrop" id="noteDialog" hidden>
+ <section class="note-panel" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+  <h2 id="noteTitle">Ghi chú</h2>
+  <textarea class="note-editor" id="noteEditor" aria-label="Nội dung ghi chú"></textarea>
+  <div class="note-actions"><button id="cancelNote" type="button">Hủy</button><button class="note-apply" id="applyNote" type="button">Xong</button></div>
  </section>
 </div>
 <script>
@@ -147,8 +158,7 @@ const EXPENSES=[
 const INCOMES=[
  {key:'mainIncome',label:'💼 Chính',col:'P'},
  {key:'outlier',label:'💻 Outlier',col:'Q'},
- {key:'otherIncome',label:'✨ Khác',col:'R'},
- {key:'incomeNote',label:'Ghi chú',col:'S',text:true}
+ {key:'otherIncome',label:'✨ Khác',col:'R',note:'incomeNote',noteCol:'S'}
 ];
 const dateInput=document.getElementById('date'),statusEl=document.getElementById('status');
 let accessToken=null,tokenClient=null,pendingAction=null;
@@ -174,12 +184,15 @@ function renderCalendar(){
  }
 }
 function makeField(item,kind){
- const wrap=document.createElement('div');wrap.className='field '+(kind==='income'?'income-field':'expense-field')+(item.note?' with-note':'')+(item.text?' text-field':'');
- const label=document.createElement('label');label.htmlFor=item.key;label.textContent=item.label;wrap.appendChild(label);
+ const wrap=document.createElement('div');wrap.className='field '+(kind==='income'?'income-field':'expense-field');
+ let label;
+ if(item.note){label=document.createElement('button');label.type='button';label.className='note-trigger';label.dataset.note=item.note;label.dataset.noteTitle=item.label;label.setAttribute('aria-label',`${item.label}, ghi chú`);label.append(document.createTextNode(item.label));const dot=document.createElement('span');dot.className='note-dot';dot.hidden=true;dot.setAttribute('aria-hidden','true');label.appendChild(dot)}
+ else{label=document.createElement('label');label.htmlFor=item.key;label.textContent=item.label}
+ wrap.appendChild(label);
  const input=document.createElement('input');input.id=item.key;input.name=item.key;input.className=item.text?'note':'amount';input.type=item.text?'text':'number';
- if(!item.text){input.inputMode='decimal';input.min='0';input.step='any';input.placeholder='0'}else input.placeholder='Nhập ghi chú';
+ if(!item.text){input.inputMode='decimal';input.min='0';input.step='any';input.placeholder='0'}
  wrap.appendChild(input);
- if(item.note){const note=document.createElement('input');note.id=item.note;note.name=item.note;note.className='note';note.type='text';note.placeholder='Ghi chú';note.setAttribute('aria-label',item.label+' ghi chú');wrap.appendChild(note)}
+ if(item.note){const note=document.createElement('input');note.id=item.note;note.name=item.note;note.type='hidden';wrap.appendChild(note)}
  return wrap;
 }
 EXPENSES.forEach(item=>document.getElementById('expenseFields').appendChild(makeField(item,'expense')));
@@ -189,7 +202,8 @@ function dateParts(){const [year,month,day]=dateInput.value.split('-').map(Numbe
 const fmtTotal=value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value||0);
 const addAmounts=(row,indices)=>indices.reduce((sum,index)=>{const value=Number(row?.[index]);return sum+(Number.isFinite(value)?value:0)},0);
 function setTotal(id,value){document.getElementById(id).textContent=fmtTotal(value)}
-function updateDayTotals(){const expense=EXPENSES.reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);const income=INCOMES.filter(item=>!item.text).reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);setTotal('dayExpense',expense);setTotal('dayIncome',income);setTotal('daySavings',income-expense)}
+function updateDayTotals(){const expense=EXPENSES.reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);const income=INCOMES.reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);setTotal('dayExpense',expense);setTotal('dayIncome',income);setTotal('daySavings',income-expense)}
+function showNoteDot(key,value){const button=document.querySelector(`.note-trigger[data-note="${key}"]`);if(button){const dot=button.querySelector('.note-dot');dot.hidden=!String(value||'').trim()}}
 function signIn(action){
  pendingAction=action;
  if(accessToken){action();return}
@@ -219,8 +233,8 @@ async function loadDay(){
    }
   }
   const expenses=values[(month-1)*2]?.values?.[day-1]||[],incomes=values[(month-1)*2+1]?.values?.[day-1]||[];
-  EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);document.getElementById(item.key).value=expenses[offset]??'';if(item.note)document.getElementById(item.note).value=expenses[offset+1]??''});
-  INCOMES.forEach(item=>{const offset=item.col.charCodeAt(0)-'P'.charCodeAt(0);document.getElementById(item.key).value=incomes[offset]??''});
+  EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);document.getElementById(item.key).value=expenses[offset]??'';if(item.note){const noteValue=expenses[offset+1]??'';document.getElementById(item.note).value=noteValue;showNoteDot(item.note,noteValue)}});
+  INCOMES.forEach(item=>{const offset=item.col.charCodeAt(0)-'P'.charCodeAt(0);document.getElementById(item.key).value=incomes[offset]??'';if(item.note){const noteValue=incomes[item.noteCol.charCodeAt(0)-'P'.charCodeAt(0)]??'';document.getElementById(item.note).value=noteValue;showNoteDot(item.note,noteValue)}});
   for(const period of ['day','month','year'])for(const key of ['income','expense','main','outlier','other']){const id=period==='day'?`${period}${key[0].toUpperCase()}${key.slice(1)}`:period==='month'?`${period}${key[0].toUpperCase()}${key.slice(1)}`:`${period}${key[0].toUpperCase()}${key.slice(1)}`;const detailId=key==='income'?'Income':key==='expense'?'Expense':key==='other'?'OtherIncome':key[0].toUpperCase()+key.slice(1);const target=document.getElementById(id)||document.getElementById(`${period}${detailId}`);if(target)target.textContent=fmtTotal(totals[period][key]);}
   document.getElementById('yearIncome').textContent=fmtTotal(totals.year.income);document.getElementById('yearExpense').textContent=fmtTotal(totals.year.expense);document.getElementById('yearSavings').textContent=fmtTotal(totals.year.income-totals.year.expense);
   setTotal('daySavings',totals.day.income-totals.day.expense);setTotal('monthSavings',totals.month.income-totals.month.expense);setTotal('yearSavingsDetails',totals.year.income-totals.year.expense);
@@ -229,16 +243,23 @@ async function loadDay(){
   updateDayTotals();setStatus(`Đã tải dữ liệu ngày ${day}/${month}/${year}.`,'ok');
  }catch(error){setStatus(`Không tải được dữ liệu: ${error.message}`,'error')}
 }
-async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}const {row,year}=dateParts();setStatus('Đang lưu vào Google Sheet…');try{const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(x=>{const offset=x.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(x.key).value; if(x.note)expenseValues[offset+1]=document.getElementById(x.note).value});const incomeValues=INCOMES.map(x=>document.getElementById(x.key).value);await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});await loadDay();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){setStatus(`Không lưu được dữ liệu: ${error.message}`,'error')}}
+async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}const {row,year}=dateParts();setStatus('Đang lưu vào Google Sheet…');try{const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(item.key).value;if(item.note)expenseValues[offset+1]=document.getElementById(item.note).value});const incomeValues=[...INCOMES.map(item=>document.getElementById(item.key).value),document.getElementById('incomeNote').value];await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});await loadDay();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){setStatus(`Không lưu được dữ liệu: ${error.message}`,'error')}}
 document.getElementById('load').addEventListener('click',()=>signIn(loadDay));
 document.getElementById('save').addEventListener('click',()=>signIn(saveDay));
 dateInput.addEventListener('change',()=>{showDate();setStatus('Chọn “Đọc dữ liệu” để xem nội dung ngày này.')});
 document.getElementById('entryForm').addEventListener('input',updateDayTotals);
+let activeNoteKey=null;
+const noteDialog=document.getElementById('noteDialog'),noteEditor=document.getElementById('noteEditor');
+document.getElementById('entryForm').addEventListener('click',event=>{const trigger=event.target.closest('.note-trigger');if(!trigger)return;activeNoteKey=trigger.dataset.note;document.getElementById('noteTitle').textContent=trigger.dataset.noteTitle;noteEditor.value=document.getElementById(activeNoteKey).value;noteDialog.hidden=false;setTimeout(()=>noteEditor.focus(),0)});
+function closeNote(){noteDialog.hidden=true;activeNoteKey=null}
+document.getElementById('applyNote').addEventListener('click',()=>{if(activeNoteKey){const value=noteEditor.value.trim();document.getElementById(activeNoteKey).value=value;showNoteDot(activeNoteKey,value)}closeNote()});
+document.getElementById('cancelNote').addEventListener('click',closeNote);
+noteDialog.addEventListener('click',event=>{if(event.target===noteDialog)closeNote()});
 const details=document.getElementById('details');
 document.getElementById('showDetails').addEventListener('click',()=>details.hidden=false);
 document.getElementById('closeDetails').addEventListener('click',()=>details.hidden=true);
 details.addEventListener('click',event=>{if(event.target===details)details.hidden=true});
-document.addEventListener('keydown',event=>{if(event.key==='Escape')details.hidden=true});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;closeNote()}});
 const calendar=document.getElementById('calendar');
 document.getElementById('openCalendar').addEventListener('click',()=>{const [year,month]=dateInput.value.split('-').map(Number);calendarYear=year;calendarMonth=month;renderCalendar();calendar.hidden=false});
 document.getElementById('prevMonth').addEventListener('click',()=>{calendarMonth--;if(calendarMonth<1){calendarMonth=12;calendarYear--}renderCalendar()});

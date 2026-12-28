@@ -45,6 +45,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .label-icon{display:grid;place-items:center;flex:none;align-self:center;line-height:1}
 .label-text{min-width:0}
 .amount,.note{width:100%;height:30px;min-width:0;padding:0 6px;border:1px solid #414141;border-radius:8px;background:#1a1a1a;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.amount.has-value{color:#f0689a!important;font-weight:600}
 .note{text-align:left;font-size:13px}
 .income-field{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;border-radius:0;border-width:0 0 1px;background:transparent}
 .income-field:last-child{border-bottom:0}
@@ -183,7 +184,7 @@ function renderCalendar(){
   if(y===today.getFullYear()&&m===today.getMonth()+1&&d===today.getDate())button.classList.add('today');
   if(y===selected[0]&&m===selected[1]&&d===selected[2])button.classList.add('selected');
   button.textContent=d;button.setAttribute('aria-label',`${d}/${m}/${y}`);
-  button.addEventListener('click',()=>{dateInput.value=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;calendarYear=y;calendarMonth=m;showDate();document.getElementById('calendar').hidden=true;clearDateFields();if(y===2027)signIn(loadDay);else setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027.','error')});
+  button.addEventListener('click',()=>{dateInput.value=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;calendarYear=y;calendarMonth=m;showDate();document.getElementById('calendar').hidden=true;clearDateFields();if(restoreLocalDraft(dateInput.value))return;if(y===2027)signIn(loadDay);else setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027.','error')});
   grid.appendChild(button);
  }
 }
@@ -211,7 +212,13 @@ const fmtTotal=value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).f
 const addAmounts=(row,indices)=>indices.reduce((sum,index)=>{const value=Number(row?.[index]);return sum+(Number.isFinite(value)?value:0)},0);
 function setTotal(id,value){document.getElementById(id).textContent=fmtTotal(value)}
 function setAnnualTotal(id,value){const element=document.getElementById(id),text=fmtTotal(value);element.textContent=text;element.style.fontSize=text.length>11?'12px':text.length>9?'14px':text.length>7?'17px':text.length>5?'21px':'27px'}
-function clearDateFields(){for(const item of EXPENSES){document.getElementById(item.key).value='';if(item.note){document.getElementById(item.note).value='';showNoteDot(item.note,'')}}for(const item of INCOMES){document.getElementById(item.key).value='';if(item.note){document.getElementById(item.note).value='';showNoteDot(item.note,'')}}for(const id of ['dayIncome','dayExpense','monthIncome','monthExpense','yearIncomeDetails','yearExpenseDetails','dayMain','monthMain','yearMain','dayOutlier','monthOutlier','yearOutlier','dayOtherIncome','monthOtherIncome','yearOtherIncome','daySavings','monthSavings','yearSavingsDetails'])setTotal(id,0);setAnnualTotal('yearIncome',0);setAnnualTotal('yearExpense',0);setAnnualTotal('yearSavings',0)}
+const DRAFTS_KEY='knowledgeExpenseDraftsV1';
+function readDrafts(){try{return JSON.parse(localStorage.getItem(DRAFTS_KEY)||'{}')}catch{return{}}}
+function saveLocalDraft(){if(!dateInput.value)return;const values={};for(const item of [...EXPENSES,...INCOMES]){values[item.key]=document.getElementById(item.key).value;if(item.note)values[item.note]=document.getElementById(item.note).value}const drafts=readDrafts();drafts[dateInput.value]={values,savedAt:Date.now()};try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts));setStatus('Chưa tải lên Google Sheet · bản nhập đã lưu trên máy.','error')}catch{setStatus('Không thể lưu bản nhập trên máy. Kiểm tra dung lượng trình duyệt.','error')}}
+function removeLocalDraft(date){const drafts=readDrafts();delete drafts[date];try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts))}catch{}}
+function restoreLocalDraft(date){const draft=readDrafts()[date];if(!draft)return false;for(const item of [...EXPENSES,...INCOMES]){document.getElementById(item.key).value=draft.values?.[item.key]??'';if(item.note){const noteValue=draft.values?.[item.note]??'';document.getElementById(item.note).value=noteValue;showNoteDot(item.note,noteValue)}}styleAmounts();updateDayTotals();setStatus('Dữ liệu ngày này chưa tải lên Google Sheet · bản nhập vẫn lưu trên máy.','error');return true}
+function styleAmounts(){document.querySelectorAll('.amount').forEach(input=>input.classList.toggle('has-value',input.value!==''&&Number(input.value)!==0))}
+function clearDateFields(){for(const item of EXPENSES){document.getElementById(item.key).value='';if(item.note){document.getElementById(item.note).value='';showNoteDot(item.note,'')}}for(const item of INCOMES){document.getElementById(item.key).value='';if(item.note){document.getElementById(item.note).value='';showNoteDot(item.note,'')}}for(const id of ['dayIncome','dayExpense','monthIncome','monthExpense','yearIncomeDetails','yearExpenseDetails','dayMain','monthMain','yearMain','dayOutlier','monthOutlier','yearOutlier','dayOtherIncome','monthOtherIncome','yearOtherIncome','daySavings','monthSavings','yearSavingsDetails'])setTotal(id,0);setAnnualTotal('yearIncome',0);setAnnualTotal('yearExpense',0);setAnnualTotal('yearSavings',0);styleAmounts()}
 function updateDayTotals(){const expense=EXPENSES.reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);const income=INCOMES.reduce((sum,item)=>sum+(Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0),0);setTotal('dayExpense',expense);setTotal('dayIncome',income);setTotal('daySavings',income-expense)}
 function showNoteDot(key,value){const button=document.querySelector(`.note-trigger[data-note="${key}"]`);if(button){const dot=button.querySelector('.note-dot');dot.hidden=!String(value||'').trim()}}
 function signIn(action){
@@ -227,6 +234,7 @@ async function loadDay(){
  if(!dateInput.value){setStatus('Chọn ngày trước khi tải dữ liệu.','error');return}
  const {month,day,year}=dateParts();setStatus('Đang đọc thu chi và tổng hợp từ Google Sheet…');
  if(year!==2027){setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027 rồi bấm tải dữ liệu.','error');return}
+ if(readDrafts()[dateInput.value]&&!confirm('Ngày này có bản nhập chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản nhập đó. Anh muốn tiếp tục không?')){restoreLocalDraft(dateInput.value);return}
  try{
   await tabName();const ranges=[];
   for(let m=1;m<=12;m++){const tab=`${m}/${year}`;ranges.push(`'${tab}'!C8:L38`,`'${tab}'!P8:S38`)}
@@ -251,19 +259,19 @@ async function loadDay(){
   setTotal('daySavings',totals.day.income-totals.day.expense);setTotal('monthSavings',totals.month.income-totals.month.expense);setTotal('yearSavingsDetails',totals.year.income-totals.year.expense);
   setTotal('dayIncome',totals.day.income);setTotal('dayExpense',totals.day.expense);setTotal('monthIncome',totals.month.income);setTotal('monthExpense',totals.month.expense);setTotal('yearIncomeDetails',totals.year.income);setTotal('yearExpenseDetails',totals.year.expense);
   setTotal('dayMain',totals.day.main);setTotal('monthMain',totals.month.main);setTotal('yearMain',totals.year.main);setTotal('dayOutlier',totals.day.outlier);setTotal('monthOutlier',totals.month.outlier);setTotal('yearOutlier',totals.year.outlier);setTotal('dayOtherIncome',totals.day.other);setTotal('monthOtherIncome',totals.month.other);setTotal('yearOtherIncome',totals.year.other);
-  updateDayTotals();setStatus(`Đã tải dữ liệu ngày ${day}/${month}/${year}.`,'ok');
+  removeLocalDraft(dateInput.value);styleAmounts();updateDayTotals();setStatus(`Đã tải dữ liệu ngày ${day}/${month}/${year}.`,'ok');
  }catch(error){setStatus(`Không tải được dữ liệu: ${error.message}`,'error')}
 }
-async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}const {row,year}=dateParts();if(year!==2027){setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027 rồi bấm ghi dữ liệu.','error');return}setStatus('Đang lưu vào Google Sheet…');try{const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(item.key).value;if(item.note)expenseValues[offset+1]=document.getElementById(item.note).value});const incomeValues=[...INCOMES.map(item=>document.getElementById(item.key).value),document.getElementById('incomeNote').value];await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});await loadDay();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){setStatus(`Không lưu được dữ liệu: ${error.message}`,'error')}}
+async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}const {row,year}=dateParts();if(year!==2027){setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027 rồi bấm ghi dữ liệu.','error');return}setStatus('Đang lưu vào Google Sheet…');try{const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(item.key).value;if(item.note)expenseValues[offset+1]=document.getElementById(item.note).value});const incomeValues=[...INCOMES.map(item=>document.getElementById(item.key).value),document.getElementById('incomeNote').value];await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});removeLocalDraft(dateInput.value);await loadDay();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){saveLocalDraft();setStatus(`Chưa tải lên Google Sheet; dữ liệu vẫn được lưu trên máy. Lỗi: ${error.message}`,'error')}}
 document.getElementById('load').addEventListener('click',()=>signIn(loadDay));
 document.getElementById('save').addEventListener('click',()=>signIn(saveDay));
 dateInput.addEventListener('change',()=>{showDate();setStatus('Chọn “Đọc dữ liệu” để xem nội dung ngày này.')});
-document.getElementById('entryForm').addEventListener('input',updateDayTotals);
+document.getElementById('entryForm').addEventListener('input',()=>{updateDayTotals();styleAmounts();saveLocalDraft()});
 let activeNoteKey=null;
 const noteDialog=document.getElementById('noteDialog'),noteEditor=document.getElementById('noteEditor');
 document.getElementById('entryForm').addEventListener('click',event=>{const trigger=event.target.closest('.note-trigger');if(!trigger)return;activeNoteKey=trigger.dataset.note;document.getElementById('noteTitle').textContent=trigger.dataset.noteTitle;noteEditor.value=document.getElementById(activeNoteKey).value;noteDialog.hidden=false;setTimeout(()=>noteEditor.focus(),0)});
 function closeNote(){noteDialog.hidden=true;activeNoteKey=null}
-document.getElementById('applyNote').addEventListener('click',()=>{if(activeNoteKey){const value=noteEditor.value.trim();document.getElementById(activeNoteKey).value=value;showNoteDot(activeNoteKey,value)}closeNote()});
+document.getElementById('applyNote').addEventListener('click',()=>{if(activeNoteKey){const value=noteEditor.value.trim();document.getElementById(activeNoteKey).value=value;showNoteDot(activeNoteKey,value);saveLocalDraft()}closeNote()});
 document.getElementById('cancelNote').addEventListener('click',closeNote);
 noteDialog.addEventListener('click',event=>{if(event.target===noteDialog)closeNote()});
 const details=document.getElementById('details');
@@ -278,7 +286,7 @@ document.getElementById('nextMonth').addEventListener('click',()=>{calendarMonth
 calendar.addEventListener('click',event=>{if(event.target===calendar)calendar.hidden=true});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')calendar.hidden=true});
 document.getElementById('reload').addEventListener('click',()=>{if(!confirm('Anh có muốn tải lại trang Chi tiêu không?'))return;const url=new URL(location.href);url.searchParams.set('refresh',Date.now());location.replace(url.href)});
-showDate();updateDayTotals();
+showDate();if(!restoreLocalDraft(dateInput.value)){updateDayTotals();styleAmounts()}
 </script>
 </body>
 </html>

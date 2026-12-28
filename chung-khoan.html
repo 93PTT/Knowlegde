@@ -10,6 +10,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="icon" type="image/png" sizes="48x48" href="favicon.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
 <title>Chứng khoán | Knowledge</title>
 <style>
   * { box-sizing: border-box; }
@@ -64,6 +65,25 @@
   .pct.down { background:transparent; color:#ff6b6b; }
   .pct.flat { background:transparent; color:#aaa; }
   @media (max-width:380px) { .screen { padding-left:10px; padding-right:10px; } .stock-head,.stock-card { grid-template-columns:minmax(0,1fr) 44px 44px; } }
+  body { background:#19181d; font-family:'Be Vietnam Pro',-apple-system,Helvetica,sans-serif; }
+  .screen { padding:max(48px,calc(env(safe-area-inset-top,0px) + 4px)) 16px 12px; gap:0; }
+  .top { height:44px; }
+  .dot { width:44px; height:44px; background:radial-gradient(circle,var(--dot) 13px,transparent 13.5px); }
+  h1 { margin:8px 0 2px; font-size:28px; line-height:36px; font-weight:700; letter-spacing:0; }
+  .date-line { margin:0 0 14px; color:#a8a5b0; font-size:14px; line-height:20px; }
+  .grid-panel { overflow-y:auto; }
+  .stock-head { display:flex; padding:0 4px 8px; color:#a8a5b0; font-size:13px; line-height:20px; border-bottom:1px solid #38373f; }
+  .stock-head span:first-child { flex:1; }
+  .stock-head span:nth-child(2) { width:80px; text-align:right; }
+  .stock-head span:nth-child(3) { width:72px; text-align:right; }
+  .stock-grid { display:flex; flex-direction:column; gap:0; }
+  .stock-card { flex:none; width:100%; height:76px; min-height:76px; padding:0 4px; border:0; border-bottom:1px solid #2e2e33; background:transparent; display:flex; align-items:center; text-align:left; }
+  .stock-id { flex:1; min-width:0; margin:0; gap:2px; }
+  .ticker { width:auto; height:auto; display:block; background:none; color:var(--stock-color); font-size:18px; line-height:23px; font-weight:700; letter-spacing:0; }
+  .company-name { width:auto; height:auto; color:#a8a5b0; font-size:13px; line-height:18px; white-space:nowrap; }
+  .latest { flex:none; width:80px; height:auto; color:#fff; text-align:right; font-size:20px; line-height:26px; font-weight:700; }
+  .pct { flex:none; width:72px; min-width:72px; padding:0; border:0; border-radius:0; background:transparent; color:#a8a5b0; text-align:right; font-size:13px; line-height:20px; font-weight:400; }
+  .pct.up,.pct.down,.pct.flat { background:transparent; color:#a8a5b0; }
   #sheet { position:fixed; inset:0; z-index:10; background:#141414; padding:calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 8px); display:flex; }
   #sheet[hidden] { display:none; }
   #sheet section { flex:1; display:flex; flex-direction:column; min-height:0; background:#202020; border:.5px solid #333; border-radius:22px; overflow:hidden; }

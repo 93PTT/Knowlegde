@@ -28,27 +28,30 @@
   .load-status:empty,.stock-head{display:none}
   #googleLogin{padding:8px 14px;border:1px solid #385875;border-radius:12px;background:#222a45;color:#eee;font:500 13px -apple-system,Helvetica,sans-serif}
   .stock-grid{width:100%;max-width:360px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px}
-  .stock-card{position:relative;overflow:hidden;flex:none;width:calc((100% - 20px)/3);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 5px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(23,47,74,.88);color:#eee;font:500 12px/1.2 -apple-system,Helvetica,sans-serif;text-align:center;cursor:pointer}
+  .stock-card{position:relative;overflow:hidden;flex:none;width:calc((100% - 20px)/3);aspect-ratio:1.12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 5px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(23,47,74,.88);color:#eee;font:500 12px/1.2 -apple-system,Helvetica,sans-serif;text-align:center;cursor:pointer}
   .stock-card:active{filter:brightness(1.2);transform:scale(.97)}
-  .ticker{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--stock-color);color:#fff;font-size:12px;font-weight:800}
+  .ticker{width:48px;height:28px;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--stock-color);color:#fff;font-size:12px;font-weight:800}
   .company-name{width:100%;min-height:28px;display:flex;align-items:center;justify-content:center;overflow:hidden;overflow-wrap:anywhere;font-size:12px;line-height:14px;font-weight:500}
-  .latest{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:14px;line-height:17px;font-weight:700;font-variant-numeric:tabular-nums}
-  .pct{max-width:100%;overflow:hidden;text-overflow:ellipsis;color:#999;font-size:10px;line-height:13px;font-variant-numeric:tabular-nums}
+  .stock-values{width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .latest,.pct{max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .latest{text-align:left;font-style:normal;font-size:11px;line-height:15px;font-weight:700}
+  .pct{text-align:right;color:#999;font-size:10px;line-height:13px}
   .pct.up{color:#38c07f}.pct.down{color:#f06464}
   button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
-  #sheet{position:fixed;inset:0;z-index:10;display:flex;background:rgba(26,26,26,.78);padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+  #sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(0,0,0,.68);padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
   #sheet[hidden]{display:none}
-  #sheet section{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:rgba(35,35,35,.96);border:1px solid #385875;border-radius:18px}
-  #sheet header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}
-  #sheet h2{font-size:20px}#sheet header p{color:#999;font-size:14px}
+  #sheet section{width:min(100%,390px);max-height:calc(100dvh - 36px);min-height:0;display:flex;flex-direction:column;overflow:hidden;background:rgba(26,26,26,.96);border:1.5px solid #2e5378;border-radius:20px;box-shadow:0 14px 42px #0009}
+  #sheet header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px 10px}
+  .detail-stock-title{min-width:0;display:flex;align-items:center;gap:11px}.detail-ticker{width:48px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;color:#fff;font-size:12px;font-weight:800}
+  #sheet h2{font-size:19px;line-height:23px}#sheet header p{color:#999;font-size:13px;line-height:18px}
   #sheet header button{width:36px;height:36px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:20px}
-  #price{font-size:30px;font-weight:700;padding:0 16px 10px}
-  #chart svg{display:block;width:calc(100% - 24px);margin:0 12px}
+  .price-box{margin:0 14px 8px;padding:9px 12px;border:1px solid #385875;border-radius:12px;background:rgba(23,47,74,.58)}.price-box span{display:block;color:#999;font-size:11px;line-height:15px}.price-box strong{display:block;margin-top:2px;font-size:25px;line-height:30px;font-variant-numeric:tabular-nums}
+  #chart{flex:none}#chart svg{display:block;width:calc(100% - 28px);height:94px;margin:0 14px}
   .hl{display:flex;justify-content:space-between;padding:6px 16px 10px;color:#999;font-size:13px}.hl b{color:#eee;margin-left:4px}
-  .detail-head,.detail-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:0 16px;font-size:14px;line-height:36px;font-variant-numeric:tabular-nums}
-  .detail-head{color:#999;font-size:13px;border-bottom:1px solid #444}
+  .detail-head,.detail-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:0 14px;font-size:13px;line-height:34px;font-variant-numeric:tabular-nums}
+  .detail-head{color:#999;font-size:12px;border-bottom:1px solid #385875}
   .detail-head span+span,.detail-row span+span{text-align:right}
-  #rows{overflow-y:auto;min-height:0}#rows .detail-row{border-bottom:1px solid #333}
+  #rows{flex:1;overflow-y:auto;min-height:0;border-radius:0 0 18px 18px}#rows .detail-row{border-bottom:1px solid #333}
   #rows .detail-row span:last-child{justify-self:end;min-width:68px;text-align:center;line-height:24px;margin:6px 0;border-radius:7px}
   #rows .detail-row span.up:last-child{background:#12382a;color:#3ddc97}#rows .detail-row span.down:last-child{background:#451f22;color:#ff6b6b}
   .reload-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#0009}
@@ -58,7 +61,7 @@
   .reload-copy{margin:4px 0 16px;color:#bbb;font-size:14px;line-height:1.45}.reload-actions{display:flex;justify-content:flex-end;gap:8px}
   .reload-actions button{min-width:82px;height:38px;padding:0 14px;border:1px solid #385875;border-radius:11px;background:#222a45;color:#eee;font:500 14px -apple-system,Helvetica,sans-serif;cursor:pointer}
   .reload-actions .confirm-reload{border-color:#f0689a;background:#f0689a;color:#fff;font-weight:700}
-  @media(max-width:350px){.screen{padding-left:12px;padding-right:12px}.stock-grid{gap:7px}.stock-card{width:calc((100% - 14px)/3);border-radius:16px;padding-left:3px;padding-right:3px}.ticker{width:36px;height:36px;font-size:11px}.company-name{font-size:11px}.latest{font-size:13px}}
+  @media(max-width:350px){.screen{padding-left:12px;padding-right:12px}.stock-grid{gap:7px}.stock-card{width:calc((100% - 14px)/3);border-radius:16px;padding-left:3px;padding-right:3px}.ticker{width:42px;height:26px;font-size:11px}.company-name{font-size:11px}.latest{font-size:10px}.pct{font-size:9px}}
 </style>
 </head>
 <body>
@@ -126,8 +129,8 @@
   </main>
   <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="code" hidden>
     <section>
-      <header><div><h2 id="code"></h2><p id="name"></p></div><button id="closeSheet" aria-label="Đóng">×</button></header>
-      <div id="price"></div>
+      <header><div class="detail-stock-title"><strong class="detail-ticker" id="detailTicker"></strong><div><h2 id="code"></h2><p id="name"></p></div></div><button id="closeSheet" aria-label="Đóng">×</button></header>
+      <div class="price-box"><span>Giá hiện tại</span><strong id="price"></strong></div>
       <div id="chart"></div>
       <div class="detail-head"><span>Ngày</span><span>Giá</span><span>Tăng/giảm</span></div>
       <div id="rows"></div>
@@ -188,6 +191,7 @@ function renderRows(parsed){
   return data.sort((a,b)=>dateOrder(b.date)-dateOrder(a.date));
 }
 function openStock(stock,index,history){
+  const detailTicker=document.getElementById('detailTicker');detailTicker.textContent=stock.ticker;detailTicker.style.background=stock.color;
   document.getElementById('code').textContent=stock.ticker;
   document.getElementById('name').textContent=stock.name;
   const rows=history.filter(item=>Number.isFinite(item.values[index].price)||Number.isFinite(item.values[index].change));
@@ -214,7 +218,7 @@ function renderCards(history){
     const card=document.createElement('button');card.type='button';card.className='stock-card';card.setAttribute('aria-label',`${stock.ticker}, ${stock.name}, mở lịch sử`);
     card.style.setProperty('--stock-color',stock.color);
     const compactChange=Number.isFinite(latest.change)?`${latest.change>0?'+':''}${fmtPercent(latest.change)}`:'—';
-    card.innerHTML=`<strong class="ticker">${stock.ticker}</strong><span class="company-name">${stock.name}</span><em class="latest">${displayPrice(latest.price)}</em><span class="pct ${cls}">${compactChange}</span>`;
+    card.innerHTML=`<strong class="ticker">${stock.ticker}</strong><span class="company-name">${stock.name}</span><span class="stock-values"><em class="latest">${displayPrice(latest.price)}</em><span class="pct ${cls}">${compactChange}</span></span>`;
     card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
   });
   statusEl.textContent='';

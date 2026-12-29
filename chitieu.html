@@ -91,7 +91,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .detail-item{min-width:0;padding:7px 8px;border:1px solid #383838;border-radius:9px;background:#252525}
 .detail-item-line{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .detail-item-name{min-width:0;font-size:12px;line-height:16px;overflow-wrap:anywhere}
-.detail-item-value{flex:none;color:#ddd;font-size:13px;font-variant-numeric:tabular-nums}
+.detail-item-value{flex:none;color:#ddd;font-size:13px;font-variant-numeric:tabular-nums}.detail-item-value.has-value{color:#f0689a}
 .detail-item-note{display:block;margin-top:4px;padding-top:4px;border-top:1px solid #383838;color:#999;font-size:11px;line-height:15px;overflow-wrap:anywhere}
 @media(max-width:390px){.summary-card span{font-size:11px}}
 .calendar-backdrop{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:20px;background:#0009}
@@ -340,7 +340,7 @@ function renderDetails(period){
  const expense=data?.expense||0,income=data?.income||0;
  const monthlyIncome=loadedTotals?.month?.income||0;
  const metric=(label,value,kind)=>{const mode=isYear?(kind==='income'?'annual-income':kind==='expense'?'annual-expense':'annual-savings'):kind;return `<button type="button" class="detail-metric ${kind}" data-monthly-kind="${mode}"><span>${label}</span><strong>${fmtTotal(value)}</strong></button>`};
- const itemMarkup=(item,value)=>`<div class="detail-item"><div class="detail-item-line"><span class="detail-item-name">${safeText(item.label)}</span><strong class="detail-item-value">${fmtTotal(value)}</strong></div></div>`;
+ const itemMarkup=(item,value)=>`<div class="detail-item"><div class="detail-item-line"><span class="detail-item-name">${safeText(item.label)}</span><strong class="detail-item-value${Number(value)!==0?' has-value':''}">${fmtTotal(value)}</strong></div></div>`;
  document.getElementById('detailMonthTab').classList.toggle('active',!isYear);document.getElementById('detailMonthTab').setAttribute('aria-selected',String(!isYear));
  document.getElementById('detailYearTab').classList.toggle('active',isYear);document.getElementById('detailYearTab').setAttribute('aria-selected',String(isYear));
  document.getElementById('detailsTitle').textContent=isYear?'Chi tiết năm':'Chi tiết tháng';

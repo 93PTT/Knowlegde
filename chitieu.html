@@ -26,6 +26,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .action{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;color:#fff;cursor:pointer}
 .action svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #reload{background:#f0689a}#load{background:#4f9cf5}#save{background:#38c07f}
+#lifetime{background:#a77bea}
 .status{height:18px;flex:none;margin:2px 4px 4px;color:#bbb;font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status.error{color:#ff8585}.status.ok{color:#5ed28f}
 .summary-tools{display:flex;justify-content:flex-end;height:22px;margin-bottom:5px}
@@ -117,6 +118,7 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 .money-pad[hidden]{display:none}.money-pad button{height:42px;border:1px solid #414141;border-radius:10px;background:#303030;color:#eee;font:600 18px -apple-system,Helvetica,sans-serif}.money-pad button.op{color:#f0689a}.money-pad button.done{background:#17392b;color:#7ee4a9;font-size:14px}
 .money-expression{grid-column:1/-1;min-height:42px;padding:8px 10px;border:1px solid #414141;border-radius:10px;background:#1a1a1a;color:#eee;text-align:right;font-size:17px;line-height:24px;overflow-wrap:anywhere}
 .month-expenses{width:min(100%,360px);max-height:calc(100dvh - 50px)}.year-select{width:100%;height:40px;margin-bottom:10px;padding:0 10px;border:1px solid #414141;border-radius:10px;background:#252525;color:#eee;font:inherit}.month-expense-list{display:grid;gap:5px}.month-expense-row{display:flex;justify-content:space-between;align-items:center;padding:10px 11px;border:1px solid #383838;border-radius:10px;background:#252525}.month-expense-row strong{color:#f79a2a;font-variant-numeric:tabular-nums}
+.lifetime-panel{width:min(100%,250px);padding:20px;border:1px solid #444;border-radius:18px;background:#202020;text-align:center;box-shadow:0 12px 40px #0008}.lifetime-value{display:block;color:#a77bea;font-size:clamp(24px,8vw,36px);font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card{height:62px;padding-top:6px;padding-bottom:6px}.summary-tools{height:18px;margin-bottom:4px}.details-button{height:18px}#entryForm{grid-template-rows:138px minmax(0,1fr)!important}.section{padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.income-field{min-height:0;padding-top:1px;padding-bottom:1px}.income-field .amount{height:24px}.expense-field{gap:3px;padding:7px}}
 @media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -126,6 +128,7 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
  <button class="date-wrap" id="openCalendar" type="button" aria-label="Chọn ngày"><span id="dateDisplay"></span></button>
  <input id="date" type="hidden">
  <div class="actions">
+ <button class="action" id="lifetime" type="button" title="Tổng tiết kiệm từ trước tới nay" aria-label="Tổng tiết kiệm từ trước tới nay"></button>
  <button class="action" id="reload" type="button" title="Tải lại trang" aria-label="Tải lại trang"></button>
  <button class="action" id="load" type="button" title="Tải dữ liệu từ Google Sheet" aria-label="Tải dữ liệu từ Google Sheet"></button>
  <button class="action" id="save" type="button" title="Ghi dữ liệu vào Google Sheet" aria-label="Ghi dữ liệu vào Google Sheet"></button>
@@ -161,6 +164,7 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
   <div class="month-expense-list" id="monthExpenseList"></div>
  </section>
 </div>
+<div class="details-backdrop" id="lifetimeDialog" hidden><section class="lifetime-panel" role="dialog" aria-modal="true" aria-label="Tổng tiết kiệm"><strong class="lifetime-value" id="lifetimeValue">—</strong></section></div>
 <div class="calendar-backdrop" id="calendar" hidden>
  <section class="calendar-panel" role="dialog" aria-modal="true" aria-label="Chọn ngày">
   <header class="calendar-head"><button class="calendar-nav" id="prevMonth" type="button" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button class="calendar-nav" id="nextMonth" type="button" aria-label="Tháng sau">›</button></header>
@@ -301,18 +305,13 @@ async function loadDay(){
  }catch(error){setStatus(`Không tải được dữ liệu: ${error.message}`,'error')}
 }
 async function showLifetimeSavings(){
- if(!dateInput.value||dateParts().year!==2027){setStatus('Chọn một ngày thuộc năm 2027 trước khi xem tổng tiết kiệm.','error');return}
- try{
-  await loadDay();
-  if(!loadedTotals) return;
-  const result=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent("'Báo cáo'!O3")}?valueRenderOption=UNFORMATTED_VALUE`);
-  const savings2026=Number(result.values?.[0]?.[0])||0;
-  const savings2027=loadedTotals.year.income-loadedTotals.year.expense;
-  alert(`Tổng tiết kiệm từ trước tới nay: ${fmtTotal(savings2026+savings2027)} nghìn đồng\n\nNăm 2026: ${fmtTotal(savings2026)}\nNăm 2027: ${fmtTotal(savings2027)}`);
- }catch(error){setStatus(`Không đọc được tổng tiết kiệm: ${error.message}`,'error')}
+ const month=dateParts().month,year=dateParts().year;if(year!==2027){setStatus('Tổng tiết kiệm hiện đang nối dữ liệu năm 2026 và 2027.','error');return}
+ try{const ranges=["'Báo cáo'!O3","'Báo cáo'!F4:F15"];const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${ranges.map(range=>'ranges='+encodeURIComponent(range)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);const savings2026=Number(data.valueRanges?.[0]?.values?.[0]?.[0])||0;const monthly=data.valueRanges?.[1]?.values||[];const savingsThroughLastMonth=monthly.slice(0,Math.max(0,month-1)).reduce((sum,row)=>sum+(Number(row?.[0])||0),0);document.getElementById('lifetimeValue').textContent=fmtTotal(savings2026+savingsThroughLastMonth);document.getElementById('lifetimeDialog').hidden=false}catch(error){setStatus(`Không đọc được tổng tiết kiệm: ${error.message}`,'error')}
 }
 async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}const {row,year}=dateParts();if(year!==2027){setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027 rồi bấm ghi dữ liệu.','error');return}setStatus('Đang lưu vào Google Sheet…');try{const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(item.key).value;if(item.note)expenseValues[offset+1]=document.getElementById(item.note).value});const incomeValues=[...INCOMES.map(item=>document.getElementById(item.key).value),document.getElementById('incomeNote').value];await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});removeLocalDraft(dateInput.value);await loadDay();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){saveLocalDraft();setStatus(`Chưa tải lên Google Sheet; dữ liệu vẫn được lưu trên máy. Lỗi: ${error.message}`,'error')}}
 document.getElementById('load').addEventListener('click',()=>signIn(loadDay));
+document.getElementById('lifetime').addEventListener('click',()=>signIn(showLifetimeSavings));
+document.getElementById('lifetimeDialog').addEventListener('click',event=>{if(event.target.id==='lifetimeDialog')event.currentTarget.hidden=true});
 document.getElementById('save').addEventListener('click',()=>signIn(saveDay));
 dateInput.addEventListener('change',()=>{showDate();setStatus('Chọn “Đọc dữ liệu” để xem nội dung ngày này.')});
 const moneyPad=document.getElementById('moneyPad'),moneyExpression=document.getElementById('moneyExpression');let activeAmount=null,expression='';
@@ -388,7 +387,7 @@ document.getElementById('yearSavings').closest('.summary-card').addEventListener
 expenseYearSelect.addEventListener('change',()=>loadMonthlyTotals(expenseYearSelect.value,monthlyTotalsKind).catch(error=>{document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}));
 document.getElementById('closeMonthExpenses').addEventListener('click',()=>monthExpensesDialog.hidden=true);
 monthExpensesDialog.addEventListener('click',event=>{if(event.target===monthExpensesDialog)monthExpensesDialog.hidden=true});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;monthExpensesDialog.hidden=true;closeNote()}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;monthExpensesDialog.hidden=true;document.getElementById('lifetimeDialog').hidden=true;closeNote()}});
 const calendar=document.getElementById('calendar');
 document.getElementById('openCalendar').addEventListener('click',()=>{const [year,month]=dateInput.value.split('-').map(Number);calendarYear=year;calendarMonth=month;renderCalendar();calendar.hidden=false});
 document.getElementById('prevMonth').addEventListener('click',()=>{calendarMonth--;if(calendarMonth<1){calendarMonth=12;calendarYear--}renderCalendar()});

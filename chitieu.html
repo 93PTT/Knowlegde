@@ -374,6 +374,31 @@ function setStatus(message,type=''){statusEl.textContent=message;statusEl.classN
 function dateParts(){const [year,month,day]=dateInput.value.split('-').map(Number);return{year,month,day,row:7+day,tab:`${month}/${year}`}}
 const fmtTotal=value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value||0);
 const addAmounts=(row,indices)=>indices.reduce((sum,index)=>{const value=Number(row?.[index]);return sum+(Number.isFinite(value)?value:0)},0);
+async function readMonthTabData(sheetId,year,months){
+ const info=await api(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?fields=sheets(properties(sheetId,title))`);
+ const tabs=new Map();
+ for(const sheet of info.sheets||[]){const match=sheet.properties.title.match(/^(\d{1,2})\/(\d{4})$/);if(match&&Number(match[2])===Number(year))tabs.set(Number(match[1]),sheet.properties.sheetId)}
+ const requests=[];
+ for(const month of months){
+  const monthSheetId=tabs.get(Number(month));
+  if(monthSheetId==null)throw new Error(`Không tìm thấy tab ${month}/${year} trong file Chi tiêu ${year}.`);
+  requests.push({month:Number(month),kind:'expense',filter:{gridRange:{sheetId:monthSheetId,startRowIndex:7,endRowIndex:38,startColumnIndex:2,endColumnIndex:12}}});
+  requests.push({month:Number(month),kind:'income',filter:{gridRange:{sheetId:monthSheetId,startRowIndex:7,endRowIndex:38,startColumnIndex:15,endColumnIndex:19}}});
+ }
+ const result=new Map();for(const month of months)result.set(Number(month),{expenseRows:[],incomeRows:[]});
+ if(!requests.length)return result;
+ const response=await api(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGetByDataFilter`,{method:'POST',body:JSON.stringify({dataFilters:requests.map(request=>request.filter),valueRenderOption:'UNFORMATTED_VALUE'})});
+ const seen=new Set();
+ for(const match of response.valueRanges||[]){
+  const filter=match.dataFilters?.[0]?.gridRange,month=[...tabs.entries()].find(([,id])=>id===filter?.sheetId)?.[0];
+  const kind=filter?.startColumnIndex===2?'expense':filter?.startColumnIndex===15?'income':null;
+  if(month==null||!kind)continue;
+  seen.add(`${month}/${kind}`);
+  result.get(month)[kind==='expense'?'expenseRows':'incomeRows']=match.valueRange?.values||[];
+ }
+ if(seen.size!==requests.length)throw new Error(`Google Sheets trả thiếu dữ liệu tháng ${year}; hãy tải lại dữ liệu.`);
+ return result;
+}
 function setTotal(id,value){document.getElementById(id).textContent=fmtTotal(value)}
 function setAnnualTotal(id,value){const element=document.getElementById(id),text=fmtTotal(value);element.textContent=text;element.style.fontSize=text.length>12?'11px':text.length>10?'13px':text.length>8?'15px':text.length>6?'18px':text.length>4?'22px':'27px'}
 const DRAFTS_KEY='knowledgeExpenseDraftsV1';
@@ -405,14 +430,12 @@ async function loadDay(){
  const {month,day,year}=dateParts();setStatus('Đang đọc thu chi và tổng hợp từ Google Sheet…');
  if(readDrafts()[dateInput.value]&&!confirm('Ngày này có bản nhập chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản nhập đó. Anh muốn tiếp tục không?')){restoreLocalDraft(dateInput.value);return}
  try{
-  const sheetId=await resolveSheetId(year);await tabName(year,sheetId);const ranges=[];
-  for(let m=1;m<=12;m++){const tab=`${m}/${year}`;ranges.push(`'${tab}'!C8:L38`,`'${tab}'!P8:S38`)}
-  const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGet?${ranges.map(range=>'ranges='+encodeURIComponent(range)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);
-  const values=data.valueRanges||[];
+  const sheetId=await resolveSheetId(year);await tabName(year,sheetId);
+  const monthlyData=await readMonthTabData(sheetId,year,Array.from({length:12},(_,index)=>index+1));
   const blankPeriod=()=>({expense:0,income:0,main:0,outlier:0,other:0,expenseItems:Object.fromEntries(EXPENSES.map(item=>[item.key,0])),incomeItems:Object.fromEntries(INCOMES.map(item=>[item.key,0]))});
   const totals={day:blankPeriod(),month:blankPeriod(),year:blankPeriod()};
   for(let m=1;m<=12;m++){
-   const expenseRows=values[(m-1)*2]?.values||[],incomeRows=values[(m-1)*2+1]?.values||[];
+   const expenseRows=monthlyData.get(m)?.expenseRows||[],incomeRows=monthlyData.get(m)?.incomeRows||[];
    for(let d=0;d<Math.max(expenseRows.length,incomeRows.length);d++){
     const expenseItems=Object.fromEntries(EXPENSES.map(item=>[item.key,Number(expenseRows[d]?.[item.col.charCodeAt(0)-67])||0]));
     const incomeItems=Object.fromEntries(INCOMES.map(item=>[item.key,Number(incomeRows[d]?.[item.col.charCodeAt(0)-80])||0]));
@@ -424,7 +447,7 @@ async function loadDay(){
     if(m===month&&d===day-1)totals.day={expense,income,main,outlier,other,expenseItems,incomeItems};
    }
   }
-  const expenses=values[(month-1)*2]?.values?.[day-1]||[],incomes=values[(month-1)*2+1]?.values?.[day-1]||[];
+  const expenses=monthlyData.get(month)?.expenseRows?.[day-1]||[],incomes=monthlyData.get(month)?.incomeRows?.[day-1]||[];
   EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);document.getElementById(item.key).value=expenses[offset]??'';if(item.note){const noteValue=expenses[offset+1]??'';document.getElementById(item.note).value=noteValue;showNoteDot(item.note,noteValue)}});
   INCOMES.forEach(item=>{const offset=item.col.charCodeAt(0)-'P'.charCodeAt(0);document.getElementById(item.key).value=incomes[offset]??'';if(item.note){const noteValue=incomes[item.noteCol.charCodeAt(0)-'P'.charCodeAt(0)]??'';document.getElementById(item.note).value=noteValue;showNoteDot(item.note,noteValue)}});
   for(const period of ['day','month','year'])for(const key of ['income','expense','main','outlier','other']){const id=period==='day'?`${period}${key[0].toUpperCase()}${key.slice(1)}`:period==='month'?`${period}${key[0].toUpperCase()}${key.slice(1)}`:`${period}${key[0].toUpperCase()}${key.slice(1)}`;const detailId=key==='income'?'Income':key==='expense'?'Expense':key==='other'?'OtherIncome':key[0].toUpperCase()+key.slice(1);const target=document.getElementById(id)||document.getElementById(`${period}${detailId}`);if(target)target.textContent=fmtTotal(totals[period][key]);}
@@ -434,7 +457,7 @@ async function loadDay(){
  }catch(error){setStatus(`Không tải được dữ liệu: ${error.message}`,'error')}
 }
 async function showLifetimeSavings(){
- const {month,year:currentYear}=dateParts();try{await resolveSheetId(2026);const base=await api(`https://sheets.googleapis.com/v4/spreadsheets/${activeSheetId}/values/${encodeURIComponent("'Báo cáo'!K3")}?valueRenderOption=UNFORMATTED_VALUE`);let lifetime=Number(base.values?.[0]?.[0])||0;for(let year=2026;year<=currentYear;year++){await resolveSheetId(year);const sheetId=activeSheetId;const meta=await api(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?fields=sheets(properties(title))`);const available=new Set((meta.sheets||[]).map(sheet=>sheet.properties.title));const endMonth=year===currentYear?month:12;const ranges=[];for(let m=1;m<=endMonth;m++)if(available.has(`${m}/${year}`))ranges.push(`'${m}/${year}'!C8:L38`,`'${m}/${year}'!P8:S38`);if(!ranges.length)continue;const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGet?${ranges.map(range=>'ranges='+encodeURIComponent(range)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);for(let i=0;i<ranges.length;i+=2){const expenses=(data.valueRanges?.[i]?.values||[]).reduce((sum,row)=>sum+addAmounts(row,[0,2,4,5,6,7,8,9]),0);const income=(data.valueRanges?.[i+1]?.values||[]).reduce((sum,row)=>sum+addAmounts(row,[0,1,2]),0);lifetime+=income-expenses}}document.getElementById('lifetimeValue').textContent=fmtTotal(lifetime);document.getElementById('lifetimeDialog').hidden=false}catch(error){setStatus(`Không cộng được tiết kiệm các tháng: ${error.message}`,'error')}
+ const {month,year:currentYear}=dateParts();try{const baseSheetId=await resolveSheetId(2026);const base=await api(`https://sheets.googleapis.com/v4/spreadsheets/${baseSheetId}/values/${encodeURIComponent("'Báo cáo'!K3")}?valueRenderOption=UNFORMATTED_VALUE`);let lifetime=Number(base.values?.[0]?.[0])||0;for(let year=2026;year<=currentYear;year++){const sheetId=await resolveSheetId(year),endMonth=year===currentYear?month:12,monthly=await readMonthTabData(sheetId,year,Array.from({length:endMonth},(_,index)=>index+1));for(const data of monthly.values()){const expenses=(data.expenseRows||[]).reduce((sum,row)=>sum+addAmounts(row,[0,2,4,5,6,7,8,9]),0);const income=(data.incomeRows||[]).reduce((sum,row)=>sum+addAmounts(row,[0,1,2]),0);lifetime+=income-expenses}}document.getElementById('lifetimeValue').textContent=fmtTotal(lifetime);document.getElementById('lifetimeDialog').hidden=false}catch(error){setStatus(`Không cộng được tiết kiệm các tháng: ${error.message}`,'error')}
 }
 async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}if(loadedDataDate!==dateInput.value){setStatus('Hãy tải dữ liệu ngày này từ Google Sheet trước khi ghi để tránh ghi đè dữ liệu cũ.','error');return}const {row,year}=dateParts();setStatus('Đang lưu vào Google Sheet…');try{const sheetId=await resolveSheetId(year),tab=await tabName(year,sheetId);const expenseValues=Array(10).fill('');EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(item.key).value;if(item.note)expenseValues[offset+1]=document.getElementById(item.note).value});const incomeValues=[...INCOMES.map(item=>document.getElementById(item.key).value),document.getElementById('incomeNote').value];await api(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});removeLocalDraft(dateInput.value);await loadDay();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){saveLocalDraft();setStatus(`Chưa tải lên Google Sheet; dữ liệu vẫn được lưu trên máy. Lỗi: ${error.message}`,'error')}}
 document.getElementById('load').addEventListener('click',()=>signIn(loadDay));
@@ -476,7 +499,7 @@ document.getElementById('showDetails').addEventListener('click',()=>{detailsMode
 document.getElementById('detailMonthTab').addEventListener('click',()=>{renderDetails('month');if(detailsMode==='other')populateDetailPeriods()});
 document.getElementById('detailYearTab').addEventListener('click',()=>{renderDetails('year');if(detailsMode==='other')populateDetailPeriods()});
 async function populateDetailPeriods(){const select=document.getElementById('detailPeriodSelect');select.hidden=detailsMode!=='other';if(detailsMode!=='other')return;try{const years=Array.from({length:10},(_,i)=>2026+i);select.replaceChildren();if(detailPeriod==='year'){years.forEach(y=>select.add(new Option(String(y),String(y))))}else for(const y of years)for(let m=1;m<=12;m++)select.add(new Option(`${m}/${y}`,`${m}/${y}`));select.value=detailPeriod==='year'?String(dateParts().year):`${dateParts().month}/${dateParts().year}`;await loadOtherDetail()}catch(error){setStatus(`Không tải được kỳ đã chọn: ${error.message}`,'error')}}
-async function loadOtherDetail(){const value=document.getElementById('detailPeriodSelect').value;if(!value)return;const isYear=detailPeriod==='year';const months=isYear?Array.from({length:12},(_,i)=>i+1):[Number(value.split('/')[0])],year=isYear?Number(value):Number(value.split('/')[1]);await resolveSheetId(year);const ranges=months.flatMap(m=>[`'${m}/${year}'!C8:L38`,`'${m}/${year}'!P8:S38`]);const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${activeSheetId}/values:batchGet?${ranges.map(r=>'ranges='+encodeURIComponent(r)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);const result={expense:0,income:0,expenseItems:Object.fromEntries(EXPENSES.map(x=>[x.key,0])),incomeItems:Object.fromEntries(INCOMES.map(x=>[x.key,0]))};for(let i=0;i<ranges.length;i+=2){const ex=data.valueRanges?.[i]?.values||[],inc=data.valueRanges?.[i+1]?.values||[];for(let d=0;d<Math.max(ex.length,inc.length);d++){for(const item of EXPENSES){const n=Number(ex[d]?.[item.col.charCodeAt(0)-67])||0;result.expenseItems[item.key]+=n;result.expense+=n}for(const item of INCOMES){const n=Number(inc[d]?.[item.col.charCodeAt(0)-80])||0;result.incomeItems[item.key]+=n;result.income+=n}}}otherDetailData=result;renderDetails(detailPeriod)}
+async function loadOtherDetail(){const value=document.getElementById('detailPeriodSelect').value;if(!value)return;const isYear=detailPeriod==='year';const months=isYear?Array.from({length:12},(_,i)=>i+1):[Number(value.split('/')[0])],year=isYear?Number(value):Number(value.split('/')[1]);const sheetId=await resolveSheetId(year),monthly=await readMonthTabData(sheetId,year,months);const result={expense:0,income:0,expenseItems:Object.fromEntries(EXPENSES.map(x=>[x.key,0])),incomeItems:Object.fromEntries(INCOMES.map(x=>[x.key,0]))};for(const data of monthly.values()){const ex=data.expenseRows||[],inc=data.incomeRows||[];for(let d=0;d<Math.max(ex.length,inc.length);d++){for(const item of EXPENSES){const n=Number(ex[d]?.[item.col.charCodeAt(0)-67])||0;result.expenseItems[item.key]+=n;result.expense+=n}for(const item of INCOMES){const n=Number(inc[d]?.[item.col.charCodeAt(0)-80])||0;result.incomeItems[item.key]+=n;result.income+=n}}}otherDetailData=result;renderDetails(detailPeriod)}
 document.getElementById('detailCurrent').addEventListener('click',()=>{detailsMode='current';otherDetailData=null;document.getElementById('detailCurrent').classList.add('active');document.getElementById('detailOther').classList.remove('active');document.getElementById('detailPeriodSelect').hidden=true;renderDetails(detailPeriod)});
 document.getElementById('detailOther').addEventListener('click',()=>{detailsMode='other';document.getElementById('detailCurrent').classList.remove('active');document.getElementById('detailOther').classList.add('active');signIn(populateDetailPeriods)});
 document.getElementById('detailPeriodSelect').addEventListener('change',loadOtherDetail);
@@ -488,15 +511,16 @@ async function loadMonthlyTotals(year,kind){
  const isAnnual=kind.startsWith('annual-'),isIncome=kind==='income'||kind==='annual-income',isExpense=kind==='expense'||kind==='annual-expense',isSavings=kind==='savings'||kind==='annual-savings';
  document.getElementById('monthExpensesTitle').textContent=isAnnual?(isIncome?'Tổng thu theo năm':isSavings?'Tiết kiệm theo năm':'Tổng chi theo năm'):isIncome?'Tổng thu theo tháng':isSavings?'Tiết kiệm theo tháng':'Tổng chi theo tháng';
  const list=document.getElementById('monthExpenseList');list.replaceChildren();
+ const sumMonth=data=>{const expenses=(data?.expenseRows||[]).reduce((sum,row)=>sum+addAmounts(row,[0,2,4,5,6,7,8,9]),0);const income=(data?.incomeRows||[]).reduce((sum,row)=>sum+addAmounts(row,[0,1,2]),0);return isSavings?income-expenses:(isIncome?income:expenses)};
  if(isAnnual){
   expenseYearSelect.hidden=true;
   const years=Array.from({length:10},(_,index)=>2026+index);
-  for(const y of years){let total=0;try{await resolveSheetId(y);const meta=await api(`https://sheets.googleapis.com/v4/spreadsheets/${activeSheetId}?fields=sheets(properties(title))`);const months=(meta.sheets||[]).map(s=>{const p=s.properties.title.match(/^(\d{1,2})\/(\d{4})$/);return p&&p[2]===String(y)?Number(p[1]):null}).filter(Number.isFinite).sort((a,b)=>a-b);if(months.length){const ranges=months.flatMap(m=>isSavings?[`'${m}/${y}'!C8:L38`,`'${m}/${y}'!P8:S38`]:[`'${m}/${y}'!${isIncome?'P8:S38':'C8:L38'}`]);const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${activeSheetId}/values:batchGet?${ranges.map(r=>'ranges='+encodeURIComponent(r)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);if(isSavings){for(let i=0;i<ranges.length;i+=2){const ex=(data.valueRanges?.[i]?.values||[]).reduce((sum,row)=>sum+addAmounts(row,[0,2,4,5,6,7,8,9]),0);const inc=(data.valueRanges?.[i+1]?.values||[]).reduce((sum,row)=>sum+addAmounts(row,[0,1,2]),0);total+=inc-ex}}else total=(data.valueRanges||[]).reduce((sum,range)=>sum+(range.values||[]).reduce((sub,row)=>sub+addAmounts(row,isIncome?[0,1,2]:[0,2,4,5,6,7,8,9]),0),0)}}catch(error){if(y===Number(year))setStatus(`Năm ${y}: ${error.message}`,'error')}
+  for(const y of years){let total=0;try{const sheetId=await resolveSheetId(y);const monthly=await readMonthTabData(sheetId,y,Array.from({length:12},(_,index)=>index+1));for(let m=1;m<=12;m++)total+=sumMonth(monthly.get(m))}catch(error){if(y===Number(year))setStatus(`Năm ${y}: ${error.message}`,'error')}
    const row=document.createElement('div');row.className='month-expense-row';const label=document.createElement('span');label.textContent=String(y);const amount=document.createElement('strong');amount.textContent=fmtTotal(total);amount.style.color=isIncome?'#38c07f':isSavings?'#4f9cf5':'#f06899';row.append(label,amount);list.appendChild(row)}return;
  }
  expenseYearSelect.hidden=true;
- await resolveSheetId(year);const meta=await api(`https://sheets.googleapis.com/v4/spreadsheets/${activeSheetId}?fields=sheets(properties(title))`);const months=new Set((meta.sheets||[]).map(s=>{const p=s.properties.title.match(/^(\d{1,2})\/(\d{4})$/);return p&&p[2]===String(year)?Number(p[1]):null}).filter(Number.isFinite));
- for(let m=1;m<=12;m++){let total=0;if(months.has(m)){const ranges=isSavings?[`'${m}/${year}'!C8:L38`,`'${m}/${year}'!P8:S38`]:[`'${m}/${year}'!${isIncome?'P8:S38':'C8:L38'}`];const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${activeSheetId}/values:batchGet?${ranges.map(r=>'ranges='+encodeURIComponent(r)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);if(isSavings){const ex=(data.valueRanges?.[0]?.values||[]).reduce((sum,row)=>sum+addAmounts(row,[0,2,4,5,6,7,8,9]),0);const inc=(data.valueRanges?.[1]?.values||[]).reduce((sum,row)=>sum+addAmounts(row,[0,1,2]),0);total=inc-ex}else total=(data.valueRanges?.[0]?.values||[]).reduce((sum,row)=>sum+addAmounts(row,isIncome?[0,1,2]:[0,2,4,5,6,7,8,9]),0)}const row=document.createElement('div');row.className='month-expense-row';const label=document.createElement('span');label.textContent=`Tháng ${m}`;const amount=document.createElement('strong');amount.textContent=fmtTotal(total);amount.style.color=isIncome?'#38c07f':isSavings?'#4f9cf5':'#f06899';row.append(label,amount);list.appendChild(row)}
+ const sheetId=await resolveSheetId(year),monthly=await readMonthTabData(sheetId,year,Array.from({length:12},(_,index)=>index+1));
+ for(let m=1;m<=12;m++){const total=sumMonth(monthly.get(m));const row=document.createElement('div');row.className='month-expense-row';const label=document.createElement('span');label.textContent=`Tháng ${m}`;const amount=document.createElement('strong');amount.textContent=fmtTotal(total);amount.style.color=isIncome?'#38c07f':isSavings?'#4f9cf5':'#f06899';row.append(label,amount);list.appendChild(row)}
 }
 let monthlyTotalsKind='expense';
 function openMonthlyTotals(kind){monthlyTotalsKind=kind;expenseYearSelect.hidden=kind.startsWith('annual-');monthExpensesDialog.hidden=false;signIn(async()=>{try{await loadMonthlyTotals(dateParts().year,kind)}catch(error){document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}})}

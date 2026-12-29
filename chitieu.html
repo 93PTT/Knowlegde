@@ -85,7 +85,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .detail-section{margin-top:10px}
 .detail-section h3{margin-bottom:5px;font-size:14px}
 .detail-list{display:grid;grid-template-columns:1fr;gap:4px}
-.detail-list.expenses{grid-template-columns:repeat(2,minmax(0,1fr))}
+.detail-list.expenses{grid-template-columns:1fr}
 .detail-item{min-width:0;padding:7px 8px;border:1px solid #383838;border-radius:9px;background:#252525}
 .detail-item-line{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .detail-item-name{min-width:0;font-size:12px;line-height:16px;overflow-wrap:anywhere}
@@ -343,7 +343,7 @@ function renderDetails(period){
  document.getElementById('detailMonthTab').classList.toggle('active',!isYear);document.getElementById('detailMonthTab').setAttribute('aria-selected',String(!isYear));
  document.getElementById('detailYearTab').classList.toggle('active',isYear);document.getElementById('detailYearTab').setAttribute('aria-selected',String(isYear));
  document.getElementById('detailsTitle').textContent=isYear?'Chi tiết năm':'Chi tiết tháng';
- document.getElementById('detailContent').innerHTML=`<div class="detail-metrics">${metric(isYear?'Tổng thu năm':'Tổng thu tháng',income,'income')}${metric(isYear?'Tổng chi năm':'Tổng chi tháng',expense,'expense')}</div><section class="detail-section"><h3>Khoản thu</h3><div class="detail-list">${INCOMES.map(item=>itemMarkup(item,incomeItems[item.key]||0)).join('')}</div></section><section class="detail-section"><h3>Khoản chi</h3><div class="detail-list expenses">${EXPENSES.map(item=>itemMarkup(item,expenseItems[item.key]||0)).join('')}</div></section>`;
+ document.getElementById('detailContent').innerHTML=`<section class="detail-section"><h3>Khoản thu</h3><div class="detail-list">${INCOMES.map(item=>itemMarkup(item,incomeItems[item.key]||0)).join('')}</div></section><section class="detail-section"><h3>Khoản chi</h3><div class="detail-list expenses">${EXPENSES.map(item=>itemMarkup(item,expenseItems[item.key]||0)).join('')}</div></section>`;
 }
 document.getElementById('showDetails').addEventListener('click',()=>{renderDetails('month');details.hidden=false});
 document.getElementById('detailMonthTab').addEventListener('click',()=>renderDetails('month'));

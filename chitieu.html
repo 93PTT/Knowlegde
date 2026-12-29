@@ -288,6 +288,7 @@ html[data-theme="2"] .lifetime-value{color:#7b74e0}
 </div>
 <div class="details-backdrop" id="lifetimeDialog" hidden><section class="lifetime-panel" role="dialog" aria-modal="true" aria-label="Tổng tiết kiệm"><strong class="lifetime-value" id="lifetimeValue">—</strong></section></div>
 <div class="details-backdrop" id="reloadDialog" hidden><section class="details-panel" role="dialog" aria-modal="true" aria-labelledby="reloadTitle"><div class="details-head"><h2 id="reloadTitle">Tải lại trang</h2><button class="details-close" id="cancelReload" type="button" aria-label="Đóng">×</button></div><p class="confirm-message">Bạn có muốn tải lại trang Chi tiêu không?</p><div class="confirm-actions"><button id="keepPage" type="button">Ở lại</button><button class="confirm-yes" id="confirmReload" type="button">Tải lại</button></div></section></div>
+<div class="details-backdrop" id="draftLoadDialog" hidden><section class="details-panel" role="dialog" aria-modal="true" aria-labelledby="draftLoadTitle"><div class="details-head"><h2 id="draftLoadTitle">Tải dữ liệu</h2><button class="details-close" id="cancelDraftLoad" type="button" aria-label="Đóng">×</button></div><p class="confirm-message">Ngày này có bản nhập chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản nhập đó. Bạn muốn tiếp tục không?</p><div class="confirm-actions"><button id="keepDraft" type="button">Hủy</button><button class="confirm-yes" id="confirmDraftLoad" type="button">Tiếp tục</button></div></section></div>
 <div class="calendar-backdrop" id="calendar" hidden>
  <section class="calendar-panel" role="dialog" aria-modal="true" aria-label="Chọn ngày">
   <header class="calendar-head"><button class="calendar-nav" id="prevMonth" type="button" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button class="calendar-nav" id="nextMonth" type="button" aria-label="Tháng sau">›</button></header>
@@ -332,7 +333,7 @@ const INCOMES=[
  {key:'otherIncome',label:'✨ Khác',col:'R',note:'incomeNote',noteCol:'S'}
 ];
 const dateInput=document.getElementById('date'),statusEl=document.getElementById('status');
-let accessToken=null,tokenClient=null,pendingAction=null,loadedTotals=null,loadedDataDate=null,detailPeriod='month';
+let accessToken=null,tokenExpiresAt=0,tokenClient=null,tokenRequest=null,hasAuthorizedGoogle=false,pendingAction=null,loadedTotals=null,loadedDataDate=null,detailPeriod='month';
 const today=new Date();dateInput.value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 function showDate(){if(!dateInput.value){document.getElementById('dateDisplay').textContent='';return}const [y,m,d]=dateInput.value.split('-');document.getElementById('dateDisplay').textContent=`${d}/${m}/${y}`}
 let calendarYear=today.getFullYear(),calendarMonth=today.getMonth()+1;
@@ -418,14 +419,17 @@ function clearDateFields(){loadedTotals=null;loadedDataDate=null;for(const item 
 function amountOf(item){return Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0}
 function updateDayTotals(){const expense=EXPENSES.reduce((sum,item)=>sum+amountOf(item),0);setAnnualTotal('summaryDayExpense',expense)}
 function showNoteDot(key,value){const button=document.querySelector(`.note-trigger[data-note="${key}"]`);if(button){const dot=button.querySelector('.note-dot');dot.hidden=!String(value||'').trim()}}
-function signIn(action){
- pendingAction=action;
- if(accessToken){action();return}
- if(!window.google?.accounts?.oauth2){setStatus('Google Sign-In chưa sẵn sàng. Hãy thử lại sau vài giây.','error');return}
- tokenClient=window.google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly',callback:async response=>{if(response.error){setStatus(`Google không cấp quyền Sheet (${response.error}).`,'error');return}accessToken=response.access_token;const next=pendingAction;pendingAction=null;await next?.()}});
- tokenClient.requestAccessToken();
+function requestGoogleToken(){
+ if(tokenRequest)return tokenRequest;
+ if(!window.google?.accounts?.oauth2)return Promise.reject(new Error('Google Sign-In chưa sẵn sàng. Hãy thử lại sau vài giây.'));
+ tokenRequest=new Promise((resolve,reject)=>{
+  tokenClient=window.google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly',callback:response=>{tokenRequest=null;if(response.error){accessToken=null;reject(new Error(`Google không cấp quyền Sheet (${response.error}).`));return}hasAuthorizedGoogle=true;accessToken=response.access_token;tokenExpiresAt=Date.now()+(Number(response.expires_in)||3600)*1000;resolve(accessToken)}});
+  if(hasAuthorizedGoogle)tokenClient.requestAccessToken({prompt:''});else tokenClient.requestAccessToken();
+ }).catch(error=>{tokenRequest=null;throw error});
+ return tokenRequest;
 }
-async function api(url,options={}){const response=await fetch(url,{...options,headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json',...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error?.message||`Google Sheets API báo lỗi ${response.status}.`);return data}
+async function signIn(action){try{if(!accessToken||Date.now()>tokenExpiresAt-60000)await requestGoogleToken();await action()}catch(error){setStatus(error.message||'Không thể kết nối Google Sheet.','error')}}
+async function api(url,options={},allowRefresh=true){const response=await fetch(url,{...options,headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json',...(options.headers||{})}});if(response.status===401&&allowRefresh){accessToken=null;tokenExpiresAt=0;await requestGoogleToken();return api(url,options,false)}const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error?.message||`Google Sheets API báo lỗi ${response.status}.`);return data}
 const DRIVE_FOLDER_ID='1DEeUWeB-qYkV89GGFvAFsR4T06rW8-Ob';let activeSheetId=SHEET_ID;const sheetIdCache=new Map();
 async function listExpenseYearFiles(){const q=encodeURIComponent(`'${DRIVE_FOLDER_ID}' in parents and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false`);let pageToken='',files=[];do{const tokenPart=pageToken?`&pageToken=${encodeURIComponent(pageToken)}`:'';const found=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name)&pageSize=100${tokenPart}`);files.push(...(found.files||[]));pageToken=found.nextPageToken||''}while(pageToken);return files.map(file=>{const match=file.name.match(/^Chi tiêu\s+(\d{4})$/i);return match?{year:Number(match[1]),id:file.id,name:file.name}:null}).filter(Boolean).sort((a,b)=>a.year-b.year)}
 async function availableExpenseYears(){const files=await listExpenseYearFiles();if(!files.length)throw new Error('Không tìm thấy file “Chi tiêu YYYY” trong thư mục Drive đã chọn.');for(const file of files)sheetIdCache.set(file.year,file.id);return files}
@@ -434,7 +438,7 @@ async function tabName(year=dateParts().year,sheetId=null){const id=sheetId||awa
 async function loadDay(){
  if(!dateInput.value){setStatus('Chọn ngày trước khi tải dữ liệu.','error');return}
  const {month,day,year}=dateParts();setStatus('Đang đọc thu chi và tổng hợp từ Google Sheet…');
- if(readDrafts()[dateInput.value]&&!confirm('Ngày này có bản nhập chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản nhập đó. Anh muốn tiếp tục không?')){restoreLocalDraft(dateInput.value);return}
+ if(readDrafts()[dateInput.value]){const proceed=await confirmDraftLoad();if(!proceed){restoreLocalDraft(dateInput.value);return}}
  try{
   const sheetId=await resolveSheetId(year);await tabName(year,sheetId);
   const monthlyData=await readMonthTabData(sheetId,year,Array.from({length:12},(_,index)=>index+1));
@@ -539,7 +543,7 @@ document.getElementById('yearSavings').closest('.summary-card').addEventListener
 expenseYearSelect.addEventListener('change',()=>loadMonthlyTotals(dateParts().year,monthlyTotalsKind).catch(error=>{document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}));
 document.getElementById('closeMonthExpenses').addEventListener('click',()=>monthExpensesDialog.hidden=true);
 monthExpensesDialog.addEventListener('click',event=>{if(event.target===monthExpensesDialog)monthExpensesDialog.hidden=true});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;monthExpensesDialog.hidden=true;document.getElementById('lifetimeDialog').hidden=true;closeReloadDialog();closeNote()}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;monthExpensesDialog.hidden=true;document.getElementById('lifetimeDialog').hidden=true;closeReloadDialog();closeDraftLoad(false);closeNote()}});
 const calendar=document.getElementById('calendar');
 document.getElementById('openCalendar').addEventListener('click',()=>{const [year,month]=dateInput.value.split('-').map(Number);calendarYear=year;calendarMonth=month;renderCalendar();calendar.hidden=false});
 document.getElementById('prevMonth').addEventListener('click',()=>{calendarMonth--;if(calendarMonth<1){calendarMonth=12;calendarYear--}renderCalendar()});
@@ -553,6 +557,13 @@ document.getElementById('cancelReload').addEventListener('click',closeReloadDial
 document.getElementById('keepPage').addEventListener('click',closeReloadDialog);
 reloadDialog.addEventListener('click',event=>{if(event.target===reloadDialog)closeReloadDialog()});
 document.getElementById('confirmReload').addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('refresh',Date.now());location.replace(url.href)});
+const draftLoadDialog=document.getElementById('draftLoadDialog');let resolveDraftLoad=null;
+function confirmDraftLoad(){draftLoadDialog.hidden=false;return new Promise(resolve=>{resolveDraftLoad=resolve})}
+function closeDraftLoad(continueLoading){draftLoadDialog.hidden=true;if(resolveDraftLoad){const resolve=resolveDraftLoad;resolveDraftLoad=null;resolve(continueLoading)}}
+document.getElementById('cancelDraftLoad').addEventListener('click',()=>closeDraftLoad(false));
+document.getElementById('keepDraft').addEventListener('click',()=>closeDraftLoad(false));
+document.getElementById('confirmDraftLoad').addEventListener('click',()=>closeDraftLoad(true));
+draftLoadDialog.addEventListener('click',event=>{if(event.target===draftLoadDialog)closeDraftLoad(false)});
 showDate();if(!restoreLocalDraft(dateInput.value)){updateDayTotals();styleAmounts()}
 </script>
 </body>

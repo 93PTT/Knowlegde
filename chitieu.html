@@ -337,7 +337,7 @@ function renderDetails(period){
  const incomeItems=data?.incomeItems||Object.fromEntries(INCOMES.map(item=>[item.key,amountOf(item)]));
  const expense=data?.expense||0,income=data?.income||0;
  const monthlyIncome=loadedTotals?.month?.income||0;
- const metric=(label,value,kind)=>{const mode=isYear?(kind==='income'?'annual-income':kind==='expense'?'annual-expense':'savings'):kind;return `<button type="button" class="detail-metric ${kind}" data-monthly-kind="${mode}"><span>${label}</span><strong>${fmtTotal(value)}</strong></button>`};
+ const metric=(label,value,kind)=>{const mode=isYear?(kind==='income'?'annual-income':kind==='expense'?'annual-expense':'annual-savings'):kind;return `<button type="button" class="detail-metric ${kind}" data-monthly-kind="${mode}"><span>${label}</span><strong>${fmtTotal(value)}</strong></button>`};
  const itemMarkup=(item,value)=>`<div class="detail-item"><div class="detail-item-line"><span class="detail-item-name">${safeText(item.label)}</span><strong class="detail-item-value">${fmtTotal(value)}</strong></div></div>`;
  document.getElementById('detailMonthTab').classList.toggle('active',!isYear);document.getElementById('detailMonthTab').setAttribute('aria-selected',String(!isYear));
  document.getElementById('detailYearTab').classList.toggle('active',isYear);document.getElementById('detailYearTab').setAttribute('aria-selected',String(isYear));
@@ -352,8 +352,8 @@ document.getElementById('closeDetails').addEventListener('click',()=>details.hid
 details.addEventListener('click',event=>{if(event.target===details)details.hidden=true});
 const monthExpensesDialog=document.getElementById('monthExpensesDialog'),expenseYearSelect=document.getElementById('expenseYearSelect');
 async function loadMonthlyTotals(year,kind){
- const isAnnual=kind.startsWith('annual-'),isIncome=kind==='income'||kind==='annual-income',isExpense=kind==='expense'||kind==='annual-expense',isSavings=kind==='savings';
- document.getElementById('monthExpensesTitle').textContent=isAnnual?(isIncome?'Tổng thu theo năm':'Tổng chi theo năm'):isIncome?'Tổng thu theo tháng':isSavings?'Tiết kiệm theo tháng':'Tổng chi theo tháng';
+ const isAnnual=kind.startsWith('annual-'),isIncome=kind==='income'||kind==='annual-income',isExpense=kind==='expense'||kind==='annual-expense',isSavings=kind==='savings'||kind==='annual-savings';
+ document.getElementById('monthExpensesTitle').textContent=isAnnual?(isIncome?'Tổng thu theo năm':isSavings?'Tiết kiệm theo năm':'Tổng chi theo năm'):isIncome?'Tổng thu theo tháng':isSavings?'Tiết kiệm theo tháng':'Tổng chi theo tháng';
  const metadata=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets(properties(title))`);
  const available=new Set((metadata.sheets||[]).map(sheet=>sheet.properties.title).map(title=>title.match(/^(\d{1,2})\/(\d{4})$/)?.[2]).filter(Boolean));
  expenseYearSelect.replaceChildren(...[...available].sort((a,b)=>Number(b)-Number(a)).map(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;return option}));

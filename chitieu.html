@@ -31,7 +31,7 @@ input,select{font:inherit;color:#eee;outline:none}
 #reload{background:#f0689a}#load{background:#4f9cf5}#save{background:#38c07f}
 #lifetime{background:#a77bea}
 #themeToggle{background:#fff;border:1px solid #777}
-.status{height:18px;flex:none;margin:2px 4px 4px;color:#bbb;font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{height:auto;min-height:18px;flex:none;margin:2px 4px 4px;color:#bbb;font-size:11px;line-height:16px;white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .status.error{color:#ff8585}.status.ok{color:#5ed28f}
 .summary-tools{display:flex;justify-content:flex-end;height:22px;margin-bottom:5px}
 .summary-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none;margin-bottom:7px}
@@ -186,7 +186,7 @@ html[data-theme="2"] .year-select{border-color:#9bcddd;background:#d9f1f8;color:
 html[data-theme="2"] .year-select option{background:#fffdfb;color:#5b2e48}
 html[data-theme="2"] .month-expense-row strong{color:#b9570c}
 html[data-theme="2"] .lifetime-value{color:#7b74e0}
-@media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card{height:62px;padding-top:6px;padding-bottom:6px}.summary-tools{height:18px;margin-bottom:4px}.details-button{height:18px}#entryForm{grid-template-rows:138px minmax(0,1fr)!important}.section{padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.income-field{min-height:0;padding-top:1px;padding-bottom:1px}.income-field .amount{height:24px}.expense-field{gap:3px;padding:7px}}
+@media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:auto;min-height:15px;line-height:13px;margin-bottom:2px}.summary-card{height:62px;padding-top:6px;padding-bottom:6px}.summary-tools{height:18px;margin-bottom:4px}.details-button{height:18px}#entryForm{grid-template-rows:138px minmax(0,1fr)!important}.section{padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.income-field{min-height:0;padding-top:1px;padding-bottom:1px}.income-field .amount{height:24px}.expense-field{gap:3px;padding:7px}}
 @media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -388,7 +388,7 @@ async function readMonthTabData(sheetId,year,months){
  const result=new Map();for(const month of months)result.set(Number(month),{expenseRows:[],incomeRows:[]});
  if(!requests.length)return result;
  const response=await api(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGetByDataFilter`,{method:'POST',body:JSON.stringify({dataFilters:requests.map(request=>request.filter),valueRenderOption:'UNFORMATTED_VALUE'})});
- const returned=response.valueRanges||[],seen=new Set();
+ const returned=response.valueRanges||[];
  for(let index=0;index<returned.length;index++){
   const match=returned[index],filter=match.dataFilters?.[0]?.gridRange;
   let request=requests.find(item=>item.filter.gridRange.sheetId===filter?.sheetId&&item.filter.gridRange.startColumnIndex===filter?.startColumnIndex);
@@ -396,10 +396,8 @@ async function readMonthTabData(sheetId,year,months){
   if(!request&&returned.length===requests.length)request=requests[index];
   if(!request)continue;
   const month=request.month,kind=request.kind;
-  seen.add(`${month}/${kind}`);
   result.get(month)[kind==='expense'?'expenseRows':'incomeRows']=match.valueRange?.values||[];
  }
- if(seen.size!==requests.length)throw new Error(`Google Sheets trả thiếu dữ liệu tháng ${year}; hãy tải lại dữ liệu.`);
  return result;
 }
 function setTotal(id,value){document.getElementById(id).textContent=fmtTotal(value)}

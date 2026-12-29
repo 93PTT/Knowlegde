@@ -25,7 +25,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:1}
 .action{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;color:#fff;cursor:pointer}
 .action svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#lifetime{background:#a77bea}#reload{background:#f0689a}#load{background:#4f9cf5}#save{background:#38c07f}
+#reload{background:#f0689a}#load{background:#4f9cf5}#save{background:#38c07f}
 .status{height:18px;flex:none;margin:2px 4px 4px;color:#bbb;font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status.error{color:#ff8585}.status.ok{color:#5ed28f}
 .summary-tools{display:flex;justify-content:flex-end;height:22px;margin-bottom:5px}
@@ -112,6 +112,8 @@ input,select{font:inherit;color:#eee;outline:none}
 .note-actions button{height:36px;padding:0 14px;border:1px solid #444;border-radius:10px;background:#292929;color:#ddd;font:inherit;cursor:pointer}
 .note-actions .note-apply{border-color:#38c07f;background:#17392b;color:#7ee4a9}
 button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
+.money-pad{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9;transform:translateX(-50%);width:min(340px,calc(100vw - 28px));padding:10px;border:1px solid #444;border-radius:16px;background:#242424;box-shadow:0 8px 30px #0009;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.money-pad[hidden]{display:none}.money-pad button{height:42px;border:1px solid #414141;border-radius:10px;background:#303030;color:#eee;font:600 18px -apple-system,Helvetica,sans-serif}.money-pad button.op{color:#f0689a}.money-pad button.done{background:#17392b;color:#7ee4a9;font-size:14px}
 @media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card{height:62px;padding-top:6px;padding-bottom:6px}.summary-tools{height:18px;margin-bottom:4px}.details-button{height:18px}#entryForm{grid-template-rows:138px minmax(0,1fr)!important}.section{padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.income-field{min-height:0;padding-top:1px;padding-bottom:1px}.income-field .amount{height:24px}.expense-field{gap:3px;padding:7px}}
 @media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -121,7 +123,6 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
  <button class="date-wrap" id="openCalendar" type="button" aria-label="Chọn ngày"><span id="dateDisplay"></span></button>
  <input id="date" type="hidden">
  <div class="actions">
- <button class="action" id="lifetime" type="button" title="Tổng tiết kiệm từ trước tới nay" aria-label="Tổng tiết kiệm từ trước tới nay"></button>
  <button class="action" id="reload" type="button" title="Tải lại trang" aria-label="Tải lại trang"></button>
  <button class="action" id="load" type="button" title="Tải dữ liệu từ Google Sheet" aria-label="Tải dữ liệu từ Google Sheet"></button>
  <button class="action" id="save" type="button" title="Ghi dữ liệu vào Google Sheet" aria-label="Ghi dữ liệu vào Google Sheet"></button>
@@ -163,6 +164,12 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
   <textarea class="note-editor" id="noteEditor" aria-label="Nội dung ghi chú"></textarea>
   <div class="note-actions"><button id="cancelNote" type="button">Hủy</button><button class="note-apply" id="applyNote" type="button">Xong</button></div>
  </section>
+</div>
+<div class="money-pad" id="moneyPad" hidden aria-label="Bàn phím nhập phép tính">
+ <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" class="op" data-key="+">+</button>
+ <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" class="op" data-key="-">−</button>
+ <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key=".">.</button>
+ <button type="button" data-key="0">0</button><button type="button" data-key="00">00</button><button type="button" class="op" data-key="back">⌫</button><button type="button" class="done" data-key="done">Xong</button>
 </div>
 <script>
 const SHEET_ID='1_eFknIk7UaFY5Q-LD6OA1J6tLxl0rlXajsZDnL9TRrA';
@@ -215,8 +222,8 @@ function makeField(item,kind){
  const nameEl=document.createElement('span');nameEl.className='label-text';nameEl.textContent=name;label.appendChild(nameEl);
  if(item.note){const dot=document.createElement('span');dot.className='note-dot';dot.hidden=true;dot.setAttribute('aria-hidden','true');label.appendChild(dot)}
  wrap.appendChild(label);
- const input=document.createElement('input');input.id=item.key;input.name=item.key;input.className=item.text?'note':'amount';input.type=item.text?'text':'number';
- if(!item.text){input.inputMode='decimal';input.min='0';input.step='any';input.placeholder='0'}
+ const input=document.createElement('input');input.id=item.key;input.name=item.key;input.className=item.text?'note':'amount';input.type='text';
+ if(!item.text){input.inputMode='none';input.autocomplete='off';input.placeholder='0';input.readOnly=true}
  wrap.appendChild(input);
  if(item.note){const note=document.createElement('input');note.id=item.note;note.name=item.note;note.type='hidden';wrap.appendChild(note)}
  return wrap;
@@ -294,11 +301,15 @@ async function showLifetimeSavings(){
  }catch(error){setStatus(`Không đọc được tổng tiết kiệm: ${error.message}`,'error')}
 }
 async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước khi lưu.','error');return}const {row,year}=dateParts();if(year!==2027){setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027 rồi bấm ghi dữ liệu.','error');return}setStatus('Đang lưu vào Google Sheet…');try{const tab=await tabName();const expenseValues=Array(10).fill('');EXPENSES.forEach(item=>{const offset=item.col.charCodeAt(0)-'C'.charCodeAt(0);expenseValues[offset]=document.getElementById(item.key).value;if(item.note)expenseValues[offset+1]=document.getElementById(item.note).value});const incomeValues=[...INCOMES.map(item=>document.getElementById(item.key).value),document.getElementById('incomeNote').value];await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:[{range:`'${tab}'!C${row}:L${row}`,values:[expenseValues]},{range:`'${tab}'!P${row}:S${row}`,values:[incomeValues]}]})});removeLocalDraft(dateInput.value);await loadDay();setStatus(`Đã lưu dữ liệu ngày ${dateParts().day}/${dateParts().month}/${year} vào Google Sheet.`,'ok')}catch(error){saveLocalDraft();setStatus(`Chưa tải lên Google Sheet; dữ liệu vẫn được lưu trên máy. Lỗi: ${error.message}`,'error')}}
-document.getElementById('lifetime').addEventListener('click',()=>signIn(showLifetimeSavings));
 document.getElementById('load').addEventListener('click',()=>signIn(loadDay));
 document.getElementById('save').addEventListener('click',()=>signIn(saveDay));
 dateInput.addEventListener('change',()=>{showDate();setStatus('Chọn “Đọc dữ liệu” để xem nội dung ngày này.')});
-document.getElementById('entryForm').addEventListener('input',()=>{updateDayTotals();styleAmounts();saveLocalDraft()});
+const moneyPad=document.getElementById('moneyPad');let activeAmount=null;
+function calculateExpression(expression){const parts=String(expression).replace(/−/g,'-').match(/\d*\.?\d+|[+-]/g);if(!parts?.length)return 0;let total=Number(parts[0])||0;for(let i=1;i<parts.length;i+=2){const operator=parts[i],value=Number(parts[i+1]);if(!Number.isFinite(value))break;total=operator==='+'?total+value:total-value}return Number.isFinite(total)?total:0}
+function commitAmount(){if(!activeAmount)return;const value=calculateExpression(activeAmount.value);activeAmount.value=value===0?'':String(Number(value.toFixed(6)));styleAmounts();updateDayTotals();saveLocalDraft();activeAmount=null;moneyPad.hidden=true}
+document.getElementById('entryForm').addEventListener('focusin',event=>{if(!event.target.matches('.amount'))return;activeAmount=event.target;moneyPad.hidden=false});
+moneyPad.addEventListener('click',event=>{const button=event.target.closest('button[data-key]');if(!button||!activeAmount)return;const key=button.dataset.key;if(key==='done'){commitAmount();return}if(key==='back'){activeAmount.value=activeAmount.value.slice(0,-1);return}activeAmount.value+=key;activeAmount.dispatchEvent(new Event('input',{bubbles:true}))});
+document.getElementById('entryForm').addEventListener('input',event=>{if(event.target.matches('.amount')){styleAmounts();updateDayTotals();saveLocalDraft()}});
 let activeNoteKey=null;
 const noteDialog=document.getElementById('noteDialog'),noteEditor=document.getElementById('noteEditor');
 document.getElementById('entryForm').addEventListener('click',event=>{const trigger=event.target.closest('.note-trigger');if(!trigger)return;activeNoteKey=trigger.dataset.note;document.getElementById('noteTitle').textContent=trigger.dataset.noteTitle;noteEditor.value=document.getElementById(activeNoteKey).value;noteDialog.hidden=false;setTimeout(()=>noteEditor.focus(),0)});

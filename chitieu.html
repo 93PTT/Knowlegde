@@ -77,7 +77,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .detail-tab{height:34px;border:0;border-radius:8px;background:transparent;color:#999;font:inherit;font-size:13px;cursor:pointer}
 .detail-tab.active{background:#303030;color:#eee;font-weight:700}
 .detail-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.detail-metric{min-width:0;padding:8px;border:1px solid #383838;border-radius:10px;background:#252525}
+.detail-metric{min-width:0;padding:8px;border:1px solid #383838;border-radius:10px;background:#252525;color:#eee;text-align:left;font:inherit;cursor:pointer}
 .detail-metric span{display:block;color:#999;font-size:11px;line-height:15px}
 .detail-metric strong{display:block;margin-top:2px;font-size:15px;line-height:19px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .detail-metric.income strong{color:#38c07f}.detail-metric.expense strong{color:#f0689a}.detail-metric.savings strong{color:#4f9cf5}
@@ -337,7 +337,7 @@ function renderDetails(period){
  const incomeItems=data?.incomeItems||Object.fromEntries(INCOMES.map(item=>[item.key,amountOf(item)]));
  const expense=data?.expense||0,income=data?.income||0;
  const monthlyIncome=loadedTotals?.month?.income||0;
- const metric=(label,value,kind)=>`<article class="detail-metric ${kind}"><span>${label}</span><strong>${fmtTotal(value)}</strong></article>`;
+ const metric=(label,value,kind)=>{const mode=isYear?(kind==='income'?'annual-income':kind==='expense'?'annual-expense':'savings'):kind;return `<button type="button" class="detail-metric ${kind}" data-monthly-kind="${mode}"><span>${label}</span><strong>${fmtTotal(value)}</strong></button>`};
  const itemMarkup=(item,value)=>`<div class="detail-item"><div class="detail-item-line"><span class="detail-item-name">${safeText(item.label)}</span><strong class="detail-item-value">${fmtTotal(value)}</strong></div></div>`;
  document.getElementById('detailMonthTab').classList.toggle('active',!isYear);document.getElementById('detailMonthTab').setAttribute('aria-selected',String(!isYear));
  document.getElementById('detailYearTab').classList.toggle('active',isYear);document.getElementById('detailYearTab').setAttribute('aria-selected',String(isYear));
@@ -347,16 +347,26 @@ function renderDetails(period){
 document.getElementById('showDetails').addEventListener('click',()=>{renderDetails('month');details.hidden=false});
 document.getElementById('detailMonthTab').addEventListener('click',()=>renderDetails('month'));
 document.getElementById('detailYearTab').addEventListener('click',()=>renderDetails('year'));
+document.getElementById('detailContent').addEventListener('click',event=>{const metricButton=event.target.closest('[data-monthly-kind]');if(!metricButton)return;details.hidden=true;openMonthlyTotals(metricButton.dataset.monthlyKind)});
 document.getElementById('closeDetails').addEventListener('click',()=>details.hidden=true);
 details.addEventListener('click',event=>{if(event.target===details)details.hidden=true});
 const monthExpensesDialog=document.getElementById('monthExpensesDialog'),expenseYearSelect=document.getElementById('expenseYearSelect');
 async function loadMonthlyTotals(year,kind){
- const isIncome=kind==='income',isSavings=kind==='savings';
- document.getElementById('monthExpensesTitle').textContent=isIncome?'Tổng thu theo tháng':isSavings?'Tiết kiệm theo tháng':'Tổng chi theo tháng';
+ const isAnnual=kind.startsWith('annual-'),isIncome=kind==='income'||kind==='annual-income',isExpense=kind==='expense'||kind==='annual-expense',isSavings=kind==='savings';
+ document.getElementById('monthExpensesTitle').textContent=isAnnual?(isIncome?'Tổng thu theo năm':'Tổng chi theo năm'):isIncome?'Tổng thu theo tháng':isSavings?'Tiết kiệm theo tháng':'Tổng chi theo tháng';
  const metadata=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets(properties(title))`);
  const available=new Set((metadata.sheets||[]).map(sheet=>sheet.properties.title).map(title=>title.match(/^(\d{1,2})\/(\d{4})$/)?.[2]).filter(Boolean));
  expenseYearSelect.replaceChildren(...[...available].sort((a,b)=>Number(b)-Number(a)).map(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;return option}));
  if(!available.size){document.getElementById('monthExpenseList').textContent='Chưa có tab dữ liệu tháng trong Google Sheet.';return}
+ if(isAnnual){
+  expenseYearSelect.hidden=true;
+  const years=Array.from({length:10},(_,index)=>2027+index),tabYears=new Set(available);
+  const ranges=[];for(const y of years)if(tabYears.has(String(y)))for(let m=1;m<=12;m++)ranges.push({year:y,range:`'${m}/${y}'!${isIncome?'P8:S38':'C8:L38'}`});
+  const totals=Object.fromEntries(years.map(y=>[y,0]));
+  if(ranges.length){const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${ranges.map(item=>'ranges='+encodeURIComponent(item.range)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);(data.valueRanges||[]).forEach((range,index)=>{totals[ranges[index].year]+=(range.values||[]).reduce((sum,row)=>sum+addAmounts(row,isIncome?[0,1,2]:[0,2,4,5,6,7,8,9]),0)})}
+  const list=document.getElementById('monthExpenseList');list.replaceChildren();for(const y of years){const item=document.createElement('div');item.className='month-expense-row';const label=document.createElement('span');label.textContent=String(y);const amount=document.createElement('strong');amount.textContent=fmtTotal(totals[y]);amount.style.color=isIncome?'#38c07f':'#f0689a';item.append(label,amount);list.appendChild(item)}return;
+ }
+ expenseYearSelect.hidden=false;
  const chosen=available.has(String(year))?String(year):expenseYearSelect.value;expenseYearSelect.value=chosen;
  const ranges=Array.from({length:12},(_,index)=>`'${index+1}/${chosen}'!${isIncome?'P8:S38':isSavings?'C8:L38':'C8:L38'}`);
  const incomeRanges=isSavings?Array.from({length:12},(_,index)=>`'${index+1}/${chosen}'!P8:S38`):[];
@@ -366,10 +376,13 @@ async function loadMonthlyTotals(year,kind){
  (data.valueRanges||[]).forEach((range,index)=>{let total=(range.values||[]).reduce((sum,row)=>sum+addAmounts(row,isIncome?[0,1,2]:[0,2,4,5,6,7,8,9]),0);if(isSavings){const income=(incomeData.valueRanges?.[index]?.values||[]).reduce((sum,row)=>sum+addAmounts(row,[0,1,2]),0);total=income-total}const item=document.createElement('div');item.className='month-expense-row';const label=document.createElement('span');label.textContent=`Tháng ${index+1}`;const amount=document.createElement('strong');amount.textContent=fmtTotal(total);if(isIncome)amount.style.color='#38c07f';if(isSavings)amount.style.color='#4f9cf5';item.append(label,amount);list.appendChild(item)});
 }
 let monthlyTotalsKind='expense';
-function openMonthlyTotals(kind){monthlyTotalsKind=kind;monthExpensesDialog.hidden=false;signIn(async()=>{try{await loadMonthlyTotals(dateParts().year,kind)}catch(error){document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}})}
+function openMonthlyTotals(kind){monthlyTotalsKind=kind;expenseYearSelect.hidden=kind.startsWith('annual-');monthExpensesDialog.hidden=false;signIn(async()=>{try{await loadMonthlyTotals(dateParts().year,kind)}catch(error){document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}})}
 document.getElementById('openMonthExpenses').addEventListener('click',()=>openMonthlyTotals('expense'));
 document.getElementById('openMonthIncome').addEventListener('click',()=>openMonthlyTotals('income'));
 document.getElementById('openMonthSavings').addEventListener('click',()=>openMonthlyTotals('savings'));
+document.getElementById('summaryMonthExpense').closest('button').addEventListener('click',()=>openMonthlyTotals('expense'));
+document.getElementById('yearExpense').closest('.summary-card').addEventListener('click',()=>openMonthlyTotals('annual-expense'));
+document.getElementById('yearIncome').closest('.summary-card').addEventListener('click',()=>openMonthlyTotals('annual-income'));
 expenseYearSelect.addEventListener('change',()=>loadMonthlyTotals(expenseYearSelect.value,monthlyTotalsKind).catch(error=>{document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}));
 document.getElementById('closeMonthExpenses').addEventListener('click',()=>monthExpensesDialog.hidden=true);
 monthExpensesDialog.addEventListener('click',event=>{if(event.target===monthExpensesDialog)monthExpensesDialog.hidden=true});

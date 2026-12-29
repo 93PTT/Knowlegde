@@ -138,9 +138,9 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
  <article class="summary-card"><span>Tổng chi năm</span><strong id="yearExpense">0</strong></article>
 </section>
 <section class="summary-bottom" aria-label="Tổng theo tháng và ngày">
- <article class="summary-card"><span>Tiết kiệm tháng</span><strong id="summaryMonthSavings">0</strong></article>
+ <button class="summary-card" id="openMonthSavings" type="button" style="text-align:left;font:inherit"><span>Tiết kiệm tháng</span><strong id="summaryMonthSavings">0</strong></button>
  <article class="summary-card"><span>Tiết kiệm năm</span><strong id="yearSavings">0</strong></article>
- <article class="summary-card"><span>Tổng thu năm</span><strong id="yearIncome">0</strong></article>
+ <button class="summary-card" id="openMonthIncome" type="button" style="text-align:left;font:inherit"><span>Tổng thu năm</span><strong id="yearIncome">0</strong></button>
 </section>
 <main id="entryForm" style="display:grid;grid-template-rows:calc(clamp(185px,26vh,215px) - 40px) minmax(0,1fr);flex:1;min-height:0;gap:20px">
  <section class="section"><div class="section-head"><h2>Khoản thu</h2></div><div class="fields" id="incomeFields"></div></section>
@@ -350,19 +350,27 @@ document.getElementById('detailYearTab').addEventListener('click',()=>renderDeta
 document.getElementById('closeDetails').addEventListener('click',()=>details.hidden=true);
 details.addEventListener('click',event=>{if(event.target===details)details.hidden=true});
 const monthExpensesDialog=document.getElementById('monthExpensesDialog'),expenseYearSelect=document.getElementById('expenseYearSelect');
-async function loadExpenseMonths(year){
+async function loadMonthlyTotals(year,kind){
+ const isIncome=kind==='income',isSavings=kind==='savings';
+ document.getElementById('monthExpensesTitle').textContent=isIncome?'Tổng thu theo tháng':isSavings?'Tiết kiệm theo tháng':'Tổng chi theo tháng';
  const metadata=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets(properties(title))`);
  const available=new Set((metadata.sheets||[]).map(sheet=>sheet.properties.title).map(title=>title.match(/^(\d{1,2})\/(\d{4})$/)?.[2]).filter(Boolean));
  expenseYearSelect.replaceChildren(...[...available].sort((a,b)=>Number(b)-Number(a)).map(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;return option}));
  if(!available.size){document.getElementById('monthExpenseList').textContent='Chưa có tab dữ liệu tháng trong Google Sheet.';return}
  const chosen=available.has(String(year))?String(year):expenseYearSelect.value;expenseYearSelect.value=chosen;
- const ranges=Array.from({length:12},(_,index)=>`'${index+1}/${chosen}'!C8:L38`);
+ const ranges=Array.from({length:12},(_,index)=>`'${index+1}/${chosen}'!${isIncome?'P8:S38':isSavings?'C8:L38':'C8:L38'}`);
+ const incomeRanges=isSavings?Array.from({length:12},(_,index)=>`'${index+1}/${chosen}'!P8:S38`):[];
  const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${ranges.map(range=>'ranges='+encodeURIComponent(range)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);
+ const incomeData=isSavings?await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${incomeRanges.map(range=>'ranges='+encodeURIComponent(range)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`):null;
  const list=document.getElementById('monthExpenseList');list.replaceChildren();
- (data.valueRanges||[]).forEach((range,index)=>{const total=(range.values||[]).reduce((sum,row)=>sum+addAmounts(row,[0,2,4,5,6,7,8,9]),0);const item=document.createElement('div');item.className='month-expense-row';const label=document.createElement('span');label.textContent=`Tháng ${index+1}`;const amount=document.createElement('strong');amount.textContent=fmtTotal(total);item.append(label,amount);list.appendChild(item)});
+ (data.valueRanges||[]).forEach((range,index)=>{let total=(range.values||[]).reduce((sum,row)=>sum+addAmounts(row,isIncome?[0,1,2]:[0,2,4,5,6,7,8,9]),0);if(isSavings){const income=(incomeData.valueRanges?.[index]?.values||[]).reduce((sum,row)=>sum+addAmounts(row,[0,1,2]),0);total=income-total}const item=document.createElement('div');item.className='month-expense-row';const label=document.createElement('span');label.textContent=`Tháng ${index+1}`;const amount=document.createElement('strong');amount.textContent=fmtTotal(total);if(isIncome)amount.style.color='#38c07f';if(isSavings)amount.style.color='#4f9cf5';item.append(label,amount);list.appendChild(item)});
 }
-document.getElementById('openMonthExpenses').addEventListener('click',()=>{monthExpensesDialog.hidden=false;signIn(async()=>{try{await loadExpenseMonths(dateParts().year)}catch(error){document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}})});
-expenseYearSelect.addEventListener('change',()=>loadExpenseMonths(expenseYearSelect.value).catch(error=>{document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}));
+let monthlyTotalsKind='expense';
+function openMonthlyTotals(kind){monthlyTotalsKind=kind;monthExpensesDialog.hidden=false;signIn(async()=>{try{await loadMonthlyTotals(dateParts().year,kind)}catch(error){document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}})}
+document.getElementById('openMonthExpenses').addEventListener('click',()=>openMonthlyTotals('expense'));
+document.getElementById('openMonthIncome').addEventListener('click',()=>openMonthlyTotals('income'));
+document.getElementById('openMonthSavings').addEventListener('click',()=>openMonthlyTotals('savings'));
+expenseYearSelect.addEventListener('change',()=>loadMonthlyTotals(expenseYearSelect.value,monthlyTotalsKind).catch(error=>{document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}));
 document.getElementById('closeMonthExpenses').addEventListener('click',()=>monthExpensesDialog.hidden=true);
 monthExpensesDialog.addEventListener('click',event=>{if(event.target===monthExpensesDialog)monthExpensesDialog.hidden=true});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;monthExpensesDialog.hidden=true;closeNote()}});

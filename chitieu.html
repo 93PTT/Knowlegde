@@ -114,6 +114,7 @@ input,select{font:inherit;color:#eee;outline:none}
 button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 .money-pad{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9;transform:translateX(-50%);width:min(340px,calc(100vw - 28px));padding:10px;border:1px solid #444;border-radius:16px;background:#242424;box-shadow:0 8px 30px #0009;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .money-pad[hidden]{display:none}.money-pad button{height:42px;border:1px solid #414141;border-radius:10px;background:#303030;color:#eee;font:600 18px -apple-system,Helvetica,sans-serif}.money-pad button.op{color:#f0689a}.money-pad button.done{background:#17392b;color:#7ee4a9;font-size:14px}
+.money-expression{grid-column:1/-1;min-height:42px;padding:8px 10px;border:1px solid #414141;border-radius:10px;background:#1a1a1a;color:#eee;text-align:right;font-size:17px;line-height:24px;overflow-wrap:anywhere}
 @media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card{height:62px;padding-top:6px;padding-bottom:6px}.summary-tools{height:18px;margin-bottom:4px}.details-button{height:18px}#entryForm{grid-template-rows:138px minmax(0,1fr)!important}.section{padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.income-field{min-height:0;padding-top:1px;padding-bottom:1px}.income-field .amount{height:24px}.expense-field{gap:3px;padding:7px}}
 @media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -166,6 +167,7 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
  </section>
 </div>
 <div class="money-pad" id="moneyPad" hidden aria-label="Bàn phím nhập phép tính">
+ <div class="money-expression" id="moneyExpression">0</div>
  <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" class="op" data-key="+">+</button>
  <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" class="op" data-key="-">−</button>
  <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key=".">.</button>
@@ -304,11 +306,12 @@ async function saveDay(){if(!dateInput.value){setStatus('Chọn ngày trước k
 document.getElementById('load').addEventListener('click',()=>signIn(loadDay));
 document.getElementById('save').addEventListener('click',()=>signIn(saveDay));
 dateInput.addEventListener('change',()=>{showDate();setStatus('Chọn “Đọc dữ liệu” để xem nội dung ngày này.')});
-const moneyPad=document.getElementById('moneyPad');let activeAmount=null;
+const moneyPad=document.getElementById('moneyPad'),moneyExpression=document.getElementById('moneyExpression');let activeAmount=null,expression='';
 function calculateExpression(expression){const parts=String(expression).replace(/−/g,'-').match(/\d*\.?\d+|[+-]/g);if(!parts?.length)return 0;let total=Number(parts[0])||0;for(let i=1;i<parts.length;i+=2){const operator=parts[i],value=Number(parts[i+1]);if(!Number.isFinite(value))break;total=operator==='+'?total+value:total-value}return Number.isFinite(total)?total:0}
-function commitAmount(){if(!activeAmount)return;const value=calculateExpression(activeAmount.value);activeAmount.value=value===0?'':String(Number(value.toFixed(6)));styleAmounts();updateDayTotals();saveLocalDraft();activeAmount=null;moneyPad.hidden=true}
-document.getElementById('entryForm').addEventListener('focusin',event=>{if(!event.target.matches('.amount'))return;activeAmount=event.target;moneyPad.hidden=false});
-moneyPad.addEventListener('click',event=>{const button=event.target.closest('button[data-key]');if(!button||!activeAmount)return;const key=button.dataset.key;if(key==='done'){commitAmount();return}if(key==='back'){activeAmount.value=activeAmount.value.slice(0,-1);return}activeAmount.value+=key;activeAmount.dispatchEvent(new Event('input',{bubbles:true}))});
+function previewExpression(){moneyExpression.textContent=expression||'0';const result=calculateExpression(expression);activeAmount.value=expression?String(Number(result.toFixed(6))):'';styleAmounts();updateDayTotals();saveLocalDraft()}
+function commitAmount(){if(!activeAmount)return;const value=calculateExpression(expression);activeAmount.value=value===0?'':String(Number(value.toFixed(6)));styleAmounts();updateDayTotals();saveLocalDraft();expression='';moneyExpression.textContent='0';activeAmount=null;moneyPad.hidden=true}
+document.getElementById('entryForm').addEventListener('focusin',event=>{if(!event.target.matches('.amount'))return;activeAmount=event.target;expression=event.target.value||'';moneyExpression.textContent=expression||'0';moneyPad.hidden=false});
+moneyPad.addEventListener('click',event=>{const button=event.target.closest('button[data-key]');if(!button||!activeAmount)return;const key=button.dataset.key;if(key==='done'){commitAmount();return}if(key==='back')expression=expression.slice(0,-1);else expression+=key;previewExpression()});
 document.getElementById('entryForm').addEventListener('input',event=>{if(event.target.matches('.amount')){styleAmounts();updateDayTotals();saveLocalDraft()}});
 let activeNoteKey=null;
 const noteDialog=document.getElementById('noteDialog'),noteEditor=document.getElementById('noteEditor');

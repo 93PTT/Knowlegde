@@ -15,7 +15,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif;overflow-x:hidden}
 body{min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
-.blueprint{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.34}
+.blueprint{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.48}
 .top{height:34px;display:flex;align-items:center;justify-content:flex-end}
 .top,main{position:relative;z-index:1}
 .actions{display:flex;align-items:center;justify-content:flex-end;gap:4px}
@@ -32,10 +32,14 @@ main{min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-
 .tile:active,.subtile:active{filter:brightness(1.2);transform:scale(.97)}
 .category-backdrop{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:18px;background:#0009}
 .category-backdrop[hidden]{display:none}
-.category-panel{width:min(100%,390px);max-height:calc(100dvh - 36px);overflow:auto;padding:16px;border:1px solid #444;border-radius:18px;background:#202020;box-shadow:0 12px 40px #0008}
+.category-panel{position:relative;width:min(100%,390px);max-height:calc(100dvh - 36px);overflow:auto;padding:16px;border:1px solid #385875;border-radius:18px;background:rgba(22,34,51,.94);background-image:repeating-linear-gradient(0deg,transparent 0 24px,#8aa3c20a 24px 25px),repeating-linear-gradient(90deg,transparent 0 24px,#8aa3c20a 24px 25px);box-shadow:0 12px 40px #0008}
 .category-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .category-head h1{font-size:19px;line-height:1.2}
 .category-close{width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:23px;line-height:1;cursor:pointer}
+.reload-copy{color:#bbb;font-size:14px;line-height:1.45;margin:4px 0 16px}
+.reload-actions{display:flex;justify-content:flex-end;gap:8px}
+.reload-actions button{min-width:82px;height:38px;padding:0 14px;border:1px solid #385875;border-radius:11px;background:#222a45;color:#eee;font:500 14px -apple-system,Helvetica,sans-serif;cursor:pointer}
+.reload-actions .confirm-reload{border-color:#f0689a;background:#f0689a;color:#fff;font-weight:700}
 .subgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .subtile{min-height:0}
 .subtile span{max-width:100%;overflow-wrap:anywhere}
@@ -77,6 +81,24 @@ main{min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-
   <text x="29" y="390">a²+b²</text><text x="270" y="425">∫ f(x)</text><text x="148" y="572">H₂O</text>
   <text x="216" y="720">E = mc²</text><text x="28" y="790">Δx / Δt</text>
  </g>
+ <g fill="none" stroke="#8aa3c2" stroke-width=".85" opacity=".54">
+  <g transform="translate(-8 38)"><circle r="31"/><circle r="20" stroke-dasharray="2 4"/><path d="M-37 0h74M0-37v74M-26-26l52 52M26-26l-52 52"/></g>
+  <g transform="translate(365 35)"><path d="M-20 0h40M0-20v40M-14-14l28 28M14-14l-28 28"/><circle r="25"/><circle r="5"/></g>
+  <g transform="translate(14 185)"><path d="M-22 15h44M-18 15V-9h36v24M-11-9v-9h22v9M-7-18l7-10 7 10"/><circle r="30" stroke-dasharray="3 5"/></g>
+  <g transform="translate(365 286)"><path d="M-24-12l24-14 24 14v27H-24zM-24-12L0 2l24-14M0 2v13"/><circle r="34" stroke-dasharray="2 5"/></g>
+  <g transform="translate(4 365)"><path d="M-20 16h40M-15 16V-4h30v20M-9-4v-12h18v12M-6-16l6-9 6 9"/></g>
+  <g transform="translate(370 435)"><path d="M-26 0h52M-18-13h36M-18 13h36M0-25v50"/><circle r="20"/><circle r="8"/></g>
+  <g transform="translate(4 563)"><path d="M-25 17l13-34 12 22 9-13 16 25zM-27 23h54"/><circle cx="-12" cy="-17" r="2" fill="#8aa3c2"/></g>
+  <g transform="translate(368 745)"><path d="M0-29l7 14 16-6-6 16 14 7-14 7 6 16-16-6-7 14-7-14-16 6 6-16-14-7 14-7-6-16 16 6z"/><circle r="8"/></g>
+  <g transform="translate(183 803)"><path d="M-31 16h62M-23 16C-12-18 12-18 23 16M-16 7h32M-9-5h18M0-20v40"/><circle r="34" stroke-dasharray="2 5"/></g>
+  <path d="M28 54h39m-19-18v36m-13-13 26-26m0 26L35 36" stroke-dasharray="3 3"/>
+  <path d="M336 548h25m-13-13v26m-9-9 18-18m0 18-18-18"/>
+ </g>
+ <g fill="#91a8c4" opacity=".4" stroke="none" style="font:italic 10px Georgia,serif">
+  <text x="5" y="275">v = d/t</text><text x="326" y="345">∮B·dl</text>
+  <text x="8" y="482">Σ F</text><text x="320" y="625">x² + y²</text>
+  <text x="16" y="735">∫dx</text><text x="312" y="790">Ω / R</text>
+ </g>
 </svg>
 <div class="top">
  <div class="actions">
@@ -90,6 +112,13 @@ main{min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-
  <section class="category-panel" role="dialog" aria-modal="true" aria-labelledby="categoryTitle">
   <div class="category-head"><h1 id="categoryTitle"></h1><button class="category-close" id="closeCategory" type="button" aria-label="Đóng">×</button></div>
   <div class="subgrid" id="categoryChildren"></div>
+ </section>
+</div>
+<div class="category-backdrop" id="reloadDialog" hidden>
+ <section class="category-panel reload-panel" role="dialog" aria-modal="true" aria-labelledby="reloadTitle">
+  <div class="category-head"><h1 id="reloadTitle">Tải lại trang?</h1><button class="category-close" id="closeReload" type="button" aria-label="Đóng">×</button></div>
+  <p class="reload-copy">Bạn có muốn tải lại trang Twiki không?</p>
+  <div class="reload-actions"><button id="cancelReload" type="button">Hủy</button><button class="confirm-reload" id="confirmReload" type="button">Tải lại</button></div>
  </section>
 </div>
 <script>
@@ -129,12 +158,16 @@ content.addEventListener('click',event=>{
  const categoryButton=event.target.closest('[data-category]');if(categoryButton){const category=CATEGORIES.find(item=>item.name===categoryButton.dataset.category);if(category)openCategoryDialog(category)}
 });
 document.getElementById('categoryChildren').addEventListener('click',event=>{const childButton=event.target.closest('[data-child]');if(childButton?.dataset.href)window.location.href=childButton.dataset.href});
-document.getElementById('reload').addEventListener('click',()=>{
- if(confirm('Anh có muốn tải lại trang không?')){const url=new URL(window.location.href);url.searchParams.set('refresh',Date.now());window.location.replace(url.href)}
-});
+const reloadDialog=document.getElementById('reloadDialog');
+function closeReloadDialog(){reloadDialog.hidden=true}
+document.getElementById('reload').addEventListener('click',()=>{reloadDialog.hidden=false});
+document.getElementById('closeReload').addEventListener('click',closeReloadDialog);
+document.getElementById('cancelReload').addEventListener('click',closeReloadDialog);
+reloadDialog.addEventListener('click',event=>{if(event.target===reloadDialog)closeReloadDialog()});
+document.getElementById('confirmReload').addEventListener('click',()=>{const url=new URL(window.location.href);url.searchParams.set('refresh',Date.now());window.location.replace(url.href)});
 document.getElementById('closeCategory').addEventListener('click',()=>categoryDialog.hidden=true);
 categoryDialog.addEventListener('click',event=>{if(event.target===categoryDialog)categoryDialog.hidden=true});
-document.addEventListener('keydown',event=>{if(event.key==='Escape')categoryDialog.hidden=true});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){categoryDialog.hidden=true;reloadDialog.hidden=true}});
 render();
 </script>
 </body>

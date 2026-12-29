@@ -225,7 +225,7 @@ function renderCalendar(){
   if(y===today.getFullYear()&&m===today.getMonth()+1&&d===today.getDate())button.classList.add('today');
   if(y===selected[0]&&m===selected[1]&&d===selected[2])button.classList.add('selected');
   button.textContent=d;button.setAttribute('aria-label',`${d}/${m}/${y}`);
-  button.addEventListener('click',()=>{dateInput.value=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;calendarYear=y;calendarMonth=m;showDate();document.getElementById('calendar').hidden=true;clearDateFields();if(restoreLocalDraft(dateInput.value))return;if(y===2027)signIn(loadDay);else setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027.','error')});
+  button.addEventListener('click',()=>{dateInput.value=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;calendarYear=y;calendarMonth=m;showDate();document.getElementById('calendar').hidden=true;clearDateFields();if(restoreLocalDraft(dateInput.value))return;signIn(loadDay)});
   grid.appendChild(button);
  }
 }
@@ -277,7 +277,6 @@ async function tabName(){const id=await resolveSheetId(dateParts().year);const i
 async function loadDay(){
  if(!dateInput.value){setStatus('Chọn ngày trước khi tải dữ liệu.','error');return}
  const {month,day,year}=dateParts();setStatus('Đang đọc thu chi và tổng hợp từ Google Sheet…');
- if(year!==2027){setStatus('Google Sheet Chi tiêu chỉ có dữ liệu năm 2027. Chọn ngày thuộc năm 2027 rồi bấm tải dữ liệu.','error');return}
  if(readDrafts()[dateInput.value]&&!confirm('Ngày này có bản nhập chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản nhập đó. Anh muốn tiếp tục không?')){restoreLocalDraft(dateInput.value);return}
  try{
   await tabName();const ranges=[];

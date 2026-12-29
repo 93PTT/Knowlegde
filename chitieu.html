@@ -388,11 +388,14 @@ async function readMonthTabData(sheetId,year,months){
  const result=new Map();for(const month of months)result.set(Number(month),{expenseRows:[],incomeRows:[]});
  if(!requests.length)return result;
  const response=await api(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGetByDataFilter`,{method:'POST',body:JSON.stringify({dataFilters:requests.map(request=>request.filter),valueRenderOption:'UNFORMATTED_VALUE'})});
- const seen=new Set();
- for(const match of response.valueRanges||[]){
-  const filter=match.dataFilters?.[0]?.gridRange,month=[...tabs.entries()].find(([,id])=>id===filter?.sheetId)?.[0];
-  const kind=filter?.startColumnIndex===2?'expense':filter?.startColumnIndex===15?'income':null;
-  if(month==null||!kind)continue;
+ const returned=response.valueRanges||[],seen=new Set();
+ for(let index=0;index<returned.length;index++){
+  const match=returned[index],filter=match.dataFilters?.[0]?.gridRange;
+  let request=requests.find(item=>item.filter.gridRange.sheetId===filter?.sheetId&&item.filter.gridRange.startColumnIndex===filter?.startColumnIndex);
+  // Some API responses omit the echoed DataFilter; preserve the request order as a fallback.
+  if(!request&&returned.length===requests.length)request=requests[index];
+  if(!request)continue;
+  const month=request.month,kind=request.kind;
   seen.add(`${month}/${kind}`);
   result.get(month)[kind==='expense'?'expenseRows':'incomeRows']=match.valueRange?.values||[];
  }

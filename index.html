@@ -15,7 +15,9 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif;overflow-x:hidden}
 body{min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.blueprint{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.34}
 .top{height:34px;display:flex;align-items:center;justify-content:flex-end}
+.top,main{position:relative;z-index:1}
 .actions{display:flex;align-items:center;justify-content:flex-end;gap:4px}
 .action{width:34px;height:34px;flex:none;display:block;padding:0;border:0;border-radius:50%}
 .reload{background:var(--pink);cursor:pointer}
@@ -42,6 +44,18 @@ main{min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-
 </style>
 </head>
 <body>
+<svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><pattern id="technicalGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".45" opacity=".34"/></pattern></defs>
+ <rect width="375" height="812" fill="url(#technicalGrid)"/>
+ <g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".44">
+  <g transform="translate(47 125)"><circle cx="0" cy="0" r="18"/><circle cx="0" cy="0" r="7"/><path d="M-25 0h50M0-25v50M-13-13l26 26M13-13l-26 26" stroke-dasharray="3 4"/></g>
+  <g transform="translate(320 205)"><path d="M0-24v48M-21-12l42 24M21-12l-42 24"/><ellipse rx="27" ry="10" transform="rotate(45)"/><ellipse rx="27" ry="10" transform="rotate(-45)"/><circle r="3" fill="#8aa3c2"/></g>
+  <g transform="translate(62 430)"><path d="M-22 18l22-38 22 38zM-12 8h24M0-20v28"/><circle cx="0" cy="-3" r="28" stroke-dasharray="2 5"/></g>
+  <g transform="translate(310 594)"><path d="M-24-12h48v28h-48zM-14-12v-8h28v8M-12 0h24M-12 8h16"/><path d="M-34 25h68" stroke-dasharray="4 4"/></g>
+  <path d="M18 700h54l12-12 14 24 14-24 14 12h45" stroke-dasharray="5 4"/>
+  <path d="M250 76h34m-17-17v34m-12-12 24-24m0 24-24-24"/>
+ </g>
+</svg>
 <div class="top">
  <div class="actions">
   <button class="action reload" id="reload" type="button" aria-label="Tải lại trang" title="Tải lại trang"></button>
@@ -72,7 +86,8 @@ const CATEGORIES=[
  {name:'Địa lý',color:'#4f9cf5',icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-7 6-7 12 0 18 7-6 7-12 0-18z"/>'},
  {name:'Toán học',color:'#e8c33c',icon:'<path d="M4 7h6M7 4v6M14 7h6M5 15l4 4M9 15l-4 4M14 15h6M14 19h6"/>'},
  {name:'Triết học',color:'#c98d6a',icon:'<path d="M3 8l9-5 9 5zM6 11v7M12 11v7M18 11v7M3 21h18"/>'},
- {name:'Máy tính',color:'#8fa3b8',icon:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'}
+ {name:'Máy tính',color:'#8fa3b8',icon:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'},
+ {name:'Ẩm thực',color:'#4fc4b0',icon:'<path d="M4 12h16a8 8 0 0 1-16 0zM6 9h12M8 5v3M12 4v4M16 5v3M3 20h18"/>'}
 ];
 const content=document.getElementById('content'),categoryDialog=document.getElementById('categoryDialog');
 function iconSvg(path){return `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`}

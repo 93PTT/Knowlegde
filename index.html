@@ -25,11 +25,13 @@ main{min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-
 .tile i,.subtile i{width:58px;height:58px;display:grid;place-items:center;flex:none;border-radius:17px;background:var(--c);color:#fff}
 .tile svg,.subtile svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tile:active,.subtile:active{filter:brightness(1.2);transform:scale(.98)}
-.subpage{width:100%;max-width:480px}
-.subpage-head{display:flex;align-items:center;gap:12px;margin:0 0 16px}
-.back{width:38px;height:38px;border:1px solid #444;border-radius:12px;background:#232323;color:#eee;font-size:24px;line-height:1;cursor:pointer}
-h1{font-size:21px;line-height:1.2}
-.subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.category-backdrop{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:18px;background:#0009}
+.category-backdrop[hidden]{display:none}
+.category-panel{width:min(100%,390px);max-height:calc(100dvh - 36px);overflow:auto;padding:16px;border:1px solid #444;border-radius:18px;background:#202020;box-shadow:0 12px 40px #0008}
+.category-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.category-head h1{font-size:19px;line-height:1.2}
+.category-close{width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:23px;line-height:1;cursor:pointer}
+.subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .subtile{min-height:112px}
 .subtile span{max-width:100%;overflow-wrap:anywhere}
 #none{grid-column:1/-1;color:#999;text-align:center;padding:20px 8px}
@@ -49,6 +51,12 @@ h1{font-size:21px;line-height:1.2}
  <button class="reload" id="reload" type="button" aria-label="Tải lại trang" title="Tải lại trang"></button>
 </div>
 <main id="content" aria-live="polite"></main>
+<div class="category-backdrop" id="categoryDialog" hidden>
+ <section class="category-panel" role="dialog" aria-modal="true" aria-labelledby="categoryTitle">
+  <div class="category-head"><h1 id="categoryTitle"></h1><button class="category-close" id="closeCategory" type="button" aria-label="Đóng">×</button></div>
+  <div class="subgrid" id="categoryChildren"></div>
+ </section>
+</div>
 <div class="keyboard" id="keyboard" hidden aria-label="Bàn phím tìm kiếm">
  <div class="keyrow"><button class="key" data-key="q">q</button><button class="key" data-key="w">w</button><button class="key" data-key="e">e</button><button class="key" data-key="r">r</button><button class="key" data-key="t">t</button><button class="key" data-key="y">y</button><button class="key" data-key="u">u</button><button class="key" data-key="i">i</button><button class="key" data-key="o">o</button><button class="key" data-key="p">p</button></div>
  <div class="keyrow"><button class="key" data-key="a">a</button><button class="key" data-key="s">s</button><button class="key" data-key="d">d</button><button class="key" data-key="f">f</button><button class="key" data-key="g">g</button><button class="key" data-key="h">h</button><button class="key" data-key="j">j</button><button class="key" data-key="k">k</button><button class="key" data-key="l">l</button></div>
@@ -73,16 +81,13 @@ const CATEGORIES=[
  {name:'Triết học',color:'#c98d6a',icon:'<path d="M3 8l9-5 9 5zM6 11v7M12 11v7M18 11v7M3 21h18"/>'},
  {name:'Máy tính',color:'#8fa3b8',icon:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'}
 ];
-const content=document.getElementById('content'),query=document.getElementById('q'),keyboard=document.getElementById('keyboard');
+const content=document.getElementById('content'),query=document.getElementById('q'),keyboard=document.getElementById('keyboard'),categoryDialog=document.getElementById('categoryDialog');
 const plain=text=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
-let openCategory=null;
 function iconSvg(path){return `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`}
 function categoryTile(item){return `<button class="tile" type="button" data-category="${item.name}" style="--c:${item.color}"><i>${iconSvg(item.icon)}</i><span>${item.name}</span></button>`}
 function childTile(child,parent){return `<button class="subtile" type="button" data-child="${child.name}" data-parent="${parent.name}" ${child.href?`data-href="${child.href}"`:''} style="--c:${child.color}"><i>${iconSvg(child.icon)}</i><span>${child.name}</span></button>`}
 function render(){
  const term=plain(query.value);
- if(openCategory&&!term){renderCategory(openCategory);return}
- openCategory=null;
  if(!term){content.innerHTML=`<div class="grid">${CATEGORIES.map(categoryTile).join('')}</div>`;return}
  const parents=CATEGORIES.filter(item=>plain(item.name).includes(term));
  const childMatches=[];
@@ -90,14 +95,15 @@ function render(){
  const pieces=[...parents.map(categoryTile),...childMatches];
  content.innerHTML=pieces.length?`<div class="grid">${pieces.join('')}</div>`:'<div class="grid"><p id="none">Không tìm thấy danh mục</p></div>';
 }
-function renderCategory(category){
+function openCategoryDialog(category){
  const children=category.children||[];
- content.innerHTML=`<section class="subpage"><div class="subpage-head"><button type="button" class="back" id="back" aria-label="Quay lại">‹</button><h1>${category.name}</h1></div><div class="subgrid">${children.length?children.map(child=>childTile(child,category)).join(''):'<p id="none">Chưa có thư mục con</p>'}</div></section>`;
+ document.getElementById('categoryTitle').textContent=category.name;
+ document.getElementById('categoryChildren').innerHTML=children.length?children.map(child=>childTile(child,category)).join(''):'<p id="none">Chưa có thư mục con</p>';
+ categoryDialog.hidden=false;
 }
 content.addEventListener('click',event=>{
- const back=event.target.closest('#back');if(back){openCategory=null;render();return}
  const childButton=event.target.closest('[data-child]');if(childButton){if(childButton.dataset.href){window.location.href=childButton.dataset.href;return}return}
- const categoryButton=event.target.closest('[data-category]');if(categoryButton){openCategory=CATEGORIES.find(item=>item.name===categoryButton.dataset.category)||null;query.value='';keyboard.hidden=true;render()}
+ const categoryButton=event.target.closest('[data-category]');if(categoryButton){const category=CATEGORIES.find(item=>item.name===categoryButton.dataset.category);if(category)openCategoryDialog(category)}
 });
 query.addEventListener('input',render);
 query.addEventListener('focus',()=>{keyboard.hidden=false});
@@ -111,6 +117,9 @@ keyboard.addEventListener('click',event=>{
 document.getElementById('reload').addEventListener('click',()=>{
  if(confirm('Anh có muốn tải lại trang không?')){const url=new URL(window.location.href);url.searchParams.set('refresh',Date.now());window.location.replace(url.href)}
 });
+document.getElementById('closeCategory').addEventListener('click',()=>categoryDialog.hidden=true);
+categoryDialog.addEventListener('click',event=>{if(event.target===categoryDialog)categoryDialog.hidden=true});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')categoryDialog.hidden=true});
 document.addEventListener('pointerdown',event=>{if(!event.target.closest('.top,.keyboard'))keyboard.hidden=true});
 render();
 </script>

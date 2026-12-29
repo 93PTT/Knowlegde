@@ -287,7 +287,7 @@ async function loadDay(){
   const totals={day:blankPeriod(),month:blankPeriod(),year:blankPeriod()};
   for(let m=1;m<=12;m++){
    const expenseRows=values[(m-1)*2]?.values||[],incomeRows=values[(m-1)*2+1]?.values||[];
-   for(let d=0;d<expenseRows.length;d++){
+   for(let d=0;d<Math.max(expenseRows.length,incomeRows.length);d++){
     const expenseItems=Object.fromEntries(EXPENSES.map(item=>[item.key,Number(expenseRows[d]?.[item.col.charCodeAt(0)-67])||0]));
     const incomeItems=Object.fromEntries(INCOMES.map(item=>[item.key,Number(incomeRows[d]?.[item.col.charCodeAt(0)-80])||0]));
     const expense=Object.values(expenseItems).reduce((sum,value)=>sum+value,0);

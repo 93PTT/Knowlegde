@@ -72,7 +72,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .details-backdrop[hidden]{display:none}
 .details-panel{width:min(100%,390px);padding:16px;border:1px solid #444;border-radius:16px;background:#202020;box-shadow:0 12px 40px #0008}
 .details-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.details-head h2{flex:1;min-width:0}.detail-view-switch{display:flex;gap:4px;margin:0 6px}.detail-view-button{height:28px;padding:0 7px;border:1px solid #414141;border-radius:8px;background:#252525;color:#aaa;font:inherit;font-size:10px;white-space:nowrap}.detail-view-button.active{border-color:#4f9cf5;color:#eee;background:#303030}
+.details-head h2{flex:1;min-width:0}.detail-view-switch{display:flex;gap:5px;margin:0 7px}.detail-view-button{height:34px;min-width:62px;padding:0 10px;border:1px solid #414141;border-radius:9px;background:#252525;color:#aaa;font:inherit;font-size:12px;white-space:nowrap}.detail-view-button.active{border-color:#4f9cf5;color:#eee;background:#303030}
 .details-head h2{font-size:17px}
 .details-close{width:30px;height:30px;border:1px solid #444;border-radius:50%;background:#292929;color:#eee;font-size:20px;line-height:1;cursor:pointer}
 .details-panel{max-height:calc(100dvh - 40px);overflow-y:auto}
@@ -153,7 +153,7 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 </main>
 <div class="details-backdrop" id="details" hidden>
  <section class="details-panel" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
-  <div class="details-head"><h2 id="detailsTitle">Chi tiết tháng</h2><div class="detail-view-switch"><button class="detail-view-button active" id="detailCurrent" type="button">Hiện tại</button><button class="detail-view-button" id="detailOther" type="button">Kỳ khác</button></div><button class="details-close" id="closeDetails" type="button" aria-label="Đóng">×</button></div>
+  <div class="details-head"><h2 id="detailsTitle">Chi tiết</h2><div class="detail-view-switch"><button class="detail-view-button active" id="detailCurrent" type="button">Hiện tại</button><button class="detail-view-button" id="detailOther" type="button">Khác</button></div><button class="details-close" id="closeDetails" type="button" aria-label="Đóng">×</button></div>
   <div class="detail-tabs" role="tablist" aria-label="Khoảng thời gian"><button class="detail-tab active" id="detailMonthTab" type="button" role="tab" aria-selected="true">Tháng</button><button class="detail-tab" id="detailYearTab" type="button" role="tab" aria-selected="false">Năm</button></div>
   <select class="year-select" id="detailPeriodSelect" aria-label="Chọn tháng hoặc năm" hidden></select>
   <div id="detailContent"></div>
@@ -343,7 +343,7 @@ function renderDetails(period){
  const itemMarkup=(item,value)=>`<div class="detail-item"><div class="detail-item-line"><span class="detail-item-name">${safeText(item.label)}</span><strong class="detail-item-value${Number(value)!==0?' has-value':''}">${fmtTotal(value)}</strong></div></div>`;
  document.getElementById('detailMonthTab').classList.toggle('active',!isYear);document.getElementById('detailMonthTab').setAttribute('aria-selected',String(!isYear));
  document.getElementById('detailYearTab').classList.toggle('active',isYear);document.getElementById('detailYearTab').setAttribute('aria-selected',String(isYear));
- document.getElementById('detailsTitle').textContent=isYear?'Chi tiết năm':'Chi tiết tháng';
+ document.getElementById('detailsTitle').textContent='Chi tiết';
  document.getElementById('detailContent').innerHTML=`<section class="detail-section"><h3>Khoản thu</h3><div class="detail-list">${INCOMES.map(item=>itemMarkup(item,incomeItems[item.key]||0)).join('')}</div></section><section class="detail-section"><h3>Khoản chi</h3><div class="detail-list expenses">${EXPENSES.map(item=>itemMarkup(item,expenseItems[item.key]||0)).join('')}</div></section>`;
 }
 document.getElementById('showDetails').addEventListener('click',()=>{detailsMode='current';otherDetailData=null;document.getElementById('detailCurrent').classList.add('active');document.getElementById('detailOther').classList.remove('active');document.getElementById('detailPeriodSelect').hidden=true;renderDetails('month');details.hidden=false});

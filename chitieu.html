@@ -337,7 +337,7 @@ const dateInput=document.getElementById('date'),statusEl=document.getElementById
 let accessToken=null,tokenExpiresAt=0,tokenClient=null,tokenRequest=null,hasAuthorizedGoogle=false,pendingAction=null,loadedTotals=null,loadedDataDate=null,detailPeriod='month',editingUnlocked=false;
 const today=new Date();dateInput.value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 function showDate(){if(!dateInput.value){document.getElementById('dateDisplay').textContent='';return}const [y,m,d]=dateInput.value.split('-').map(Number),date=new Date(y,m-1,d),weekday=new Intl.DateTimeFormat('vi-VN',{weekday:'long'}).format(date);document.getElementById('dateDisplay').textContent=`${weekday} · ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`}
-function setEditingUnlocked(unlocked){editingUnlocked=unlocked;const button=document.getElementById('editLock');button.textContent=unlocked?'Khóa':'Mở khóa';button.classList.toggle('unlocked',unlocked);button.setAttribute('aria-pressed',String(unlocked));document.querySelectorAll('.note-trigger').forEach(trigger=>trigger.disabled=!unlocked);if(!unlocked&&activeAmount)commitAmount()}
+function setEditingUnlocked(unlocked){editingUnlocked=unlocked;const button=document.getElementById('editLock');button.textContent=unlocked?'Khóa':'Mở khóa';button.classList.toggle('unlocked',unlocked);button.setAttribute('aria-pressed',String(unlocked));if(!unlocked&&activeAmount)commitAmount()}
 document.getElementById('editLock').addEventListener('click',()=>setEditingUnlocked(!editingUnlocked));
 let calendarYear=today.getFullYear(),calendarMonth=today.getMonth()+1;
 function renderCalendar(){
@@ -487,9 +487,9 @@ moneyPad.addEventListener('click',event=>{const button=event.target.closest('but
 document.getElementById('entryForm').addEventListener('input',event=>{if(event.target.matches('.amount')){styleAmounts();updateDayTotals();saveLocalDraft()}});
 let activeNoteKey=null;
 const noteDialog=document.getElementById('noteDialog'),noteEditor=document.getElementById('noteEditor');
-document.getElementById('entryForm').addEventListener('click',event=>{const trigger=event.target.closest('.note-trigger');if(!trigger||!editingUnlocked)return;activeNoteKey=trigger.dataset.note;document.getElementById('noteTitle').textContent=trigger.dataset.noteTitle;noteEditor.value=document.getElementById(activeNoteKey).value;noteDialog.hidden=false;setTimeout(()=>noteEditor.focus(),0)});
+document.getElementById('entryForm').addEventListener('click',event=>{const trigger=event.target.closest('.note-trigger');if(!trigger)return;activeNoteKey=trigger.dataset.note;document.getElementById('noteTitle').textContent=trigger.dataset.noteTitle;noteEditor.value=document.getElementById(activeNoteKey).value;noteEditor.readOnly=!editingUnlocked;document.getElementById('applyNote').hidden=!editingUnlocked;document.getElementById('cancelNote').textContent=editingUnlocked?'Hủy':'Đóng';noteDialog.hidden=false;if(editingUnlocked)setTimeout(()=>noteEditor.focus(),0)});
 function closeNote(){noteDialog.hidden=true;activeNoteKey=null}
-document.getElementById('applyNote').addEventListener('click',()=>{if(activeNoteKey){const value=noteEditor.value.trim();document.getElementById(activeNoteKey).value=value;showNoteDot(activeNoteKey,value);saveLocalDraft()}closeNote()});
+document.getElementById('applyNote').addEventListener('click',()=>{if(!editingUnlocked)return;if(activeNoteKey){const value=noteEditor.value.trim();document.getElementById(activeNoteKey).value=value;showNoteDot(activeNoteKey,value);saveLocalDraft()}closeNote()});
 document.getElementById('cancelNote').addEventListener('click',closeNote);
 noteDialog.addEventListener('click',event=>{if(event.target===noteDialog)closeNote()});
 const details=document.getElementById('details');let detailsMode='current',otherDetailData=null;

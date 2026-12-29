@@ -115,6 +115,7 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 .money-pad{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9;transform:translateX(-50%);width:min(340px,calc(100vw - 28px));padding:10px;border:1px solid #444;border-radius:16px;background:#242424;box-shadow:0 8px 30px #0009;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .money-pad[hidden]{display:none}.money-pad button{height:42px;border:1px solid #414141;border-radius:10px;background:#303030;color:#eee;font:600 18px -apple-system,Helvetica,sans-serif}.money-pad button.op{color:#f0689a}.money-pad button.done{background:#17392b;color:#7ee4a9;font-size:14px}
 .money-expression{grid-column:1/-1;min-height:42px;padding:8px 10px;border:1px solid #414141;border-radius:10px;background:#1a1a1a;color:#eee;text-align:right;font-size:17px;line-height:24px;overflow-wrap:anywhere}
+.month-expenses{width:min(100%,360px);max-height:calc(100dvh - 50px)}.year-select{width:100%;height:40px;margin-bottom:10px;padding:0 10px;border:1px solid #414141;border-radius:10px;background:#252525;color:#eee;font:inherit}.month-expense-list{display:grid;gap:5px}.month-expense-row{display:flex;justify-content:space-between;align-items:center;padding:10px 11px;border:1px solid #383838;border-radius:10px;background:#252525}.month-expense-row strong{color:#f79a2a;font-variant-numeric:tabular-nums}
 @media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card{height:62px;padding-top:6px;padding-bottom:6px}.summary-tools{height:18px;margin-bottom:4px}.details-button{height:18px}#entryForm{grid-template-rows:138px minmax(0,1fr)!important}.section{padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.income-field{min-height:0;padding-top:1px;padding-bottom:1px}.income-field .amount{height:24px}.expense-field{gap:3px;padding:7px}}
 @media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -133,7 +134,7 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 <div class="summary-tools"><button class="details-button" id="showDetails" type="button">Chi tiết</button></div>
 <section class="summary-top" aria-label="Tổng thu chi năm">
  <article class="summary-card"><span>Tổng chi ngày</span><strong id="summaryDayExpense">0</strong></article>
- <article class="summary-card"><span>Tổng chi tháng</span><strong id="summaryMonthExpense">0</strong></article>
+ <button class="summary-card" id="openMonthExpenses" type="button" style="text-align:left;font:inherit"><span>Tổng chi tháng</span><strong id="summaryMonthExpense">0</strong></button>
  <article class="summary-card"><span>Tổng chi năm</span><strong id="yearExpense">0</strong></article>
 </section>
 <section class="summary-bottom" aria-label="Tổng theo tháng và ngày">
@@ -150,6 +151,13 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
   <div class="details-head"><h2 id="detailsTitle">Tổng thu chi</h2><button class="details-close" id="closeDetails" type="button" aria-label="Đóng">×</button></div>
   <div class="detail-tabs" role="tablist" aria-label="Khoảng thời gian"><button class="detail-tab active" id="detailMonthTab" type="button" role="tab" aria-selected="true">Tháng</button><button class="detail-tab" id="detailYearTab" type="button" role="tab" aria-selected="false">Năm</button></div>
   <div id="detailContent"></div>
+ </section>
+</div>
+<div class="details-backdrop" id="monthExpensesDialog" hidden>
+ <section class="details-panel month-expenses" role="dialog" aria-modal="true" aria-labelledby="monthExpensesTitle">
+  <div class="details-head"><h2 id="monthExpensesTitle">Tổng chi theo tháng</h2><button class="details-close" id="closeMonthExpenses" type="button" aria-label="Đóng">×</button></div>
+  <select class="year-select" id="expenseYearSelect" aria-label="Chọn năm"></select>
+  <div class="month-expense-list" id="monthExpenseList"></div>
  </section>
 </div>
 <div class="calendar-backdrop" id="calendar" hidden>
@@ -341,7 +349,23 @@ document.getElementById('detailMonthTab').addEventListener('click',()=>renderDet
 document.getElementById('detailYearTab').addEventListener('click',()=>renderDetails('year'));
 document.getElementById('closeDetails').addEventListener('click',()=>details.hidden=true);
 details.addEventListener('click',event=>{if(event.target===details)details.hidden=true});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;closeNote()}});
+const monthExpensesDialog=document.getElementById('monthExpensesDialog'),expenseYearSelect=document.getElementById('expenseYearSelect');
+async function loadExpenseMonths(year){
+ const metadata=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets(properties(title))`);
+ const available=new Set((metadata.sheets||[]).map(sheet=>sheet.properties.title).map(title=>title.match(/^(\d{1,2})\/(\d{4})$/)?.[2]).filter(Boolean));
+ expenseYearSelect.replaceChildren(...[...available].sort((a,b)=>Number(b)-Number(a)).map(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;return option}));
+ if(!available.size){document.getElementById('monthExpenseList').textContent='Chưa có tab dữ liệu tháng trong Google Sheet.';return}
+ const chosen=available.has(String(year))?String(year):expenseYearSelect.value;expenseYearSelect.value=chosen;
+ const ranges=Array.from({length:12},(_,index)=>`'${index+1}/${chosen}'!C8:L38`);
+ const data=await api(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${ranges.map(range=>'ranges='+encodeURIComponent(range)).join('&')}&valueRenderOption=UNFORMATTED_VALUE`);
+ const list=document.getElementById('monthExpenseList');list.replaceChildren();
+ (data.valueRanges||[]).forEach((range,index)=>{const total=(range.values||[]).reduce((sum,row)=>sum+addAmounts(row,[0,2,4,5,6,7,8,9]),0);const item=document.createElement('div');item.className='month-expense-row';const label=document.createElement('span');label.textContent=`Tháng ${index+1}`;const amount=document.createElement('strong');amount.textContent=fmtTotal(total);item.append(label,amount);list.appendChild(item)});
+}
+document.getElementById('openMonthExpenses').addEventListener('click',()=>{monthExpensesDialog.hidden=false;signIn(async()=>{try{await loadExpenseMonths(dateParts().year)}catch(error){document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}})});
+expenseYearSelect.addEventListener('change',()=>loadExpenseMonths(expenseYearSelect.value).catch(error=>{document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}));
+document.getElementById('closeMonthExpenses').addEventListener('click',()=>monthExpensesDialog.hidden=true);
+monthExpensesDialog.addEventListener('click',event=>{if(event.target===monthExpensesDialog)monthExpensesDialog.hidden=true});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;monthExpensesDialog.hidden=true;closeNote()}});
 const calendar=document.getElementById('calendar');
 document.getElementById('openCalendar').addEventListener('click',()=>{const [year,month]=dateInput.value.split('-').map(Number);calendarYear=year;calendarMonth=month;renderCalendar();calendar.hidden=false});
 document.getElementById('prevMonth').addEventListener('click',()=>{calendarMonth--;if(calendarMonth<1){calendarMonth=12;calendarYear--}renderCalendar()});

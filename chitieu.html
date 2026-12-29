@@ -81,6 +81,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .details-head h2{font-size:17px}
 .details-close{width:30px;height:30px;border:1px solid #444;border-radius:50%;background:#292929;color:#eee;font-size:20px;line-height:1;cursor:pointer}
 .confirm-message{margin:4px 0 16px;color:#c9c9c9;font-size:14px;line-height:1.45}.confirm-actions{display:flex;justify-content:flex-end;gap:8px}.confirm-actions button{min-height:36px;padding:0 14px;border:1px solid #444;border-radius:10px;background:#292929;color:#eee;font:inherit;cursor:pointer}.confirm-actions .confirm-yes{border-color:#f0689a;background:#482638;color:#ff8db4;font-weight:700}
+.confirm-actions .upload-yes{border-color:#38c07f;background:#173d2e;color:#72dda0}
 .details-panel{max-height:calc(100dvh - 40px);overflow-y:auto}
 .detail-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;padding:4px;border-radius:11px;background:#181818}
 .detail-tab{height:34px;border:0;border-radius:8px;background:transparent;color:#999;font:inherit;font-size:13px;cursor:pointer}
@@ -136,6 +137,7 @@ html[data-theme="2"] .status.error{color:#d9487f}
 html[data-theme="2"] .status.ok{color:#11764f}
 html[data-theme="2"] .summary-card,html[data-theme="2"] .details-button{border-color:#efeaf2;background:rgba(255,255,255,.86);color:#5b2e48;box-shadow:0 2px 8px rgba(60,50,80,.08)}
 html[data-theme="2"] .lock-button.unlocked{border-color:#e15b65;background:#ffe0e4;color:#c22d40;box-shadow:0 2px 8px rgba(194,45,64,.12)}
+html[data-theme="2"] .confirm-actions .upload-yes{border-color:#78c9a1;background:#dbf4e8;color:#11764f}
 html[data-theme="2"] .summary-card span{color:#a2708b}
 html[data-theme="2"] .summary-top .summary-card:nth-child(1){background:#ffe9d6}
 html[data-theme="2"] .summary-top .summary-card:nth-child(2){background:#ffe0e4}
@@ -291,6 +293,7 @@ html[data-theme="2"] .lifetime-value{color:#7b74e0}
 <div class="details-backdrop" id="lifetimeDialog" hidden><section class="lifetime-panel" role="dialog" aria-modal="true" aria-label="Tổng tiết kiệm"><strong class="lifetime-value" id="lifetimeValue">—</strong></section></div>
 <div class="details-backdrop" id="reloadDialog" hidden><section class="details-panel" role="dialog" aria-modal="true" aria-labelledby="reloadTitle"><div class="details-head"><h2 id="reloadTitle">Tải lại trang</h2><button class="details-close" id="cancelReload" type="button" aria-label="Đóng">×</button></div><p class="confirm-message">Bạn có muốn tải lại trang Chi tiêu không?</p><div class="confirm-actions"><button id="keepPage" type="button">Ở lại</button><button class="confirm-yes" id="confirmReload" type="button">Tải lại</button></div></section></div>
 <div class="details-backdrop" id="draftLoadDialog" hidden><section class="details-panel" role="dialog" aria-modal="true" aria-labelledby="draftLoadTitle"><div class="details-head"><h2 id="draftLoadTitle">Tải dữ liệu</h2><button class="details-close" id="cancelDraftLoad" type="button" aria-label="Đóng">×</button></div><p class="confirm-message">Ngày này có bản nhập chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản nhập đó. Bạn muốn tiếp tục không?</p><div class="confirm-actions"><button id="keepDraft" type="button">Hủy</button><button class="confirm-yes" id="confirmDraftLoad" type="button">Tiếp tục</button></div></section></div>
+<div class="details-backdrop" id="uploadConfirmDialog" hidden><section class="details-panel" role="dialog" aria-modal="true" aria-labelledby="uploadConfirmTitle"><div class="details-head"><h2 id="uploadConfirmTitle">Xác nhận ghi dữ liệu</h2><button class="details-close" id="cancelUploadClose" type="button" aria-label="Đóng">×</button></div><p class="confirm-message" id="uploadConfirmMessage"></p><div class="confirm-actions"><button id="cancelUpload" type="button">Hủy</button><button class="confirm-yes upload-yes" id="confirmUpload" type="button">Ghi lên Google Sheet</button></div></section></div>
 <div class="calendar-backdrop" id="calendar" hidden>
  <section class="calendar-panel" role="dialog" aria-modal="true" aria-label="Chọn ngày">
   <header class="calendar-head"><button class="calendar-nav" id="prevMonth" type="button" aria-label="Tháng trước">‹</button><strong id="calendarTitle"></strong><button class="calendar-nav" id="nextMonth" type="button" aria-label="Tháng sau">›</button></header>
@@ -486,7 +489,14 @@ async function saveDay(){
 document.getElementById('load').addEventListener('click',()=>signIn(loadDay));
 document.getElementById('lifetime').addEventListener('click',()=>signIn(showLifetimeSavings));
 document.getElementById('lifetimeDialog').addEventListener('click',event=>{if(event.target.id==='lifetimeDialog')event.currentTarget.hidden=true});
-document.getElementById('save').addEventListener('click',()=>{if(loadedDataDate!==dateInput.value){setStatus('Hãy tải dữ liệu ngày này từ Google Sheet trước khi ghi để tránh ghi đè dữ liệu cũ.','error');return}signIn(saveDay)});
+const uploadConfirmDialog=document.getElementById('uploadConfirmDialog');let resolveUploadConfirm=null;
+function confirmUpload(){const {day,month,year}=dateParts();document.getElementById('uploadConfirmMessage').textContent=`Bạn có chắc muốn ghi dữ liệu ngày ${day}/${month}/${year} lên Google Sheet không? Dữ liệu hiện có của ngày này sẽ được cập nhật.`;uploadConfirmDialog.hidden=false;return new Promise(resolve=>{resolveUploadConfirm=resolve})}
+function closeUploadConfirm(confirmed){uploadConfirmDialog.hidden=true;if(resolveUploadConfirm){const resolve=resolveUploadConfirm;resolveUploadConfirm=null;resolve(confirmed)}}
+document.getElementById('cancelUploadClose').addEventListener('click',()=>closeUploadConfirm(false));
+document.getElementById('cancelUpload').addEventListener('click',()=>closeUploadConfirm(false));
+document.getElementById('confirmUpload').addEventListener('click',()=>closeUploadConfirm(true));
+uploadConfirmDialog.addEventListener('click',event=>{if(event.target===uploadConfirmDialog)closeUploadConfirm(false)});
+document.getElementById('save').addEventListener('click',async()=>{if(loadedDataDate!==dateInput.value){setStatus('Hãy tải dữ liệu ngày này từ Google Sheet trước khi ghi để tránh ghi đè dữ liệu cũ.','error');return}if(await confirmUpload())signIn(saveDay)});
 dateInput.addEventListener('change',()=>{loadRequestId++;showDate();setStatus('Chọn “Đọc dữ liệu” để xem nội dung ngày này.')});
 const moneyPad=document.getElementById('moneyPad'),moneyExpression=document.getElementById('moneyExpression');let activeAmount=null,activeAmountOriginal='',expression='';
 function calculateExpression(expression){const text=String(expression).replace(/−/g,'-').replace(/[+-]{2,}/g,operators=>(operators.match(/-/g)||[]).length%2?'-':'+'),parts=text.match(/[+-]?(?:\d+(?:\.\d*)?|\.\d+)/g);if(!parts?.length)return 0;const total=parts.reduce((sum,part)=>sum+(Number(part)||0),0);return Number.isFinite(total)?total:0}
@@ -556,7 +566,7 @@ document.getElementById('yearSavings').closest('.summary-card').addEventListener
 expenseYearSelect.addEventListener('change',()=>loadMonthlyTotals(dateParts().year,monthlyTotalsKind).catch(error=>{document.getElementById('monthExpenseList').textContent=`Không tải được dữ liệu: ${error.message}`}));
 document.getElementById('closeMonthExpenses').addEventListener('click',()=>monthExpensesDialog.hidden=true);
 monthExpensesDialog.addEventListener('click',event=>{if(event.target===monthExpensesDialog)monthExpensesDialog.hidden=true});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;monthExpensesDialog.hidden=true;document.getElementById('lifetimeDialog').hidden=true;closeReloadDialog();closeDraftLoad(false);closeNote()}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){details.hidden=true;monthExpensesDialog.hidden=true;document.getElementById('lifetimeDialog').hidden=true;closeReloadDialog();closeDraftLoad(false);closeUploadConfirm(false);closeNote()}});
 const calendar=document.getElementById('calendar');
 document.getElementById('openCalendar').addEventListener('click',()=>{const [year,month]=dateInput.value.split('-').map(Number);calendarYear=year;calendarMonth=month;renderCalendar();calendar.hidden=false});
 document.getElementById('prevMonth').addEventListener('click',()=>{calendarMonth--;if(calendarMonth<1){calendarMonth=12;calendarYear--}renderCalendar()});

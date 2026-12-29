@@ -57,9 +57,9 @@ input,select{font:inherit;color:#eee;outline:none}
 .income-field label,.income-field .note-trigger{font-size:14px}
 .income-field .amount,.income-field .note{width:72px;height:29px;padding:0;border:0;background:transparent;font-size:16px}
 .income-field .amount{color:#777}
-.expense-field{display:grid;grid-template-columns:minmax(0,1fr) 42px;grid-template-rows:1fr;align-items:center;gap:5px;padding:9px}
+.expense-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(58px,30%);grid-template-rows:1fr;align-items:center;gap:5px;padding:9px}
 .expense-field label,.expense-field .note-trigger{font-size:14px;line-height:18px;white-space:normal;overflow:hidden;text-overflow:ellipsis}
-.expense-field .amount{height:29px;padding:0;border:0;border-radius:0;background:transparent;text-align:right;color:#888;font-size:17px}
+.expense-field .amount{height:29px;min-width:0;padding:0;border:0;border-radius:0;background:transparent;text-align:right;color:#888;font-size:17px;letter-spacing:-.04em}
 .note-trigger{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:0;border:0;background:transparent;color:#eee;font:inherit;text-align:left;cursor:pointer}
 .note-dot{width:6px;height:6px;flex:none;border-radius:50%;background:#38c07f}
 .note-dot[hidden]{display:none}
@@ -243,7 +243,7 @@ function readDrafts(){try{return JSON.parse(localStorage.getItem(DRAFTS_KEY)||'{
 function saveLocalDraft(){if(!dateInput.value)return;const values={};for(const item of [...EXPENSES,...INCOMES]){values[item.key]=document.getElementById(item.key).value;if(item.note)values[item.note]=document.getElementById(item.note).value}const drafts=readDrafts();drafts[dateInput.value]={values,savedAt:Date.now()};try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts));setStatus('Chưa tải lên Google Sheet · bản nhập đã lưu trên máy.','error')}catch{setStatus('Không thể lưu bản nhập trên máy. Kiểm tra dung lượng trình duyệt.','error')}}
 function removeLocalDraft(date){const drafts=readDrafts();delete drafts[date];try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts))}catch{}}
 function restoreLocalDraft(date){const draft=readDrafts()[date];if(!draft)return false;for(const item of [...EXPENSES,...INCOMES]){document.getElementById(item.key).value=draft.values?.[item.key]??'';if(item.note){const noteValue=draft.values?.[item.note]??'';document.getElementById(item.note).value=noteValue;showNoteDot(item.note,noteValue)}}styleAmounts();updateDayTotals();setStatus('Dữ liệu ngày này chưa tải lên Google Sheet · bản nhập vẫn lưu trên máy.','error');return true}
-function styleAmounts(){document.querySelectorAll('.amount').forEach(input=>input.classList.toggle('has-value',input.value!==''&&Number(input.value)!==0))}
+function styleAmounts(){document.querySelectorAll('.amount').forEach(input=>{input.classList.toggle('has-value',input.value!==''&&Number(input.value)!==0);const length=String(input.value||'').length;input.style.fontSize=length>10?'9px':length>8?'10px':length>7?'11px':length>6?'12px':length>5?'14px':length>4?'15px':''})}
 function clearDateFields(){loadedTotals=null;for(const item of EXPENSES){document.getElementById(item.key).value='';if(item.note){document.getElementById(item.note).value='';showNoteDot(item.note,'')}}for(const item of INCOMES){document.getElementById(item.key).value='';if(item.note){document.getElementById(item.note).value='';showNoteDot(item.note,'')}}setAnnualTotal('yearIncome',0);setAnnualTotal('yearExpense',0);setAnnualTotal('yearSavings',0);setAnnualTotal('summaryDayExpense',0);setAnnualTotal('summaryMonthExpense',0);setAnnualTotal('summaryMonthSavings',0);styleAmounts()}
 function amountOf(item){return Number(String(document.getElementById(item.key).value||'').replace(',','.'))||0}
 function updateDayTotals(){const expense=EXPENSES.reduce((sum,item)=>sum+amountOf(item),0);setAnnualTotal('summaryDayExpense',expense)}

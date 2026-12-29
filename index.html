@@ -105,6 +105,7 @@ content.addEventListener('click',event=>{
  const childButton=event.target.closest('[data-child]');if(childButton){if(childButton.dataset.href){window.location.href=childButton.dataset.href;return}return}
  const categoryButton=event.target.closest('[data-category]');if(categoryButton){const category=CATEGORIES.find(item=>item.name===categoryButton.dataset.category);if(category)openCategoryDialog(category)}
 });
+document.getElementById('categoryChildren').addEventListener('click',event=>{const childButton=event.target.closest('[data-child]');if(childButton?.dataset.href)window.location.href=childButton.dataset.href});
 query.addEventListener('input',render);
 query.addEventListener('focus',()=>{keyboard.hidden=false});
 keyboard.addEventListener('click',event=>{

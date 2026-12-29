@@ -33,7 +33,7 @@ input,select{font:inherit;color:#eee;outline:none}
 #themeToggle{background:#fff;border:1px solid #777}
 .status{height:auto;min-height:18px;flex:none;margin:2px 4px 4px;color:#bbb;font-size:11px;line-height:16px;white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .status.error{color:#ff8585}.status.ok{color:#5ed28f}
-.summary-tools{display:flex;justify-content:flex-end;height:22px;margin-bottom:5px}
+.summary-tools{display:flex;justify-content:flex-end;gap:6px;height:22px;margin-bottom:5px}
 .summary-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none;margin-bottom:7px}
 .summary-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none;margin-bottom:20px}
 .summary-card,.details-button{min-width:0;height:62px;padding:7px 9px;border:1px solid #383838;border-radius:14px;background:#222;color:#eee}
@@ -42,6 +42,7 @@ input,select{font:inherit;color:#eee;outline:none}
 #summaryDayExpense{color:#f0689a}#summaryMonthExpense{color:#f79a2a}#yearExpense{color:#f06464}
 #summaryMonthSavings{color:#38c07f}#yearSavings{color:#4f9cf5}#yearIncome{color:#2bbbe0}
 .details-button{height:22px;padding:0 9px;border:1px solid #383838;border-radius:10px;background:#222;color:#4f9cf5;font:inherit;font-size:11px;cursor:pointer}
+.lock-button{color:#bbb}.lock-button.unlocked{border-color:#e15b65;background:#48252a;color:#ff8585}
 .section{min-height:0;margin:0;padding:11px;border:1px solid #383838;border-radius:14px;background:#202020;display:flex;flex-direction:column}
 #entryForm>.section:last-child{margin-bottom:-20px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px;flex:none}
@@ -256,7 +257,7 @@ html[data-theme="2"] .lifetime-value{color:#7b74e0}
  </div>
 </header>
 <p id="status" class="status" aria-live="polite"></p>
-<div class="summary-tools"><button class="details-button" id="showDetails" type="button">Chi tiết</button></div>
+<div class="summary-tools"><button class="details-button" id="showDetails" type="button">Chi tiết</button><button class="details-button lock-button" id="editLock" type="button" aria-pressed="false">Mở khóa</button></div>
 <section class="summary-top" aria-label="Tổng thu chi năm">
  <button class="summary-card" id="openMonthExpenses" type="button" style="text-align:left;font:inherit"><span>Tổng chi tháng</span><strong id="summaryMonthExpense">0</strong></button>
  <article class="summary-card"><span>Tổng chi năm</span><strong id="yearExpense">0</strong></article>
@@ -333,9 +334,11 @@ const INCOMES=[
  {key:'otherIncome',label:'✨ Khác',col:'R',note:'incomeNote',noteCol:'S'}
 ];
 const dateInput=document.getElementById('date'),statusEl=document.getElementById('status');
-let accessToken=null,tokenExpiresAt=0,tokenClient=null,tokenRequest=null,hasAuthorizedGoogle=false,pendingAction=null,loadedTotals=null,loadedDataDate=null,detailPeriod='month';
+let accessToken=null,tokenExpiresAt=0,tokenClient=null,tokenRequest=null,hasAuthorizedGoogle=false,pendingAction=null,loadedTotals=null,loadedDataDate=null,detailPeriod='month',editingUnlocked=false;
 const today=new Date();dateInput.value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-function showDate(){if(!dateInput.value){document.getElementById('dateDisplay').textContent='';return}const [y,m,d]=dateInput.value.split('-');document.getElementById('dateDisplay').textContent=`${d}/${m}/${y}`}
+function showDate(){if(!dateInput.value){document.getElementById('dateDisplay').textContent='';return}const [y,m,d]=dateInput.value.split('-').map(Number),date=new Date(y,m-1,d),weekday=new Intl.DateTimeFormat('vi-VN',{weekday:'long'}).format(date);document.getElementById('dateDisplay').textContent=`${weekday} · ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`}
+function setEditingUnlocked(unlocked){editingUnlocked=unlocked;const button=document.getElementById('editLock');button.textContent=unlocked?'Khóa':'Mở khóa';button.classList.toggle('unlocked',unlocked);button.setAttribute('aria-pressed',String(unlocked));document.querySelectorAll('.note-trigger').forEach(trigger=>trigger.disabled=!unlocked);if(!unlocked&&activeAmount)commitAmount()}
+document.getElementById('editLock').addEventListener('click',()=>setEditingUnlocked(!editingUnlocked));
 let calendarYear=today.getFullYear(),calendarMonth=today.getMonth()+1;
 function renderCalendar(){
  const selected=dateInput.value?dateInput.value.split('-').map(Number):[calendarYear,calendarMonth,today.getDate()];
@@ -479,12 +482,12 @@ const moneyPad=document.getElementById('moneyPad'),moneyExpression=document.getE
 function calculateExpression(expression){const parts=String(expression).replace(/−/g,'-').match(/\d*\.?\d+|[+-]/g);if(!parts?.length)return 0;let total=Number(parts[0])||0;for(let i=1;i<parts.length;i+=2){const operator=parts[i],value=Number(parts[i+1]);if(!Number.isFinite(value))break;total=operator==='+'?total+value:total-value}return Number.isFinite(total)?total:0}
 function previewExpression(){moneyExpression.textContent=expression||'0';const result=calculateExpression(expression);activeAmount.value=expression?String(Number(result.toFixed(6))):'';styleAmounts();updateDayTotals();saveLocalDraft()}
 function commitAmount(){if(!activeAmount)return;const value=calculateExpression(expression),original=Number(String(activeAmountOriginal).replace(',','.'))||0;activeAmount.value=value===0?'':String(Number(value.toFixed(6)));styleAmounts();updateDayTotals();if(value!==original)saveLocalDraft();expression='';activeAmountOriginal='';moneyExpression.textContent='0';activeAmount=null;moneyPad.hidden=true}
-document.getElementById('entryForm').addEventListener('focusin',event=>{if(!event.target.matches('.amount'))return;activeAmount=event.target;activeAmountOriginal=event.target.value||'';expression=event.target.value||'';moneyExpression.textContent=expression||'0';moneyPad.hidden=false});
+document.getElementById('entryForm').addEventListener('focusin',event=>{if(!event.target.matches('.amount'))return;if(!editingUnlocked){event.target.blur();return}activeAmount=event.target;activeAmountOriginal=event.target.value||'';expression=event.target.value||'';moneyExpression.textContent=expression||'0';moneyPad.hidden=false});
 moneyPad.addEventListener('click',event=>{const button=event.target.closest('button[data-key]');if(!button||!activeAmount)return;const key=button.dataset.key;if(key==='done'){commitAmount();return}if(key==='back')expression=expression.slice(0,-1);else expression+=key;previewExpression()});
 document.getElementById('entryForm').addEventListener('input',event=>{if(event.target.matches('.amount')){styleAmounts();updateDayTotals();saveLocalDraft()}});
 let activeNoteKey=null;
 const noteDialog=document.getElementById('noteDialog'),noteEditor=document.getElementById('noteEditor');
-document.getElementById('entryForm').addEventListener('click',event=>{const trigger=event.target.closest('.note-trigger');if(!trigger)return;activeNoteKey=trigger.dataset.note;document.getElementById('noteTitle').textContent=trigger.dataset.noteTitle;noteEditor.value=document.getElementById(activeNoteKey).value;noteDialog.hidden=false;setTimeout(()=>noteEditor.focus(),0)});
+document.getElementById('entryForm').addEventListener('click',event=>{const trigger=event.target.closest('.note-trigger');if(!trigger||!editingUnlocked)return;activeNoteKey=trigger.dataset.note;document.getElementById('noteTitle').textContent=trigger.dataset.noteTitle;noteEditor.value=document.getElementById(activeNoteKey).value;noteDialog.hidden=false;setTimeout(()=>noteEditor.focus(),0)});
 function closeNote(){noteDialog.hidden=true;activeNoteKey=null}
 document.getElementById('applyNote').addEventListener('click',()=>{if(activeNoteKey){const value=noteEditor.value.trim();document.getElementById(activeNoteKey).value=value;showNoteDot(activeNoteKey,value);saveLocalDraft()}closeNote()});
 document.getElementById('cancelNote').addEventListener('click',closeNote);
@@ -564,7 +567,7 @@ document.getElementById('cancelDraftLoad').addEventListener('click',()=>closeDra
 document.getElementById('keepDraft').addEventListener('click',()=>closeDraftLoad(false));
 document.getElementById('confirmDraftLoad').addEventListener('click',()=>closeDraftLoad(true));
 draftLoadDialog.addEventListener('click',event=>{if(event.target===draftLoadDialog)closeDraftLoad(false)});
-showDate();if(!restoreLocalDraft(dateInput.value)){updateDayTotals();styleAmounts()}
+setEditingUnlocked(false);showDate();if(!restoreLocalDraft(dateInput.value)){updateDayTotals();styleAmounts()}
 </script>
 </body>
 </html>

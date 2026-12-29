@@ -29,6 +29,7 @@ input,select{font:inherit;color:#eee;outline:none}
 .action svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #reload{background:#f0689a}#load{background:#4f9cf5}#save{background:#38c07f}
 #lifetime{background:#a77bea}
+#themeToggle{background:#fff;border:1px solid #777}
 .status{height:18px;flex:none;margin:2px 4px 4px;color:#bbb;font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status.error{color:#ff8585}.status.ok{color:#5ed28f}
 .summary-tools{display:flex;justify-content:flex-end;height:22px;margin-bottom:5px}
@@ -122,6 +123,68 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
 .money-expression{grid-column:1/-1;min-height:42px;padding:8px 10px;border:1px solid #414141;border-radius:10px;background:#1a1a1a;color:#eee;text-align:right;font-size:17px;line-height:24px;overflow-wrap:anywhere}
 .month-expenses{width:min(100%,360px);max-height:calc(100dvh - 50px)}.year-select{width:100%;height:42px;margin-bottom:10px;padding:0 10px;border:1px solid #4f9cf5;border-radius:10px;background:#192a3a;color:#76b8ff;font:600 15px -apple-system,Helvetica,sans-serif;accent-color:#4f9cf5}.year-select:focus{outline:2px solid #4f9cf5;outline-offset:1px}.year-select option{background:#202020;color:#eee}.month-expense-list{display:grid;gap:5px}.month-expense-row{display:flex;justify-content:space-between;align-items:center;padding:10px 11px;border:1px solid #383838;border-radius:10px;background:#252525}.month-expense-row strong{color:#f79a2a;font-variant-numeric:tabular-nums}
 .lifetime-panel{width:min(100%,250px);padding:20px;border:1px solid #444;border-radius:18px;background:#202020;text-align:center;box-shadow:0 12px 40px #0008}.lifetime-value{display:block;color:#a77bea;font-size:clamp(24px,8vw,36px);font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-theme="2"]{background:#fffdfb;color-scheme:light}
+html[data-theme="2"] body{background:#fffdfb;color:#5b2e48}
+html[data-theme="2"] .expense-blueprint{opacity:.32;filter:sepia(1) saturate(1.5) hue-rotate(285deg)}
+html[data-theme="2"] .date-wrap{background:#f1eff6;border-color:#efeaf2;color:#5b2e48}
+html[data-theme="2"] #themeToggle{border-color:#f5c6da}
+html[data-theme="2"] .status{color:#a2708b}
+html[data-theme="2"] .status.error{color:#d9487f}
+html[data-theme="2"] .status.ok{color:#11764f}
+html[data-theme="2"] .summary-card,html[data-theme="2"] .details-button{border-color:#efeaf2;background:rgba(255,255,255,.86);color:#5b2e48;box-shadow:0 2px 8px rgba(60,50,80,.08)}
+html[data-theme="2"] .summary-card span{color:#a2708b}
+html[data-theme="2"] .summary-top .summary-card:nth-child(1){background:#ffe9d6}
+html[data-theme="2"] .summary-top .summary-card:nth-child(2){background:#ffe0e4}
+html[data-theme="2"] .summary-top .summary-card:nth-child(3){background:#dbf4e8}
+html[data-theme="2"] .summary-bottom .summary-card:nth-child(1){background:#e6e9f0}
+html[data-theme="2"] .summary-bottom .summary-card:nth-child(2){background:#d9f1f8}
+html[data-theme="2"] .summary-bottom .summary-card:nth-child(3){background:#e8e4fb}
+html[data-theme="2"] #summaryMonthExpense{color:#b9570c}
+html[data-theme="2"] #yearExpense{color:#c22d40}
+html[data-theme="2"] #summaryMonthSavings{color:#11764f}
+html[data-theme="2"] #summaryMonthIncome{color:#4b5265}
+html[data-theme="2"] #yearIncome{color:#0b6f8c}
+html[data-theme="2"] #yearSavings{color:#4a41b8}
+html[data-theme="2"] .section{border-color:#efeaf2;background:#fff;box-shadow:0 2px 8px rgba(60,50,80,.08)}
+html[data-theme="2"] .field{border-color:#efeaf2;background:#fff6fa}
+html[data-theme="2"] #expenseFields .field:nth-child(1){background:#ffe9d6}
+html[data-theme="2"] #expenseFields .field:nth-child(2){background:#f3ead9}
+html[data-theme="2"] #expenseFields .field:nth-child(3){background:#fbe2ee}
+html[data-theme="2"] #expenseFields .field:nth-child(4){background:#ffe0e4}
+html[data-theme="2"] #expenseFields .field:nth-child(5){background:#fdf1cc}
+html[data-theme="2"] #expenseFields .field:nth-child(6){background:#e2e8f0}
+html[data-theme="2"] #expenseFields .field:nth-child(7){background:#e8e4fb}
+html[data-theme="2"] #expenseFields .field:nth-child(8){background:#dbf4e8}
+html[data-theme="2"] .amount,html[data-theme="2"] .note{border-color:#eadde4;background:rgba(255,255,255,.78);color:#5b2e48}
+html[data-theme="2"] .expense-field .amount,html[data-theme="2"] .income-field .amount,html[data-theme="2"] .income-field .note{background:transparent}
+html[data-theme="2"] .amount.has-value{color:#d9487f!important}
+html[data-theme="2"] .note-trigger{color:#5b2e48}
+html[data-theme="2"] .note-dot{background:#2fae7d}
+html[data-theme="2"] .details-backdrop,html[data-theme="2"] .calendar-backdrop,html[data-theme="2"] .note-backdrop{background:#5b2e4838}
+html[data-theme="2"] .details-panel,html[data-theme="2"] .calendar-panel,html[data-theme="2"] .note-panel,html[data-theme="2"] .lifetime-panel{border-color:#f5c6da;background:#fffdfb;color:#5b2e48;box-shadow:0 12px 40px rgba(60,50,80,.18)}
+html[data-theme="2"] .details-close,html[data-theme="2"] .calendar-nav,html[data-theme="2"] .note-actions button{border-color:#eadde4;background:#f1eff6;color:#5b2e48}
+html[data-theme="2"] .detail-tabs{background:#f1eff6}
+html[data-theme="2"] .detail-tab{color:#a2708b}
+html[data-theme="2"] .detail-tab.active{background:#f5c6da;color:#5b2e48}
+html[data-theme="2"] .detail-metric,html[data-theme="2"] .detail-item,html[data-theme="2"] .month-expense-row{border-color:#efeaf2;background:#fff;color:#5b2e48}
+html[data-theme="2"] .detail-metric span,html[data-theme="2"] .detail-item-note{color:#a2708b}
+html[data-theme="2"] .detail-item-value{color:#5b2e48}
+html[data-theme="2"] .detail-item-value.has-value{color:#d9487f}
+html[data-theme="2"] .detail-metric.income strong{color:#11764f}
+html[data-theme="2"] .detail-metric.expense strong{color:#c22d40}
+html[data-theme="2"] .detail-metric.savings strong{color:#4a41b8}
+html[data-theme="2"] .calendar-day{color:#5b2e48}
+html[data-theme="2"] .calendar-day.outside{color:#a2708b}
+html[data-theme="2"] .note-editor,html[data-theme="2"] .money-expression{border-color:#eadde4;background:#fff6fa;color:#5b2e48}
+html[data-theme="2"] .note-actions .note-apply{border-color:#2fae7d;background:#dbf4e8;color:#11764f}
+html[data-theme="2"] .money-pad{border-color:#f5c6da;background:#fffdfb}
+html[data-theme="2"] .money-pad button{border-color:#eadde4;background:#f1eff6;color:#5b2e48}
+html[data-theme="2"] .money-pad button.op{color:#d9487f}
+html[data-theme="2"] .money-pad button.done{background:#dbf4e8;color:#11764f}
+html[data-theme="2"] .year-select{border-color:#9bcddd;background:#d9f1f8;color:#0b6f8c}
+html[data-theme="2"] .year-select option{background:#fffdfb;color:#5b2e48}
+html[data-theme="2"] .month-expense-row strong{color:#b9570c}
+html[data-theme="2"] .lifetime-value{color:#7b74e0}
 @media(max-height:720px){body{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)}.status{height:15px;line-height:13px;margin-bottom:2px}.summary-card{height:62px;padding-top:6px;padding-bottom:6px}.summary-tools{height:18px;margin-bottom:4px}.details-button{height:18px}#entryForm{grid-template-rows:138px minmax(0,1fr)!important}.section{padding:7px}.section-head{margin-bottom:4px}.fields{gap:5px}.field{min-height:30px;padding-top:3px;padding-bottom:3px}.income-field{min-height:0;padding-top:1px;padding-bottom:1px}.income-field .amount{height:24px}.expense-field{gap:3px;padding:7px}}
 @media(min-width:600px){body{max-width:620px;margin:0 auto}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -184,6 +247,7 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
  <input id="date" type="hidden">
  <div class="actions">
  <button class="action" id="lifetime" type="button" title="Tổng tiết kiệm từ trước tới nay" aria-label="Tổng tiết kiệm từ trước tới nay"></button>
+ <button class="action" id="themeToggle" type="button" title="Đổi giao diện" aria-label="Đổi giao diện"></button>
  <button class="action" id="reload" type="button" title="Tải lại trang" aria-label="Tải lại trang"></button>
  <button class="action" id="load" type="button" title="Tải dữ liệu từ Google Sheet" aria-label="Tải dữ liệu từ Google Sheet"></button>
  <button class="action" id="save" type="button" title="Ghi dữ liệu vào Google Sheet" aria-label="Ghi dữ liệu vào Google Sheet"></button>
@@ -243,6 +307,10 @@ button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
  <button type="button" data-key="0">0</button><button type="button" data-key="00">00</button><button type="button" class="op" data-key="back">⌫</button><button type="button" class="done" data-key="done">Xong</button>
 </div>
 <script>
+const themeToggle=document.getElementById('themeToggle');
+function setExpenseTheme(theme){document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]').content=theme==='2'?'#fffdfb':'#1a1a1a';themeToggle.setAttribute('aria-label',theme==='2'?'Chuyển sang giao diện tối':'Chuyển sang giao diện sáng');themeToggle.title=theme==='2'?'Chuyển sang giao diện tối':'Chuyển sang giao diện sáng'}
+setExpenseTheme(new URLSearchParams(location.search).get('view')==='1'?'1':'2');
+themeToggle.addEventListener('click',()=>setExpenseTheme(document.documentElement.dataset.theme==='2'?'1':'2'));
 const SHEET_ID='1_eFknIk7UaFY5Q-LD6OA1J6tLxl0rlXajsZDnL9TRrA';
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
 const EXPENSES=[

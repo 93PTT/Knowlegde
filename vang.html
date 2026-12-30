@@ -15,9 +15,9 @@
 <style>
   :root{color-scheme:dark;--pink:#f0689a;--blue:#4f9cf5;--green:#38c07f}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+  html,body{width:100%;height:100%;overflow:hidden;overflow-x:clip;overscroll-behavior:none;touch-action:pan-y;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
   .blueprint{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.48}
-  .screen{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+  .screen{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow-x:clip;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
   .top{min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;margin-bottom:8px}
   .actions{display:flex;align-items:center;justify-content:flex-end;gap:4px}
   .dot{width:34px;height:34px;flex:none;padding:0;border:0;border-radius:50%;background:var(--dot);cursor:pointer}
@@ -69,13 +69,13 @@
   .gold-summary .summary-unit{display:inline;font-size:11px;line-height:inherit;font-weight:400;color:#999;white-space:nowrap}
   .gold-table-head,.gold-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;padding:0;font-variant-numeric:tabular-nums}
   .gold-panel[data-tab="compare"] .gold-table-head,.gold-panel[data-tab="compare"] .gold-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding-left:0;padding-right:0}
-  .gold-panel[data-tab="compare"] .gold-row{font-size:9px;gap:2px}
-  .gold-panel[data-tab="compare"] .gold-table-head{font-size:8px;line-height:10px;text-align:center}
+  .gold-panel[data-tab="compare"] .gold-row{font-size:10px;gap:2px}
+  .gold-panel[data-tab="compare"] .gold-table-head{font-size:9px;line-height:11px;text-align:center}
   .gold-table-head{flex:none;min-height:29px;border-bottom:1px solid #385875;color:#999;font-size:11px}
   .gold-table-head span,.gold-row .value{text-align:center}
   .gold-panel:not([data-tab="compare"]) .gold-table-head span:first-child,.gold-panel:not([data-tab="compare"]) .gold-row>.date{transform:translateX(-12px)}
   .gold-panel:not([data-tab="compare"]) .gold-table-head span:last-child,.gold-panel:not([data-tab="compare"]) .gold-row>span:last-child{transform:translateX(12px)}
-  .gold-rows{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;padding-bottom:8px}
+  .gold-rows{flex:1;min-height:0;overflow:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:none;touch-action:pan-y;padding-bottom:8px}
   .gold-row{min-height:42px;border-bottom:1px solid #333;color:#eee;font-size:12px;line-height:16px}
   .gold-row .date{display:flex;align-items:center;justify-content:center;gap:5px;color:#bbb;text-align:center}.gold-row .value{font-weight:650;overflow-wrap:anywhere}
   .gold-row .change.up{color:#38c07f}.gold-row .change.down{color:#f06464}.gold-row .change.flat{color:#9b7bf0}
@@ -267,7 +267,7 @@ function render(){
  const head=document.getElementById('goldTableHead');
  if(activeTab==='sjc')head.innerHTML='<span>Ngày</span><span>Triệu/lượng</span><span>Chênh lệch</span>';
  else if(activeTab==='world')head.innerHTML='<span>Ngày</span><span>USD/troy oz</span><span>Chênh lệch</span>';
- else head.innerHTML='<span>Ngày</span><span>Trong nước<br>Triệu/lượng</span><span>Quy đổi<br>Triệu/lượng</span><span>Tỷ giá<br>VNĐ/USD</span><span>Chênh lệch<br>Triệu/lượng</span>';
+ else head.innerHTML='<span>Ngày</span><span>Trong nước<br>(Triệu/lượng)</span><span>Thế giới<br>(Triệu/lượng)</span><span>Tỷ giá<br>(VNĐ/USD)</span><span>Chênh lệch<br>(Triệu/lượng)</span>';
  const rows=history.filter(item=>activeTab==='world'?Number.isFinite(item.world):activeTab==='sjc'?Number.isFinite(item.sjc):(Number.isFinite(item.sjc)&&Number.isFinite(item.world)));
  document.getElementById('goldRows').innerHTML=rows.map(item=>{
   const index=history.indexOf(item),previous=history.slice(index+1).find(old=>activeTab==='world'?Number.isFinite(old.world):Number.isFinite(old.sjc));

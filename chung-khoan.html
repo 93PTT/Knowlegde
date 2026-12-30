@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Knowledge">
 <meta name="theme-color" content="#1a1a1a">
+<link rel="manifest" href="chung-khoan.webmanifest">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="icon" type="image/png" href="logo.png?v=5">
 <link rel="apple-touch-icon" href="logo.png?v=5">
@@ -66,7 +68,14 @@
   .reload-actions button{min-width:82px;height:38px;padding:0 14px;border:1px solid #385875;border-radius:11px;background:#222a45;color:#eee;font:500 14px -apple-system,Helvetica,sans-serif;cursor:pointer}
   .reload-actions .confirm-reload{border-color:#f0689a;background:#f0689a;color:#fff;font-weight:700}
   @media(max-width:350px){.screen{padding-left:12px;padding-right:12px}.stock-grid{gap:7px}.stock-card{width:calc((100% - 14px)/3);border-radius:16px;padding-left:3px;padding-right:3px}.ticker{width:42px;height:26px;font-size:11px}.company-name{font-size:11px}.latest{font-size:10px}.pct{font-size:9px}.date-box{padding-left:8px;padding-right:8px;font-size:11px}.dot{width:32px;height:32px}}
+  /* iPhone, mo tu man hinh chinh: phu het chieu cao man hinh */
+  html.standalone,html.standalone body{height:100vh}
+  html.standalone .blueprint,html.standalone .screen{height:100vh}
+  html.standalone #sheet{top:0;height:100vh}
+  html.standalone #sheet section{max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px)}
+  html.standalone .reload-backdrop{bottom:auto;height:100vh}
 </style>
+<script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
 <body>
 <svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

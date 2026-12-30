@@ -67,6 +67,7 @@
   .gold-summary{flex:none;min-height:67px;margin:0 0 9px;padding:9px 12px;border:1px solid #385875;border-radius:13px;background:rgba(23,47,74,.7)}
   .gold-summary>span{display:block;color:#999;font-size:11px;line-height:15px}.gold-summary strong{display:block;margin-top:2px;color:#f79a2a;font-size:23px;line-height:28px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .gold-summary .summary-unit{display:inline;font-size:11px;line-height:inherit;font-weight:400;color:#999;white-space:nowrap}
+  .gold-summary.compare-summary{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:8px 14px;text-align:center}.compare-summary>div+div{border-left:1px solid #385875}.compare-summary span{display:block;color:#bbb;font-size:13px;line-height:18px}.compare-summary strong{margin-top:2px;color:#f79a2a;font-size:23px;line-height:28px}.compare-summary>div+div strong{color:#4f9cf5}
   .gold-table-head,.gold-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;padding:0;font-variant-numeric:tabular-nums}
   .gold-panel[data-tab="compare"] .gold-table-head,.gold-panel[data-tab="compare"] .gold-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding-left:3px;padding-right:3px}
   .gold-panel[data-tab="compare"] .gold-row{font-size:12px;line-height:17px;gap:5px;min-height:46px}
@@ -266,11 +267,13 @@ function render(){
  const latest=history[0];
  document.querySelector('.gold-panel').dataset.tab=activeTab;
  document.querySelectorAll('.gold-tab').forEach(button=>{const active=button.dataset.tab===activeTab;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
- const title=activeTab==='sjc'?'Vàng SJC bán ra':activeTab==='world'?'Spot':'So sánh vàng';
+ const title=activeTab==='sjc'?'Vàng SJC bán ra':'Spot';
  const current=activeTab==='world'?latest?.world:latest?.sjc;
  const converted=Number.isFinite(latest?.world)&&Number.isFinite(latest?.fx)?latest.world*latest.fx*37.5/31.1034768:NaN;
  const summaryValue=activeTab==='world'?price(current):domestic(current),summaryUnit=activeTab==='world'?'USD/troy oz':'Triệu/lượng';
- document.getElementById('goldSummary').innerHTML=`<span>${title}</span><strong>${summaryValue} <small class="summary-unit">(${summaryUnit})</small></strong>`;
+ const summary=document.getElementById('goldSummary');
+ if(activeTab==='compare'){summary.classList.add('compare-summary');summary.innerHTML=`<div><span>Trong nước</span><strong>${domestic(latest?.sjc)}</strong></div><div><span>Thế giới</span><strong>${millions(converted/1000000)}</strong></div>`}
+ else{summary.classList.remove('compare-summary');summary.innerHTML=`<span>${title}</span><strong>${summaryValue} <small class="summary-unit">(${summaryUnit})</small></strong>`}
  const head=document.getElementById('goldTableHead');
  if(activeTab==='sjc')head.innerHTML='<span>Ngày</span><span>Triệu/lượng</span><span>Chênh lệch</span>';
  else if(activeTab==='world')head.innerHTML='<span>Ngày</span><span>USD/troy oz</span><span>Chênh lệch</span>';

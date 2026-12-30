@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Twiki">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" type="image/png" href="logo.png?v=5">
+<link rel="apple-touch-icon" href="logo.png?v=5">
+<title>Ẩm thực | Twiki</title>
+<style>
+:root{color-scheme:dark;--pink:#f0689a;--blue:#4f9cf5;--green:#38c07f;--teal:#4fc4b0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif;overflow:hidden}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.blueprint{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.48}
+.top,.app{position:relative;z-index:1}
+.top{height:34px;flex:none;display:flex;align-items:center;justify-content:flex-end}
+.actions{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.action{width:34px;height:34px;flex:none;display:block;padding:0;border:0;border-radius:50%}
+.reload{background:var(--pink);cursor:pointer}.blue{background:var(--blue)}.green{background:var(--green)}
+.app{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:13px}
+.screen-head{height:42px;flex:none;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.screen-head h1{font-size:19px;line-height:1.2}
+.back{min-height:34px;padding:0 11px;border:1px solid #385875;border-radius:11px;background:rgba(23,47,74,.88);color:#eee;font:500 12px -apple-system,Helvetica,sans-serif;cursor:pointer}
+.grid{width:100%;max-width:380px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;justify-content:center}
+.category{position:relative;min-width:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:8px 4px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(23,47,74,.88);color:#eee;font:500 13px/1.2 -apple-system,Helvetica,sans-serif;text-align:center;cursor:pointer}
+.category i{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--teal);color:#fff}
+.category svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.category:active,.dish:active{filter:brightness(1.16);transform:scale(.98)}
+.dish-grid{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px;padding:2px 1px 12px}
+.dish{min-width:0;overflow:hidden;padding:0;border:1.5px solid #2e5378;border-radius:16px;background:rgba(23,47,74,.9);color:#eee;text-align:left;cursor:pointer}
+.dish-photo{position:relative;display:block;width:100%;aspect-ratio:1.22;background:linear-gradient(145deg,#243b55,#182536);overflow:hidden}
+.dish-photo:after{content:attr(data-emoji);position:absolute;inset:0;display:grid;place-items:center;font-size:50px;opacity:.9}
+.dish-photo img{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover}
+.dish-photo.image-error img{display:none}
+.dish-name{display:block;min-height:39px;padding:9px 9px 10px;font-size:13px;font-weight:600;line-height:1.25}
+.empty{grid-column:1/-1;padding:20px;text-align:center;color:#aaa}
+.modal{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:18px;background:#000a}
+.modal[hidden]{display:none}
+.panel{position:relative;isolation:isolate;width:min(100%,390px);max-height:calc(100dvh - 36px);overflow:auto;padding:14px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(26,26,26,.97);box-shadow:0 12px 40px #0008}
+.panel-blueprint{position:absolute;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;opacity:.34}
+.panel-content{position:relative;z-index:1}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.panel-head h2{font-size:18px;line-height:1.2}
+.close{width:34px;height:34px;flex:none;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:23px;line-height:1;cursor:pointer}
+.recipe-photo{width:100%;max-height:230px;aspect-ratio:1.5;object-fit:cover;border:1px solid #385875;border-radius:12px;background:#202a35}
+.recipe-section{margin-top:13px}.recipe-section h3{margin-bottom:8px;color:var(--teal);font-size:14px}
+.ingredients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;list-style:none}
+.ingredients li{min-width:0;padding:8px 9px;border:1px solid #3c4650;border-radius:10px;background:rgba(35,35,35,.9);font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.photo-credit{margin-top:12px;color:#999;font-size:10px;line-height:1.4}.photo-credit a{color:#9bc5fa;text-decoration:underline}
+.reload-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#0009}.reload-backdrop[hidden]{display:none}
+.reload-panel{width:min(100%,390px);padding:16px;border:1px solid #385875;border-radius:18px;background:#1a1a1a;box-shadow:0 12px 40px #0008}
+.reload-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.reload-head h2{font-size:19px}
+.reload-copy{margin:4px 0 16px;color:#bbb;font-size:14px;line-height:1.45}
+.reload-actions{display:flex;justify-content:flex-end;gap:8px}.reload-actions button{min-width:82px;height:38px;padding:0 14px;border:1px solid #385875;border-radius:11px;background:#222a45;color:#eee;font:500 14px -apple-system,Helvetica,sans-serif;cursor:pointer}.reload-actions .confirm{border-color:var(--pink);background:var(--pink);color:#fff;font-weight:700}
+@media(max-width:350px){.grid{gap:7px}.category{font-size:12px}.category i{width:36px;height:36px}.category svg{width:22px;height:22px}.dish-grid{gap:8px}.dish-name{font-size:12px}.ingredients{gap:6px}.ingredients li{font-size:12px}}
+html.standalone,html.standalone body,html.standalone .blueprint{height:100vh}html.standalone .modal{bottom:auto;height:100vh}html.standalone .panel{max-height:calc(100vh - 36px)}
+</style>
+<script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
+</head>
+<body>
+<svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><pattern id="technicalGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".45" opacity=".34"/></pattern></defs>
+ <rect width="375" height="812" fill="url(#technicalGrid)"/>
+ <g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".44">
+  <g transform="translate(45 124)"><circle r="20"/><circle r="6"/><path d="M-27 0h54M0-27v54M-17-17l34 34M17-17l-34 34" stroke-dasharray="3 4"/></g>
+  <g transform="translate(322 190)"><path d="M0-24v48M-21-12l42 24M21-12l-42 24"/><ellipse rx="27" ry="10" transform="rotate(45)"/><ellipse rx="27" ry="10" transform="rotate(-45)"/><circle r="3" fill="#8aa3c2"/></g>
+  <g transform="translate(60 430)"><path d="M-22 18L0-20 22 18zM-12 8h24M0-20v28"/><circle r="28" stroke-dasharray="2 5"/></g>
+  <g transform="translate(310 594)"><path d="M-24-12h48v28h-48zM-14-12v-8h28v8M-12 0h24M-12 8h16"/><path d="M-34 25h68" stroke-dasharray="4 4"/></g>
+  <g transform="translate(150 72)"><path d="M-16-10L0-19l16 9v19L0 19l-16-10zM-16-10L0 0l16-10M0 0v19"/><circle r="27" stroke-dasharray="2 5"/></g>
+  <g transform="translate(270 154)"><path d="M-18 17c2-12 7-27 18-30 11 3 16 18 18 30zM-11 7h22M-7-1H7M-3-9H3M-24 22h48"/></g>
+  <g transform="translate(108 238)"><circle r="21"/><circle r="6"/><ellipse rx="30" ry="10" transform="rotate(35)"/><ellipse rx="30" ry="10" transform="rotate(-35)"/></g>
+  <g transform="translate(240 300)"><path d="M-22-14h44M-17-14v28M-6-14v28M6-14v28M17-14v28M-24 15h48M-27-19h54l-27-12z"/></g>
+  <g transform="translate(50 621)"><path d="M-22 18h44M-16 18V0h32v18M-12 0v-12h24V0M-8-12l8-12 8 12M-8 7h16"/></g>
+  <g transform="translate(294 679)"><path d="M0-24l6 11 13-5-5 13 11 5-11 6 5 13-13-5-6 11-6-11-13 5 5-13-11-6 11-5-5-13 13 5z"/><circle r="7"/></g>
+ </g>
+ <g fill="#91a8c4" opacity=".38" stroke="none" style="font:italic 11px Georgia,serif"><text x="25" y="89">∑x²</text><text x="204" y="132">F = ma</text><text x="291" y="270">πr²</text><text x="148" y="572">H₂O</text><text x="216" y="720">E = mc²</text><text x="28" y="790">Δx / Δt</text></g>
+</svg>
+<header class="top"><div class="actions"><button class="action reload" id="reloadPage" type="button" aria-label="Tải lại trang" title="Tải lại trang"></button><span class="action blue" aria-hidden="true"></span><span class="action green" aria-hidden="true"></span></div></header>
+<main class="app">
+ <header class="screen-head"><button class="back" id="backToCategories" type="button" hidden>‹ Danh mục</button><h1 id="screenTitle">Ẩm thực</h1></header>
+ <section class="grid" id="categoryGrid" aria-label="Nhóm món ăn"></section>
+ <section class="dish-grid" id="dishGrid" aria-label="Danh sách món ăn" hidden></section>
+</main>
+<div class="modal" id="recipeDialog" hidden>
+ <section class="panel" role="dialog" aria-modal="true" aria-labelledby="recipeTitle">
+  <svg class="panel-blueprint" viewBox="0 0 390 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="panelGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#5f7896" stroke-width=".55" opacity=".42"/></pattern></defs><rect width="390" height="360" fill="url(#panelGrid)"/><g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".62"><g transform="translate(43 82)"><circle r="24"/><circle r="7"/><path d="M-31 0h62M0-31v62M-21-21l42 42M21-21l-42 42" stroke-dasharray="3 4"/></g><g transform="translate(340 85)"><path d="M-23 0h46M0-23v46M-16-16l32 32M16-16l-32 32"/><circle r="18"/><circle r="4"/></g><g transform="translate(55 270)"><path d="M-22 16C-10-18 10-18 22 16M-15 7h30M-8-5h16M0-20v40"/><circle r="31" stroke-dasharray="2 5"/></g></g></svg>
+  <div class="panel-content"><header class="panel-head"><h2 id="recipeTitle"></h2><button class="close" id="closeRecipe" type="button" aria-label="Đóng">×</button></header><img class="recipe-photo" id="recipePhoto" alt=""><section class="recipe-section"><h3>Nguyên liệu</h3><ul class="ingredients" id="recipeIngredients"></ul></section><p class="photo-credit" id="photoCredit"></p></div>
+ </section>
+</div>
+<div class="reload-backdrop" id="reloadDialog" hidden><section class="reload-panel" role="dialog" aria-modal="true" aria-labelledby="reloadTitle"><header class="reload-head"><h2 id="reloadTitle">Tải lại trang?</h2><button class="close" id="closeReload" type="button" aria-label="Đóng">×</button></header><p class="reload-copy">Bạn có muốn tải lại trang Ẩm thực không?</p><div class="reload-actions"><button id="cancelReload" type="button">Hủy</button><button class="confirm" id="confirmReload" type="button">Tải lại</button></div></section></div>
+<script>
+const IMAGE=(file)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=720`;
+const SOURCES={
+ pork:{file:'Thịt kho Tàu.jpg',page:'https://commons.wikimedia.org/wiki/File:Th%E1%BB%8Bt_kho_T%C3%A0u.jpg',credit:'Viethavvh · CC BY-SA 4.0'},
+ pepperPork:{file:'Thit-kho-tieu-1.jpg',page:'https://commons.wikimedia.org/wiki/File:Thit-kho-tieu-1.jpg',credit:'Mkat · CC BY-SA 3.0'},
+ soup:{file:'Canh chua cá diêu hồng.jpg',page:'https://commons.wikimedia.org/wiki/File:Canh_chua_c%C3%A1_di%C3%AAu_h%E1%BB%93ng.jpg',credit:'Phương Huy · Phạm vi công cộng'},
+ fish:{file:'Cá kho tộ.JPG',page:'https://commons.wikimedia.org/wiki/File:C%C3%A1_kho_t%E1%BB%99.JPG',credit:'Binh Giang · Phạm vi công cộng'},
+ rice:{file:'Cơm chiên.JPG',page:'https://commons.wikimedia.org/wiki/File:C%C6%A1m_chi%C3%AAn.JPG',credit:'Viethavvh · CC BY-SA 4.0'},
+ eggplant:{file:'Ca muoi.jpg',page:'https://commons.wikimedia.org/wiki/File:Ca_muoi.jpg',credit:'Tieu ngao giang ho1970 · Phạm vi công cộng'},
+ dessert:{file:'Chè đậu đen nhà làm (tháng 1 năm 2018) (8).jpg',page:'https://commons.wikimedia.org/wiki/File:Ch%C3%A8_%C4%91%E1%BA%ADu_%C4%91en_nh%C3%A0_l%C3%A0m_(th%C3%A1ng_1_n%C4%83m_2018)_(8).jpg',credit:'Phương Huy · Phạm vi công cộng'},
+ banhmi:{file:'Bánh mì.jpg',page:'https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC.jpg',credit:'Stu Spivack · CC BY-SA 2.0'}
+};
+const CATEGORIES=[
+ {name:'Ăn sáng',emoji:'🌅',icon:'<path d="M3 15h18a8 8 0 0 1-16 0zM5 12h14M8 7V4M12 6V2M16 7V4"/>'},
+ {name:'Món mặn',emoji:'🍲',icon:'<path d="M4 12h16a8 8 0 0 1-16 0zM6 9h12M8 5v3M12 4v4M16 5v3M3 20h18"/>'},
+ {name:'Canh',emoji:'🥣',icon:'<path d="M3 12h18a9 9 0 0 1-18 0zM5 9h14M8 5v2M12 4v3M16 5v2"/>'},
+ {name:'Cơm',emoji:'🍚',icon:'<path d="M3 13h18a9 9 0 0 1-18 0zM5 10h14M8 6c-1-1 1-2 0-3M12 6c-1-1 1-2 0-3M16 6c-1-1 1-2 0-3"/>'},
+ {name:'Ăn kèm',emoji:'🥬',icon:'<path d="M5 19C3 11 9 4 20 4c0 11-7 17-15 15zM4 20L15 9"/>'},
+ {name:'Tráng miệng',emoji:'🍮',icon:'<path d="M5 20h14l-2-11H7zM8 9c0-3 2-5 4-5s4 2 4 5M8 15h8"/>'}
+];
+const DISHES=[
+ {name:'Bánh mì',category:'Ăn sáng',image:SOURCES.banhmi,emoji:'🥖',ingredients:['Bánh mì','Thịt hoặc trứng','Pate','Dưa leo','Đồ chua','Rau ngò','Nước tương']},
+ {name:'Thịt kho tiêu',category:'Món mặn',image:SOURCES.pepperPork,emoji:'🍖',ingredients:['Thịt ba rọi','Tiêu xay','Nước mắm','Hành tím','Đường','Nước màu']},
+ {name:'Thịt kho tàu',category:'Món mặn',image:SOURCES.pork,emoji:'🍲',ingredients:['Thịt ba rọi','Trứng vịt','Nước dừa','Nước mắm','Hành tím','Đường','Nước màu']},
+ {name:'Cá lóc kho tiêu',category:'Món mặn',image:SOURCES.fish,emoji:'🐟',ingredients:['Cá lóc','Tiêu xay','Nước mắm','Hành tím','Đường','Nước màu']},
+ {name:'Cá ngừ kho thơm',category:'Món mặn',image:SOURCES.fish,emoji:'🐟',ingredients:['Cá ngừ','Thơm','Cà chua','Nước mắm','Tiêu','Hành tím']},
+ {name:'Cá nục kho',category:'Món mặn',image:SOURCES.fish,emoji:'🐟',ingredients:['Cá nục','Nước mắm','Tiêu','Hành tím','Ớt','Nước màu']},
+ {name:'Cá phèn kho tiêu',category:'Món mặn',image:SOURCES.fish,emoji:'🐟',ingredients:['Cá phèn','Tiêu xay','Nước mắm','Hành tím','Đường','Nước màu']},
+ {name:'Thịt kho chuối xanh',category:'Món mặn',image:SOURCES.pork,emoji:'🍖',ingredients:['Thịt ba rọi','Chuối xanh','Nghệ','Nước mắm','Hành tím','Tiêu']},
+ {name:'Canh chua',category:'Canh',image:SOURCES.soup,emoji:'🥣',ingredients:['Cá','Me','Thơm','Cà chua','Đậu bắp','Bạc hà','Giá','Rau om']},
+ {name:'Canh cải đắng',category:'Canh',image:SOURCES.soup,emoji:'🥬',ingredients:['Cải đắng','Thịt bằm','Hành tím','Nước mắm','Muối']},
+ {name:'Canh mây',category:'Canh',image:SOURCES.soup,emoji:'🥣',ingredients:['Trứng gà','Cà chua','Hành lá','Nước dùng','Muối','Tiêu']},
+ {name:'Cơm chiên dương châu',category:'Cơm',image:SOURCES.rice,emoji:'🍚',ingredients:['Cơm nguội','Trứng','Lạp xưởng','Cà rốt','Đậu Hà Lan','Hành lá','Nước tương']},
+ {name:'Cà pháo',category:'Ăn kèm',image:SOURCES.eggplant,emoji:'🍆',ingredients:['Cà pháo','Muối','Tỏi','Riềng','Ớt','Nước']},
+ {name:'Chè đậu đen',category:'Tráng miệng',image:SOURCES.dessert,emoji:'🍮',ingredients:['Đậu đen','Đường','Nước','Nước cốt dừa','Vani']}
+];
+const categoryGrid=document.getElementById('categoryGrid'),dishGrid=document.getElementById('dishGrid'),screenTitle=document.getElementById('screenTitle'),backButton=document.getElementById('backToCategories'),recipeDialog=document.getElementById('recipeDialog');
+function iconSvg(path){return `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`}
+function renderCategories(){screenTitle.textContent='Ẩm thực';backButton.hidden=true;dishGrid.hidden=true;categoryGrid.hidden=false;categoryGrid.innerHTML=CATEGORIES.map(item=>`<button class="category" type="button" data-category="${item.name}"><i>${iconSvg(item.icon)}</i><span>${item.name}</span></button>`).join('')}
+function renderDishes(category){screenTitle.textContent=category;backButton.hidden=false;categoryGrid.hidden=true;dishGrid.hidden=false;dishGrid.innerHTML=DISHES.filter(item=>item.category===category).map(item=>`<button class="dish" type="button" data-dish="${item.name}"><span class="dish-photo" data-emoji="${item.emoji}"><img src="${IMAGE(item.image.file)}" alt="${item.name}" loading="lazy" onerror="this.closest('.dish-photo').classList.add('image-error')"></span><span class="dish-name">${item.name}</span></button>`).join('')||'<p class="empty">Chưa có món trong mục này.</p>'}
+function showRecipe(dish){document.getElementById('recipeTitle').textContent=dish.name;const photo=document.getElementById('recipePhoto');photo.src=IMAGE(dish.image.file);photo.alt=dish.name;photo.onerror=()=>{photo.style.display='none'};photo.onload=()=>{photo.style.display='block'};document.getElementById('recipeIngredients').innerHTML=dish.ingredients.map(ingredient=>`<li>${ingredient}</li>`).join('');document.getElementById('photoCredit').innerHTML=`Ảnh: ${dish.image.credit} · <a href="${dish.image.page}" target="_blank" rel="noopener">Nguồn và giấy phép</a>`;recipeDialog.hidden=false}
+categoryGrid.addEventListener('click',event=>{const button=event.target.closest('[data-category]');if(button)renderDishes(button.dataset.category)});
+dishGrid.addEventListener('click',event=>{const button=event.target.closest('[data-dish]');if(button){const dish=DISHES.find(item=>item.name===button.dataset.dish);if(dish)showRecipe(dish)}});
+backButton.addEventListener('click',renderCategories);
+function closeRecipe(){recipeDialog.hidden=true}document.getElementById('closeRecipe').addEventListener('click',closeRecipe);recipeDialog.addEventListener('click',event=>{if(event.target===recipeDialog)closeRecipe()});
+const reloadDialog=document.getElementById('reloadDialog');function closeReload(){reloadDialog.hidden=true}document.getElementById('reloadPage').addEventListener('click',()=>reloadDialog.hidden=false);document.getElementById('closeReload').addEventListener('click',closeReload);document.getElementById('cancelReload').addEventListener('click',closeReload);reloadDialog.addEventListener('click',event=>{if(event.target===reloadDialog)closeReload()});document.getElementById('confirmReload').addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('refresh',Date.now());location.replace(url.href)});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeRecipe();closeReload()}});
+renderCategories();
+</script>
+</body>
+</html>

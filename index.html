@@ -159,7 +159,7 @@ const CATEGORIES=[
  {name:'Toán học',color:'#e8c33c',icon:'<path d="M4 7h6M7 4v6M14 7h6M5 15l4 4M9 15l-4 4M14 15h6M14 19h6"/>'},
  {name:'Triết học',color:'#c98d6a',icon:'<path d="M3 8l9-5 9 5zM6 11v7M12 11v7M18 11v7M3 21h18"/>'},
  {name:'Máy tính',color:'#8fa3b8',icon:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'},
- {name:'Ẩm thực',color:'#4fc4b0',icon:'<path d="M4 12h16a8 8 0 0 1-16 0zM6 9h12M8 5v3M12 4v4M16 5v3M3 20h18"/>'}
+ {name:'Ẩm thực',color:'#4fc4b0',icon:'<path d="M4 12h16a8 8 0 0 1-16 0zM6 9h12M8 5v3M12 4v4M16 5v3M3 20h18"/>',href:'am-thuc.html'}
 ];
 const content=document.getElementById('content'),categoryDialog=document.getElementById('categoryDialog');
 function iconSvg(path){return `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`}
@@ -175,7 +175,7 @@ function openCategoryDialog(category){
 }
 content.addEventListener('click',event=>{
  const childButton=event.target.closest('[data-child]');if(childButton){if(childButton.dataset.href){window.location.href=childButton.dataset.href;return}return}
- const categoryButton=event.target.closest('[data-category]');if(categoryButton){const category=CATEGORIES.find(item=>item.name===categoryButton.dataset.category);if(category)openCategoryDialog(category)}
+ const categoryButton=event.target.closest('[data-category]');if(categoryButton){const category=CATEGORIES.find(item=>item.name===categoryButton.dataset.category);if(category?.href){window.location.assign(category.href);return}if(category)openCategoryDialog(category)}
 });
 document.getElementById('categoryChildren').addEventListener('click',event=>{const childButton=event.target.closest('[data-child]');if(childButton?.dataset.href){categoryDialog.hidden=true;window.location.assign(childButton.dataset.href)}});
 const reloadDialog=document.getElementById('reloadDialog');

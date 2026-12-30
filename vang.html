@@ -89,8 +89,8 @@
   .chart-backdrop{position:fixed;top:var(--stock-viewport-top,0px);left:0;right:0;height:var(--stock-viewport-height,100dvh);z-index:16;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:#000a;overscroll-behavior:contain}
   .chart-backdrop[hidden]{display:none}.chart-panel{width:min(100%,420px);max-height:100%;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(26,26,26,.97);box-shadow:0 14px 42px #0009}
   .chart-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.chart-panel h2{font-size:18px}.chart-panel header button{width:32px;height:32px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:21px}
-  .chart-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.chart-tab,.custom-range button{min-height:32px;padding:5px 3px;border:1px solid #385875;border-radius:9px;background:#222a45;color:#bbb;font:600 11px -apple-system,Helvetica,sans-serif}.chart-tab.active{border-color:#f79a2a;background:#3b2a17;color:#ffc166}
-  .custom-range{display:flex;align-items:end;gap:6px;margin-top:9px}.custom-range[hidden]{display:none}.custom-range label{flex:1;min-width:0;color:#999;font-size:10px}.date-pick{display:flex;align-items:center;width:100%;height:33px;margin-top:3px;padding:0 7px;border:1px solid #444;border-radius:10px;background:#232323;color:#eee;font:10px -apple-system,Helvetica,sans-serif;white-space:nowrap;overflow:hidden;text-align:left}.custom-range button:not(.date-pick){padding:0 9px;color:#eee}
+  .chart-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.chart-tab{min-height:32px;padding:5px 3px;border:1px solid #385875;border-radius:9px;background:#222a45;color:#bbb;font:600 11px -apple-system,Helvetica,sans-serif}.chart-tab.active{border-color:#f79a2a;background:#3b2a17;color:#ffc166}
+  .custom-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}.custom-range label{min-width:0;color:#999;font-size:10px;text-align:center}.date-pick{display:flex;align-items:center;justify-content:center;width:100%;height:33px;margin-top:3px;padding:0 5px;border:1px solid #444;border-radius:10px;background:#232323;color:#eee;font:10px -apple-system,Helvetica,sans-serif;white-space:nowrap;overflow:hidden;text-align:center}
   .chart-calendar-backdrop{position:fixed;inset:0;z-index:18;display:grid;place-items:center;padding:20px;background:#000a}.chart-calendar-backdrop[hidden]{display:none}
   .chart-calendar-panel{width:min(100%,350px);padding:16px;border:1px solid #444;border-radius:20px;background:#242424;color:#eee;box-shadow:0 12px 40px #0008}
   .chart-calendar-head{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;margin-bottom:12px}.chart-calendar-head strong{text-align:center;font-size:16px}
@@ -106,7 +106,7 @@
   .reload-close{width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:23px;line-height:1;cursor:pointer}
   .reload-copy{margin:4px 0 16px;color:#bbb;font-size:14px;line-height:1.45}.reload-actions{display:flex;justify-content:flex-end;gap:8px}
   .reload-actions button{min-width:82px;height:38px;padding:0 14px;border:1px solid #385875;border-radius:11px;background:#222a45;color:#eee;font:500 14px -apple-system,Helvetica,sans-serif;cursor:pointer}
-  .reload-actions .confirm-reload{border-color:#f79a2a;background:#f79a2a;color:#fff;font-weight:700}
+  .reload-actions .confirm-reload{border-color:#f79a2a;background:#3b2a17;color:#ffc166;font-weight:700}
   @media(max-width:350px){.screen{padding-left:12px;padding-right:12px}.stock-grid{gap:7px}.stock-card{border-radius:16px;padding-left:8px;padding-right:8px}.ticker{width:42px;height:26px;font-size:11px}.company-name{font-size:11px}.latest{font-size:10px}.pct{font-size:9px}.date-box{padding-left:8px;padding-right:8px;font-size:11px}.dot{width:32px;height:32px}}
   /* iPhone, mo tu man hinh chinh: phu het chieu cao man hinh */
   html.standalone,html.standalone body{height:100vh;overscroll-behavior:none}
@@ -205,12 +205,10 @@
         <button type="button" class="chart-tab" data-range="week">Tuần</button>
         <button type="button" class="chart-tab active" data-range="month">Tháng</button>
         <button type="button" class="chart-tab" data-range="year">Năm</button>
-        <button type="button" class="chart-tab" data-range="custom">Tùy chọn</button>
       </div>
-      <div class="custom-range" id="customRange" hidden>
+      <div class="custom-range" id="customRange">
         <label>Từ <button class="date-pick" type="button" data-pick="from"><span id="chartFromText"></span></button><input id="chartFrom" type="hidden"></label>
         <label>Đến <button class="date-pick" type="button" data-pick="to"><span id="chartToText"></span></button><input id="chartTo" type="hidden"></label>
-        <button id="applyRange" type="button">Áp dụng</button>
       </div>
       <div id="goldChart" class="gold-chart"></div>
       <div class="chart-legend"><span><i class="legend-sjc"></i>Trong nước · triệu/lượng</span><span><i class="legend-world"></i>Thế giới quy đổi · triệu/lượng</span></div>
@@ -328,7 +326,7 @@ function renderChartCalendar(){
   if(y===today.getFullYear()&&m===today.getMonth()+1&&d===today.getDate())button.classList.add('today');
   if(selected.length===3&&y===selected[0]&&m===selected[1]&&d===selected[2])button.classList.add('selected');
   button.textContent=d;button.setAttribute('aria-label',`${d}/${m}/${y}`);
-  button.addEventListener('click',()=>{document.getElementById(chartDateTarget==='from'?'chartFrom':'chartTo').value=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;showChartDate(chartDateTarget==='from'?'chartFrom':'chartTo',chartDateTarget==='from'?'chartFromText':'chartToText');document.getElementById('chartCalendar').hidden=true});
+  button.addEventListener('click',()=>{const fromInput=document.getElementById('chartFrom'),toInput=document.getElementById('chartTo'),selectedDate=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;if(chartDateTarget==='from'){fromInput.value=selectedDate;if(toInput.value&&fromInput.value>toInput.value)toInput.value=selectedDate}else{toInput.value=selectedDate;if(fromInput.value&&toInput.value<fromInput.value)fromInput.value=selectedDate}showChartDate('chartFrom','chartFromText');showChartDate('chartTo','chartToText');chartRange='custom';document.querySelectorAll('.chart-tab').forEach(tab=>tab.classList.remove('active'));renderGoldChart();document.getElementById('chartCalendar').hidden=true});
   grid.appendChild(button);
  }
 }
@@ -337,14 +335,9 @@ function renderGoldChart(){
  const chart=document.getElementById('goldChart');
  let rows=history.slice().sort((a,b)=>dateOrder(a.date)-dateOrder(b.date));
  if(!rows.length){chart.innerHTML='<div class="chart-empty">Chưa có dữ liệu để vẽ biểu đồ.</div>';return}
- if(chartRange==='custom'){
-  const from=document.getElementById('chartFrom').value,to=document.getElementById('chartTo').value;
-  if(!from||!to||from>to){chart.innerHTML='<div class="chart-empty">Chọn ngày bắt đầu và ngày kết thúc hợp lệ.</div>';return}
-  rows=rows.filter(item=>toISO(item.date)>=from&&toISO(item.date)<=to);
- }else{
-  const latest=dateOrder(rows[rows.length-1].date),days=chartRange==='week'?7:chartRange==='year'?365:30,cutoff=latest-(days-1)*86400000;
-  rows=rows.filter(item=>dateOrder(item.date)>=cutoff);
- }
+ const from=document.getElementById('chartFrom').value,to=document.getElementById('chartTo').value;
+ if(!from||!to||from>to){chart.innerHTML='<div class="chart-empty">Chọn ngày bắt đầu và ngày kết thúc hợp lệ.</div>';return}
+ rows=rows.filter(item=>toISO(item.date)>=from&&toISO(item.date)<=to);
  const points=rows.map((item,index)=>({index,domestic:Number.isFinite(item.sjc)?item.sjc/1000000:null,world:Number.isFinite(item.world)&&Number.isFinite(item.fx)?item.world*item.fx*37.5/31.1034768/1000000:null}));
  const values=points.flatMap(p=>[p.domestic,p.world]).filter(Number.isFinite);
  if(!values.length){chart.innerHTML='<div class="chart-empty">Chưa có dữ liệu trong khoảng thời gian này.</div>';return}
@@ -358,9 +351,17 @@ function renderGoldChart(){
  chart.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Biểu đồ giá vàng trong nước và vàng thế giới quy đổi, đơn vị triệu đồng mỗi lượng">${grid}${domesticLine?`<polyline points="${domesticLine}" fill="none" stroke="#f79a2a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}${worldLine?`<polyline points="${worldLine}" fill="none" stroke="#4f9cf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}${labels}</svg>`;
  if(!points.some(p=>Number.isFinite(p.world)))chart.insertAdjacentHTML('beforeend','<div class="chart-empty">Chưa có tỷ giá trong dữ liệu; hãy đồng bộ Sheet rồi tải lại.</div>');
 }
-function selectChartRange(range){chartRange=range;document.querySelectorAll('.chart-tab').forEach(button=>button.classList.toggle('active',button.dataset.range===range));document.getElementById('customRange').hidden=range!=='custom';renderGoldChart()}
+function selectChartRange(range){
+ if(!['week','month','year'].includes(range))return;
+ const latest=history[0]?.date,end=latest?new Date(dateOrder(latest)):new Date(),start=new Date(end);
+ if(range==='week')start.setDate(start.getDate()-6);
+ else if(range==='month')start.setDate(1);
+ else start.setMonth(0,1);
+ document.getElementById('chartFrom').value=localISO(start);document.getElementById('chartTo').value=localISO(end);
+ showChartDate('chartFrom','chartFromText');showChartDate('chartTo','chartToText');
+ chartRange=range;document.querySelectorAll('.chart-tab').forEach(button=>button.classList.toggle('active',button.dataset.range===range));renderGoldChart();
+}
 document.getElementById('chartTabs').addEventListener('click',event=>{const button=event.target.closest('[data-range]');if(button)selectChartRange(button.dataset.range)});
-document.getElementById('applyRange').addEventListener('click',()=>selectChartRange('custom'));
 document.querySelectorAll('[data-pick]').forEach(button=>button.addEventListener('click',()=>openChartCalendar(button.dataset.pick)));
 document.getElementById('prevChartMonth').addEventListener('click',()=>{chartCalendarMonth--;if(chartCalendarMonth<1){chartCalendarMonth=12;chartCalendarYear--}renderChartCalendar()});
 document.getElementById('nextChartMonth').addEventListener('click',()=>{chartCalendarMonth++;if(chartCalendarMonth>12){chartCalendarMonth=1;chartCalendarYear++}renderChartCalendar()});

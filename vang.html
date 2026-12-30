@@ -70,7 +70,7 @@
   .gold-table-head,.gold-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;padding:0;font-variant-numeric:tabular-nums}
   .gold-panel[data-tab="compare"] .gold-table-head,.gold-panel[data-tab="compare"] .gold-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding-left:0;padding-right:0}
   .gold-panel[data-tab="compare"] .gold-row{font-size:10px;gap:2px}
-  .gold-panel[data-tab="compare"] .gold-table-head{font-size:9px;line-height:11px;text-align:center}
+  .gold-panel[data-tab="compare"] .gold-table-head{font-size:10px;line-height:11px;text-align:center}
   .gold-table-head{flex:none;min-height:29px;border-bottom:1px solid #385875;color:#999;font-size:11px}
   .gold-table-head span,.gold-row .value{text-align:center}
   .gold-panel:not([data-tab="compare"]) .gold-table-head span:first-child,.gold-panel:not([data-tab="compare"]) .gold-row>.date{transform:translateX(-12px)}
@@ -90,7 +90,13 @@
   .chart-backdrop[hidden]{display:none}.chart-panel{width:min(100%,420px);max-height:100%;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(26,26,26,.97);box-shadow:0 14px 42px #0009}
   .chart-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.chart-panel h2{font-size:18px}.chart-panel header button{width:32px;height:32px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:21px}
   .chart-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.chart-tab,.custom-range button{min-height:32px;padding:5px 3px;border:1px solid #385875;border-radius:9px;background:#222a45;color:#bbb;font:600 11px -apple-system,Helvetica,sans-serif}.chart-tab.active{border-color:#f0689a;background:#482638;color:#ff8db4}
-  .custom-range{display:flex;align-items:end;gap:6px;margin-top:9px}.custom-range[hidden]{display:none}.custom-range label{flex:1;min-width:0;color:#999;font-size:10px}.date-pick{position:relative;display:flex;align-items:center;width:100%;height:33px;margin-top:3px;padding:0 7px;border:1px solid #444;border-radius:10px;background:#232323;color:#eee;font-size:10px;white-space:nowrap;overflow:hidden}.date-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0}.custom-range button{padding:0 9px;color:#eee}
+  .custom-range{display:flex;align-items:end;gap:6px;margin-top:9px}.custom-range[hidden]{display:none}.custom-range label{flex:1;min-width:0;color:#999;font-size:10px}.date-pick{display:flex;align-items:center;width:100%;height:33px;margin-top:3px;padding:0 7px;border:1px solid #444;border-radius:10px;background:#232323;color:#eee;font:10px -apple-system,Helvetica,sans-serif;white-space:nowrap;overflow:hidden;text-align:left}.custom-range button:not(.date-pick){padding:0 9px;color:#eee}
+  .chart-calendar-backdrop{position:fixed;inset:0;z-index:18;display:grid;place-items:center;padding:20px;background:#000a}.chart-calendar-backdrop[hidden]{display:none}
+  .chart-calendar-panel{width:min(100%,350px);padding:16px;border:1px solid #444;border-radius:20px;background:#242424;color:#eee;box-shadow:0 12px 40px #0008}
+  .chart-calendar-head{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;margin-bottom:12px}.chart-calendar-head strong{text-align:center;font-size:16px}
+  .chart-calendar-nav{width:38px;height:38px;border:1px solid #414141;border-radius:12px;background:#2a2a2a;color:#eee;font-size:21px;cursor:pointer}
+  .chart-calendar-weekdays,.chart-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.chart-calendar-weekdays{margin-bottom:6px;color:#999;font-size:11px}
+  .chart-calendar-day{aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:#eee;font:inherit;font-size:14px;cursor:pointer}.chart-calendar-day.outside{color:#777}.chart-calendar-day.today{box-shadow:inset 0 0 0 1px #4f9cf5}.chart-calendar-day.selected{background:#4f9cf5;color:#fff;font-weight:700}
   .gold-chart{min-height:145px;margin-top:10px;border:1px solid #385875;border-radius:12px;background:rgba(23,47,74,.35);overflow:hidden}.gold-chart svg{display:block;width:100%;height:auto}.chart-empty{min-height:145px;display:grid;place-items:center;padding:12px;color:#aaa;text-align:center;font-size:12px}
   .chart-legend{display:grid;gap:7px;margin:10px 2px 2px;color:#bbb;font-size:11px}.chart-legend span{display:flex;align-items:center;gap:7px}.chart-legend i{width:10px;height:10px;border-radius:50%}.legend-sjc{background:#f79a2a}.legend-world{background:#4f9cf5}
   @media(max-width:350px){.gold-tabs{gap:4px}.gold-tab{font-size:11px}.gold-row{gap:5px;padding:0 5px;font-size:11px}.gold-summary strong{font-size:21px}}
@@ -203,12 +209,19 @@
         <button type="button" class="chart-tab" data-range="custom">Tùy chọn</button>
       </div>
       <div class="custom-range" id="customRange" hidden>
-        <label>Từ <span class="date-pick"><span id="chartFromText"></span><input id="chartFrom" type="date" aria-label="Ngày bắt đầu"></span></label>
-        <label>Đến <span class="date-pick"><span id="chartToText"></span><input id="chartTo" type="date" aria-label="Ngày kết thúc"></span></label>
+        <label>Từ <button class="date-pick" type="button" data-pick="from"><span id="chartFromText"></span></button><input id="chartFrom" type="hidden"></label>
+        <label>Đến <button class="date-pick" type="button" data-pick="to"><span id="chartToText"></span></button><input id="chartTo" type="hidden"></label>
         <button id="applyRange" type="button">Áp dụng</button>
       </div>
       <div id="goldChart" class="gold-chart"></div>
       <div class="chart-legend"><span><i class="legend-sjc"></i>Trong nước · triệu/lượng</span><span><i class="legend-world"></i>Thế giới quy đổi · triệu/lượng</span></div>
+    </section>
+  </div>
+  <div class="chart-calendar-backdrop" id="chartCalendar" hidden>
+    <section class="chart-calendar-panel" role="dialog" aria-modal="true" aria-label="Chọn ngày cho biểu đồ">
+      <header class="chart-calendar-head"><button class="chart-calendar-nav" id="prevChartMonth" type="button" aria-label="Tháng trước">‹</button><strong id="chartCalendarTitle"></strong><button class="chart-calendar-nav" id="nextChartMonth" type="button" aria-label="Tháng sau">›</button></header>
+      <div class="chart-calendar-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+      <div class="chart-calendar-days" id="chartCalendarDays"></div>
     </section>
   </div>
   <div class="reload-backdrop" id="reloadDialog" hidden>
@@ -294,10 +307,29 @@ const noteDialog=document.getElementById('noteDialog');
 document.getElementById('goldRows').addEventListener('click',event=>{const button=event.target.closest('[data-note]');if(!button)return;const item=history.find(row=>row.date===button.dataset.note);if(!item)return;document.getElementById('noteDate').textContent=item.date;document.getElementById('noteText').textContent=item.note;noteDialog.hidden=false});
 function closeNote(){noteDialog.hidden=true}document.getElementById('closeNote').addEventListener('click',closeNote);noteDialog.addEventListener('click',event=>{if(event.target===noteDialog)closeNote()});
 let chartRange='month';
+let chartCalendarYear=new Date().getFullYear(),chartCalendarMonth=new Date().getMonth()+1,chartDateTarget='from';
 const chartDialog=document.getElementById('chartDialog');
 function toISO(date){const [day,month,year]=date.split('/');return `${year}-${month}-${day}`}
 function localISO(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`}
 function showChartDate(inputId,textId){const value=document.getElementById(inputId).value;if(!value){document.getElementById(textId).textContent='Chọn ngày';return}const [year,month,day]=value.split('-').map(Number),date=new Date(year,month-1,day),weekday=new Intl.DateTimeFormat('vi-VN',{weekday:'long'}).format(date);document.getElementById(textId).textContent=`${weekday} · ${String(day).padStart(2,'0')}/${String(month).padStart(2,'0')}/${year}`}
+function renderChartCalendar(){
+ const selected=(document.getElementById(chartDateTarget==='from'?'chartFrom':'chartTo').value||'').split('-').map(Number);
+ document.getElementById('chartCalendarTitle').textContent=`Tháng ${chartCalendarMonth} năm ${chartCalendarYear}`;
+ const grid=document.getElementById('chartCalendarDays');grid.replaceChildren();
+ const first=new Date(chartCalendarYear,chartCalendarMonth-1,1),offset=(first.getDay()+6)%7,days=new Date(chartCalendarYear,chartCalendarMonth,0).getDate(),prevDays=new Date(chartCalendarYear,chartCalendarMonth-1,0).getDate(),today=new Date();
+ for(let i=0;i<42;i++){
+  let y=chartCalendarYear,m=chartCalendarMonth,d=i-offset+1,outside=false;
+  if(d<1){d=prevDays+d;m--;outside=true;if(m<1){m=12;y--}}
+  else if(d>days){d-=days;m++;outside=true;if(m>12){m=1;y++}}
+  const button=document.createElement('button');button.type='button';button.className='chart-calendar-day'+(outside?' outside':'');
+  if(y===today.getFullYear()&&m===today.getMonth()+1&&d===today.getDate())button.classList.add('today');
+  if(selected.length===3&&y===selected[0]&&m===selected[1]&&d===selected[2])button.classList.add('selected');
+  button.textContent=d;button.setAttribute('aria-label',`${d}/${m}/${y}`);
+  button.addEventListener('click',()=>{document.getElementById(chartDateTarget==='from'?'chartFrom':'chartTo').value=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;showChartDate(chartDateTarget==='from'?'chartFrom':'chartTo',chartDateTarget==='from'?'chartFromText':'chartToText');document.getElementById('chartCalendar').hidden=true});
+  grid.appendChild(button);
+ }
+}
+function openChartCalendar(target){chartDateTarget=target;const value=document.getElementById(target==='from'?'chartFrom':'chartTo').value||localISO(new Date());const [year,month]=value.split('-').map(Number);chartCalendarYear=year;chartCalendarMonth=month;renderChartCalendar();document.getElementById('chartCalendar').hidden=false}
 function renderGoldChart(){
  const chart=document.getElementById('goldChart');
  let rows=history.slice().sort((a,b)=>dateOrder(a.date)-dateOrder(b.date));
@@ -326,14 +358,17 @@ function renderGoldChart(){
 function selectChartRange(range){chartRange=range;document.querySelectorAll('.chart-tab').forEach(button=>button.classList.toggle('active',button.dataset.range===range));document.getElementById('customRange').hidden=range!=='custom';renderGoldChart()}
 document.getElementById('chartTabs').addEventListener('click',event=>{const button=event.target.closest('[data-range]');if(button)selectChartRange(button.dataset.range)});
 document.getElementById('applyRange').addEventListener('click',()=>selectChartRange('custom'));
-document.getElementById('chartFrom').addEventListener('change',()=>showChartDate('chartFrom','chartFromText'));document.getElementById('chartTo').addEventListener('change',()=>showChartDate('chartTo','chartToText'));
+document.querySelectorAll('[data-pick]').forEach(button=>button.addEventListener('click',()=>openChartCalendar(button.dataset.pick)));
+document.getElementById('prevChartMonth').addEventListener('click',()=>{chartCalendarMonth--;if(chartCalendarMonth<1){chartCalendarMonth=12;chartCalendarYear--}renderChartCalendar()});
+document.getElementById('nextChartMonth').addEventListener('click',()=>{chartCalendarMonth++;if(chartCalendarMonth>12){chartCalendarMonth=1;chartCalendarYear++}renderChartCalendar()});
+const chartCalendar=document.getElementById('chartCalendar');chartCalendar.addEventListener('click',event=>{if(event.target===chartCalendar)chartCalendar.hidden=true});
 document.getElementById('openChart').addEventListener('click',()=>{const newest=history[0]?.date;if(newest){const end=new Date(dateOrder(newest)),start=new Date(end);start.setDate(start.getDate()-29);document.getElementById('chartFrom').value=localISO(start);document.getElementById('chartTo').value=localISO(end);showChartDate('chartFrom','chartFromText');showChartDate('chartTo','chartToText')}chartDialog.hidden=false;selectChartRange('month')});
 function closeChart(){chartDialog.hidden=true}document.getElementById('closeChart').addEventListener('click',closeChart);chartDialog.addEventListener('click',event=>{if(event.target===chartDialog)closeChart()});
 showCachedData();
 const reloadDialog=document.getElementById('reloadDialog');function closeReload(){reloadDialog.hidden=true}
 document.getElementById('reloadPage').addEventListener('click',()=>{reloadDialog.hidden=false});document.getElementById('closeReload').addEventListener('click',closeReload);document.getElementById('cancelReload').addEventListener('click',closeReload);reloadDialog.addEventListener('click',event=>{if(event.target===reloadDialog)closeReload()});document.getElementById('confirmReload').addEventListener('click',()=>{const url=new URL(window.location.href);url.searchParams.set('refresh',Date.now());window.location.replace(url.href)});document.getElementById('updateData').addEventListener('click',signInGoogle);
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeNote();closeChart();closeReload()}});
-document.addEventListener('touchmove',event=>{if(event.target instanceof Element&&event.target.closest('.gold-rows,.chart-panel'))return;event.preventDefault()},{passive:false});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeNote();chartCalendar.hidden=true;closeChart();closeReload()}});
+document.addEventListener('touchmove',event=>{if(event.target instanceof Element&&event.target.closest('.gold-rows,.chart-panel,.chart-calendar-panel'))return;event.preventDefault()},{passive:false});
 </script>
 </body>
 </html>

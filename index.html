@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Twiki">
 <meta name="theme-color" content="#1a1a1a">
@@ -47,7 +48,12 @@ main{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:ce
 .subtile span{max-width:100%;overflow-wrap:anywhere}
 #none{grid-column:1/-1;color:#999;text-align:center;padding:20px 8px}
 @media(max-width:350px){.grid{gap:7px}.tile,.subtile{width:calc((100% - 14px)/3);font-size:12px}.tile i,.subtile i{width:36px;height:36px}.tile svg,.subtile svg{width:22px;height:22px}}
+/* iPhone, mo tu man hinh chinh: phu het chieu cao man hinh */
+html.standalone,html.standalone body,html.standalone .blueprint{height:100vh}
+html.standalone .category-backdrop{bottom:auto;height:100vh}
+html.standalone .category-panel{max-height:calc(100vh - 36px)}
 </style>
+<script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
 <body>
 <svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

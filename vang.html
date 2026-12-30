@@ -63,7 +63,7 @@
   .gold-panel{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   .gold-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;flex:none;margin:2px 0 10px}
   .gold-tab{min-width:0;min-height:36px;padding:5px 3px;border:1px solid #385875;border-radius:11px;background:rgba(23,47,74,.78);color:#bbb;font:600 12px/1.15 -apple-system,Helvetica,sans-serif}
-  .gold-tab.active{border-color:#f0689a;background:#482638;color:#ff8db4}
+  .gold-tab.active{border-color:#38c07f;background:#173b2c;color:#72e0a8}
   .gold-summary{flex:none;min-height:67px;margin:0 0 9px;padding:9px 12px;border:1px solid #385875;border-radius:13px;background:rgba(23,47,74,.7)}
   .gold-summary>span{display:block;color:#999;font-size:11px;line-height:15px}.gold-summary strong{display:block;margin-top:2px;color:#f79a2a;font-size:23px;line-height:28px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .gold-summary .summary-unit{display:inline;font-size:11px;line-height:inherit;font-weight:400;color:#999;white-space:nowrap}
@@ -89,7 +89,7 @@
   .chart-backdrop{position:fixed;top:var(--stock-viewport-top,0px);left:0;right:0;height:var(--stock-viewport-height,100dvh);z-index:16;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:#000a;overscroll-behavior:contain}
   .chart-backdrop[hidden]{display:none}.chart-panel{width:min(100%,420px);max-height:100%;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(26,26,26,.97);box-shadow:0 14px 42px #0009}
   .chart-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.chart-panel h2{font-size:18px}.chart-panel header button{width:32px;height:32px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:21px}
-  .chart-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.chart-tab,.custom-range button{min-height:32px;padding:5px 3px;border:1px solid #385875;border-radius:9px;background:#222a45;color:#bbb;font:600 11px -apple-system,Helvetica,sans-serif}.chart-tab.active{border-color:#f0689a;background:#482638;color:#ff8db4}
+  .chart-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.chart-tab,.custom-range button{min-height:32px;padding:5px 3px;border:1px solid #385875;border-radius:9px;background:#222a45;color:#bbb;font:600 11px -apple-system,Helvetica,sans-serif}.chart-tab.active{border-color:#38c07f;background:#173b2c;color:#72e0a8}
   .custom-range{display:flex;align-items:end;gap:6px;margin-top:9px}.custom-range[hidden]{display:none}.custom-range label{flex:1;min-width:0;color:#999;font-size:10px}.date-pick{display:flex;align-items:center;width:100%;height:33px;margin-top:3px;padding:0 7px;border:1px solid #444;border-radius:10px;background:#232323;color:#eee;font:10px -apple-system,Helvetica,sans-serif;white-space:nowrap;overflow:hidden;text-align:left}.custom-range button:not(.date-pick){padding:0 9px;color:#eee}
   .chart-calendar-backdrop{position:fixed;inset:0;z-index:18;display:grid;place-items:center;padding:20px;background:#000a}.chart-calendar-backdrop[hidden]{display:none}
   .chart-calendar-panel{width:min(100%,350px);padding:16px;border:1px solid #444;border-radius:20px;background:#242424;color:#eee;box-shadow:0 12px 40px #0008}
@@ -176,7 +176,7 @@
     <nav class="top" aria-label="Thao tác giá vàng">
       <div class="date-box" id="dataDate" aria-live="polite">Chưa có dữ liệu</div>
       <div class="actions">
-      <button class="dot" id="reloadPage" style="--dot:#f0689a" aria-label="Tải lại trang" title="Tải lại trang"></button>
+      <button class="dot" id="reloadPage" style="--dot:#38c07f" aria-label="Tải lại trang" title="Tải lại trang"></button>
       <button class="dot" id="updateData" style="--dot:#4f9cf5" aria-label="Cập nhật Google Sheet" title="Cập nhật Google Sheet"></button>
       <button class="dot" id="openChart" style="--dot:#38c07f" aria-label="Mở biểu đồ vàng" title="Biểu đồ vàng"></button>
       </div>
@@ -302,7 +302,11 @@ function signInGoogle(){if(!window.google?.accounts?.oauth2){showLogin('Google S
 async function googleGet(url){const response=await fetch(url,{headers:{Authorization:`Bearer ${accessToken}`}});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error?.message||`Google Sheets API trả lỗi ${response.status}.`);return payload}
 async function loadSheet(){statusEl.textContent='Đang đọc dữ liệu Google Sheet…';try{const base=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}`;const info=await googleGet(`${base}?fields=sheets(properties(sheetId,title))`);const tab=info.sheets?.find(sheet=>Number(sheet.properties.sheetId)===SHEET_GID);if(!tab)throw new Error('Không tìm thấy tab có gid=0 trong Google Sheet.');const range=encodeURIComponent(`'${tab.properties.title.replace(/'/g,"''")}'!A:Z`);const result=await googleGet(`${base}/values/${range}?valueRenderOption=FORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`);history=parseSheet(result.values||[]);localStorage.setItem(CACHE_KEY,JSON.stringify({savedAt:Date.now(),history}));render();statusEl.textContent=''}catch(error){statusEl.textContent=`Không cập nhật được dữ liệu: ${error.message}`}}
 function showCachedData(){try{const saved=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(saved?.history?.length){history=saved.history;render();return}const old=JSON.parse(localStorage.getItem('knowledgeGoldHistoryV1')||'null');if(old?.history?.length){history=old.history.map(item=>({date:item.date,sjc:item.values?.[0]?.price??null,change:item.values?.[0]?.change??null,world:null,note:item.values?.[0]?.note||''}));render();return}}catch{}statusEl.textContent='Chưa có dữ liệu. Chạm nút xanh để cập nhật từ Google Sheet.'}
-document.getElementById('goldTabs').addEventListener('click',event=>{const button=event.target.closest('[data-tab]');if(button){activeTab=button.dataset.tab;render();document.getElementById('goldRows').scrollTop=0}});
+function setMainTab(tab){if(!['sjc','world','compare'].includes(tab)||tab===activeTab)return;activeTab=tab;render();document.getElementById('goldRows').scrollTop=0}
+document.getElementById('goldTabs').addEventListener('click',event=>{const button=event.target.closest('[data-tab]');if(button)setMainTab(button.dataset.tab)});
+let tabTouchStart=null;const goldPanel=document.querySelector('.gold-panel');
+goldPanel.addEventListener('touchstart',event=>{if(event.touches.length===1)tabTouchStart={x:event.touches[0].clientX,y:event.touches[0].clientY}},{passive:true});
+goldPanel.addEventListener('touchend',event=>{if(!tabTouchStart||event.changedTouches.length!==1)return;const dx=event.changedTouches[0].clientX-tabTouchStart.x,dy=event.changedTouches[0].clientY-tabTouchStart.y;tabTouchStart=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.2)return;const tabs=['sjc','world','compare'],index=tabs.indexOf(activeTab);setMainTab(tabs[Math.max(0,Math.min(tabs.length-1,index+(dx<0?1:-1)))])},{passive:true});
 const noteDialog=document.getElementById('noteDialog');
 document.getElementById('goldRows').addEventListener('click',event=>{const button=event.target.closest('[data-note]');if(!button)return;const item=history.find(row=>row.date===button.dataset.note);if(!item)return;document.getElementById('noteDate').textContent=item.date;document.getElementById('noteText').textContent=item.note;noteDialog.hidden=false});
 function closeNote(){noteDialog.hidden=true}document.getElementById('closeNote').addEventListener('click',closeNote);noteDialog.addEventListener('click',event=>{if(event.target===noteDialog)closeNote()});

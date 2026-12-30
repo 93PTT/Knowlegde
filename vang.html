@@ -72,10 +72,10 @@
   .gold-panel[data-tab="compare"] .gold-row{font-size:9px;gap:2px}
   .gold-panel[data-tab="compare"] .gold-table-head{font-size:8px;line-height:10px;text-align:center}
   .gold-table-head{flex:none;min-height:29px;border-bottom:1px solid #385875;color:#999;font-size:11px}
-  .gold-table-head span{text-align:center}.gold-row .value{text-align:right}
+  .gold-table-head span,.gold-row .value{text-align:center}
   .gold-rows{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:8px}
   .gold-row{min-height:42px;border-bottom:1px solid #333;color:#eee;font-size:12px;line-height:16px}
-  .gold-row .date{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#bbb}.gold-row .value{font-weight:650;overflow-wrap:anywhere}
+  .gold-row .date{display:flex;align-items:center;justify-content:center;gap:5px;color:#bbb;text-align:center}.gold-row .value{font-weight:650;overflow-wrap:anywhere}
   .gold-row .change.up{color:#38c07f}.gold-row .change.down{color:#f06464}.gold-row .change.flat{color:#9b7bf0}
   .gold-row .compare-pos{color:#f0689a}.gold-row .compare-neg{color:#4f9cf5}.gold-row .compare-flat{color:#9b7bf0}
   .note-dot{width:11px;height:11px;justify-self:end;border:0;border-radius:50%;background:#38c07f;box-shadow:0 0 0 3px rgba(56,192,127,.14);cursor:pointer}
@@ -260,7 +260,7 @@ function render(){
  const title=activeTab==='sjc'?'Vàng SJC bán ra':activeTab==='world'?'Spot':'So sánh vàng';
  const current=activeTab==='world'?latest?.world:latest?.sjc;
  const converted=Number.isFinite(latest?.world)&&Number.isFinite(latest?.fx)?latest.world*latest.fx*37.5/31.1034768:NaN;
- const summaryValue=activeTab==='world'?price(current):activeTab==='compare'?domestic(latest?.sjc):domestic(current);
+ const summaryValue=activeTab==='world'?price(current):activeTab==='compare'?domestic(latest?.sjc):`${domestic(current)} Triệu/lượng`;
  document.getElementById('goldSummary').innerHTML=`<span>${title}</span><strong>${summaryValue}</strong>`;
  const head=document.getElementById('goldTableHead');
  if(activeTab==='sjc')head.innerHTML='<span>Ngày</span><span>Triệu/lượng</span><span>Chênh lệch</span>';

@@ -206,12 +206,9 @@
         <button type="button" class="chart-tab active" data-range="month">Tháng</button>
         <button type="button" class="chart-tab" data-range="year">Năm</button>
       </div>
-      <div class="custom-range" id="customRange">
-        <label>Từ <button class="date-pick" type="button" data-pick="from"><span id="chartFromText"></span></button><input id="chartFrom" type="hidden"></label>
-        <label>Đến <button class="date-pick" type="button" data-pick="to"><span id="chartToText"></span></button><input id="chartTo" type="hidden"></label>
-      </div>
+      <input id="chartFrom" type="hidden"><input id="chartTo" type="hidden">
       <div id="goldChart" class="gold-chart"></div>
-      <div class="chart-legend"><span><i class="legend-sjc"></i>Trong nước · triệu/lượng</span><span><i class="legend-world"></i>Thế giới quy đổi · triệu/lượng</span></div>
+      <div class="chart-legend"><span><i class="legend-sjc"></i>Trong nước</span><span><i class="legend-world"></i>Thế giới</span></div>
     </section>
   </div>
   <div class="chart-calendar-backdrop" id="chartCalendar" hidden>
@@ -312,7 +309,6 @@ let chartCalendarYear=new Date().getFullYear(),chartCalendarMonth=new Date().get
 const chartDialog=document.getElementById('chartDialog');
 function toISO(date){const [day,month,year]=date.split('/');return `${year}-${month}-${day}`}
 function localISO(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`}
-function showChartDate(inputId,textId){const value=document.getElementById(inputId).value;if(!value){document.getElementById(textId).textContent='Chọn ngày';return}const [year,month,day]=value.split('-').map(Number);document.getElementById(textId).textContent=`${String(day).padStart(2,'0')}/${String(month).padStart(2,'0')}/${year}`}
 function renderChartCalendar(){
  const selected=(document.getElementById(chartDateTarget==='from'?'chartFrom':'chartTo').value||'').split('-').map(Number);
  document.getElementById('chartCalendarTitle').textContent=`Tháng ${chartCalendarMonth} năm ${chartCalendarYear}`;
@@ -326,7 +322,7 @@ function renderChartCalendar(){
   if(y===today.getFullYear()&&m===today.getMonth()+1&&d===today.getDate())button.classList.add('today');
   if(selected.length===3&&y===selected[0]&&m===selected[1]&&d===selected[2])button.classList.add('selected');
   button.textContent=d;button.setAttribute('aria-label',`${d}/${m}/${y}`);
-  button.addEventListener('click',()=>{const fromInput=document.getElementById('chartFrom'),toInput=document.getElementById('chartTo'),selectedDate=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;if(chartDateTarget==='from'){fromInput.value=selectedDate;if(toInput.value&&fromInput.value>toInput.value)toInput.value=selectedDate}else{toInput.value=selectedDate;if(fromInput.value&&toInput.value<fromInput.value)fromInput.value=selectedDate}showChartDate('chartFrom','chartFromText');showChartDate('chartTo','chartToText');chartRange='custom';document.querySelectorAll('.chart-tab').forEach(tab=>tab.classList.remove('active'));renderGoldChart();document.getElementById('chartCalendar').hidden=true});
+  button.addEventListener('click',()=>{const fromInput=document.getElementById('chartFrom'),toInput=document.getElementById('chartTo'),selectedDate=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;if(chartDateTarget==='from'){fromInput.value=selectedDate;if(toInput.value&&fromInput.value>toInput.value)toInput.value=selectedDate}else{toInput.value=selectedDate;if(fromInput.value&&toInput.value<fromInput.value)fromInput.value=selectedDate}chartRange='custom';document.querySelectorAll('.chart-tab').forEach(tab=>tab.classList.remove('active'));renderGoldChart();document.getElementById('chartCalendar').hidden=true});
   grid.appendChild(button);
  }
 }
@@ -347,8 +343,9 @@ function renderGoldChart(){
  const line=key=>points.filter(p=>Number.isFinite(p[key])).map(p=>`${x(p.index).toFixed(1)},${y(p[key]).toFixed(1)}`).join(' ');
  const domesticLine=line('domestic'),worldLine=line('world');
  const grid=[0,1,2].map(i=>{const yy=top+i*(h-top-bottom)/2;return `<line x1="${left}" y1="${yy}" x2="${w-right}" y2="${yy}" stroke="#718096" stroke-opacity=".2"/>`}).join('');
- const labels=`<text x="${left}" y="${h-4}" fill="#999" font-size="9">${rows[0]?.date||''}</text><text x="${w-right}" y="${h-4}" text-anchor="end" fill="#999" font-size="9">${rows[rows.length-1]?.date||''}</text>`;
+ const labels=`<text x="${left}" y="${h-4}" fill="#999" font-size="9" cursor="pointer" data-chart-date="from" role="button" tabindex="0">${rows[0]?.date||''}</text><text x="${w-right}" y="${h-4}" text-anchor="end" fill="#999" font-size="9" cursor="pointer" data-chart-date="to" role="button" tabindex="0">${rows[rows.length-1]?.date||''}</text>`;
  chart.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Biểu đồ giá vàng trong nước và vàng thế giới quy đổi, đơn vị triệu đồng mỗi lượng">${grid}${domesticLine?`<polyline points="${domesticLine}" fill="none" stroke="#f79a2a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}${worldLine?`<polyline points="${worldLine}" fill="none" stroke="#4f9cf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}${labels}</svg>`;
+ chart.querySelectorAll('[data-chart-date]').forEach(label=>{label.addEventListener('click',()=>openChartCalendar(label.dataset.chartDate));label.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openChartCalendar(label.dataset.chartDate)}})});
  if(!points.some(p=>Number.isFinite(p.world)))chart.insertAdjacentHTML('beforeend','<div class="chart-empty">Chưa có tỷ giá trong dữ liệu; hãy đồng bộ Sheet rồi tải lại.</div>');
 }
 function selectChartRange(range){
@@ -358,15 +355,13 @@ function selectChartRange(range){
  else if(range==='month')start.setDate(1);
  else start.setMonth(0,1);
  document.getElementById('chartFrom').value=localISO(start);document.getElementById('chartTo').value=localISO(end);
- showChartDate('chartFrom','chartFromText');showChartDate('chartTo','chartToText');
  chartRange=range;document.querySelectorAll('.chart-tab').forEach(button=>button.classList.toggle('active',button.dataset.range===range));renderGoldChart();
 }
 document.getElementById('chartTabs').addEventListener('click',event=>{const button=event.target.closest('[data-range]');if(button)selectChartRange(button.dataset.range)});
-document.querySelectorAll('[data-pick]').forEach(button=>button.addEventListener('click',()=>openChartCalendar(button.dataset.pick)));
 document.getElementById('prevChartMonth').addEventListener('click',()=>{chartCalendarMonth--;if(chartCalendarMonth<1){chartCalendarMonth=12;chartCalendarYear--}renderChartCalendar()});
 document.getElementById('nextChartMonth').addEventListener('click',()=>{chartCalendarMonth++;if(chartCalendarMonth>12){chartCalendarMonth=1;chartCalendarYear++}renderChartCalendar()});
 const chartCalendar=document.getElementById('chartCalendar');chartCalendar.addEventListener('click',event=>{if(event.target===chartCalendar)chartCalendar.hidden=true});
-document.getElementById('openChart').addEventListener('click',()=>{const newest=history[0]?.date;if(newest){const end=new Date(dateOrder(newest)),start=new Date(end);start.setDate(start.getDate()-29);document.getElementById('chartFrom').value=localISO(start);document.getElementById('chartTo').value=localISO(end);showChartDate('chartFrom','chartFromText');showChartDate('chartTo','chartToText')}chartDialog.hidden=false;selectChartRange('month')});
+document.getElementById('openChart').addEventListener('click',()=>{chartDialog.hidden=false;selectChartRange('month')});
 function closeChart(){chartDialog.hidden=true}chartDialog.addEventListener('click',event=>{if(event.target===chartDialog)closeChart()});
 showCachedData();
 const reloadDialog=document.getElementById('reloadDialog');function closeReload(){reloadDialog.hidden=true}

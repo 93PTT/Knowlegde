@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Knowledge">
+<meta name="theme-color" content="#1a1a1a">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="icon" type="image/png" href="logo.png?v=5">
+<link rel="apple-touch-icon" href="logo.png?v=5">
+<title>Vàng | Knowledge</title>
+<style>
+  :root{color-scheme:dark;--pink:#f0689a;--blue:#4f9cf5;--green:#38c07f}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+  .blueprint{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.48}
+  .screen{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+  .top{min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;margin-bottom:8px}
+  .actions{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+  .dot{width:34px;height:34px;flex:none;padding:0;border:0;border-radius:50%;background:var(--dot);cursor:pointer}
+  .dot:disabled{cursor:default}
+  h1{margin:0 4px 8px;font-size:22px;line-height:28px;font-weight:700}
+  .date-box{flex:none;min-width:0;min-height:34px;display:flex;align-items:center;justify-content:center;margin:0;padding:6px 12px;border:1px solid #444;border-radius:18px;background:#232323;color:#eee;font-size:12px;line-height:18px;text-align:center;white-space:nowrap}
+  .grid-panel{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+  .load-status{width:100%;flex:none;margin:0 4px 8px;color:#bbb;text-align:center;font-size:12px;line-height:16px;overflow-wrap:anywhere}
+  .load-status:empty,.stock-head{display:none}
+  #googleLogin{padding:8px 14px;border:1px solid #385875;border-radius:12px;background:#222a45;color:#eee;font:500 13px -apple-system,Helvetica,sans-serif}
+  .stock-grid{width:100%;max-width:360px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px}
+  .stock-card{position:relative;overflow:hidden;flex:none;width:100%;aspect-ratio:2.8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 12px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(23,47,74,.88);color:#eee;font:500 12px/1.2 -apple-system,Helvetica,sans-serif;text-align:center;cursor:pointer}
+  .stock-card:active{filter:brightness(1.2);transform:scale(.97)}
+  .ticker{width:48px;height:28px;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--stock-color);color:#fff;font-size:12px;font-weight:800}
+  .company-name{width:100%;min-height:28px;display:flex;align-items:center;justify-content:center;overflow:hidden;overflow-wrap:anywhere;font-size:12px;line-height:14px;font-weight:500}
+  .stock-values{width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 8px}
+  .latest,.pct{max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .latest{text-align:left;font-style:normal;font-size:11px;line-height:15px;font-weight:700;color:#eee}
+  .latest.up,.pct.up{color:#38c07f}.latest.down,.pct.down{color:#f06464}.latest.flat,.pct.flat{color:#9b7bf0}
+  .pct{text-align:right;color:#999;font-size:10px;line-height:13px}
+  button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
+  #sheet{position:fixed;top:var(--stock-viewport-top,0px);left:0;right:0;bottom:auto;height:var(--stock-viewport-height,100dvh);z-index:10;display:grid;place-items:center;background:rgba(0,0,0,.68);padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);overscroll-behavior:contain}
+  #sheet[hidden]{display:none}
+  #sheet section{position:relative;isolation:isolate;width:min(100%,390px);max-height:calc(var(--stock-viewport-height,100dvh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px);min-height:0;display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(26,26,26,.96);border:1.5px solid #2e5378;border-radius:20px;box-shadow:0 14px 42px #0009}
+  .sheet-blueprint{position:absolute;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;opacity:.42}
+  #sheet section>*:not(.sheet-blueprint){position:relative;z-index:1}
+  #sheet header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px 10px}
+  .detail-stock-title{min-width:0;display:flex;align-items:center;gap:11px}.detail-ticker{width:48px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;color:#fff;font-size:12px;font-weight:800}
+  #sheet h2{font-size:19px;line-height:23px}#sheet header p{color:#999;font-size:13px;line-height:18px}
+  #sheet header button{width:36px;height:36px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:20px}
+  .price-box{margin:0 14px 8px;padding:9px 12px;border:1px solid #385875;border-radius:12px;background:rgba(23,47,74,.58)}.price-box span{display:block;color:#999;font-size:11px;line-height:15px}.price-box strong{display:block;margin-top:2px;font-size:25px;line-height:30px;font-variant-numeric:tabular-nums}.price-box strong.up{color:#38c07f}.price-box strong.down{color:#f06464}.price-box strong.flat{color:#9b7bf0}
+  .chart-ranges{display:flex;gap:6px;margin:0 14px 5px}.chart-range{flex:1;height:29px;border:1px solid #385875;border-radius:9px;background:#222a45;color:#bbb;font:500 12px -apple-system,Helvetica,sans-serif;cursor:pointer}.chart-range.active{border-color:#f0689a;background:#482638;color:#ff8db4;font-weight:700}
+  #chart{flex:none}#chart svg{display:block;width:calc(100% - 28px);height:82px;margin:0 14px}.chart-empty{height:82px;display:grid;place-items:center;color:#999;font-size:12px}
+  .hl{display:flex;justify-content:space-between;padding:6px 16px 10px;color:#999;font-size:13px}.hl b{color:#eee;margin-left:4px}
+  .detail-head,.detail-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:0 14px;font-size:13px;line-height:34px;font-variant-numeric:tabular-nums}
+  .detail-note{padding:0 14px 8px;color:#999;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+  .detail-head{color:#999;font-size:12px;border-bottom:1px solid #385875}
+  .detail-head span+span,.detail-row span+span{text-align:right}
+  #rows{min-height:0;border-radius:0 0 18px 18px;padding-bottom:8px}#rows .detail-row{border-bottom:1px solid #333}
+  #rows .detail-row span:last-child{justify-self:end;min-width:68px;text-align:center;line-height:24px;margin:6px 0;border-radius:7px}
+  #rows .detail-row span.up:last-child{background:#12382a;color:#3ddc97}#rows .detail-row span.down:last-child{background:#451f22;color:#ff6b6b}
+  #rows .detail-row span.flat:last-child{background:#2b2440;color:#b89aff}
+  .reload-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#0009}
+  .reload-backdrop[hidden]{display:none}.reload-panel{position:relative;width:min(100%,390px);padding:16px;border:1px solid #385875;border-radius:18px;background:#1a1a1a;box-shadow:0 12px 40px #0008}
+  .reload-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.reload-head h2{font-size:19px}
+  .reload-close{width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:23px;line-height:1;cursor:pointer}
+  .reload-copy{margin:4px 0 16px;color:#bbb;font-size:14px;line-height:1.45}.reload-actions{display:flex;justify-content:flex-end;gap:8px}
+  .reload-actions button{min-width:82px;height:38px;padding:0 14px;border:1px solid #385875;border-radius:11px;background:#222a45;color:#eee;font:500 14px -apple-system,Helvetica,sans-serif;cursor:pointer}
+  .reload-actions .confirm-reload{border-color:#f0689a;background:#f0689a;color:#fff;font-weight:700}
+  @media(max-width:350px){.screen{padding-left:12px;padding-right:12px}.stock-grid{gap:7px}.stock-card{border-radius:16px;padding-left:8px;padding-right:8px}.ticker{width:42px;height:26px;font-size:11px}.company-name{font-size:11px}.latest{font-size:10px}.pct{font-size:9px}.date-box{padding-left:8px;padding-right:8px;font-size:11px}.dot{width:32px;height:32px}}
+  /* iPhone, mo tu man hinh chinh: phu het chieu cao man hinh */
+  html.standalone,html.standalone body{height:100vh}
+  html.standalone .blueprint,html.standalone .screen{height:100vh}
+  html.standalone #sheet{top:0;height:100vh}
+  html.standalone #sheet section{max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px)}
+  html.standalone .reload-backdrop{bottom:auto;height:100vh}
+</style>
+<script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
+</head>
+<body>
+<svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><pattern id="technicalGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".45" opacity=".34"/></pattern></defs>
+ <rect width="375" height="812" fill="url(#technicalGrid)"/>
+ <g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".44">
+  <g transform="translate(47 125)"><circle cx="0" cy="0" r="18"/><circle cx="0" cy="0" r="7"/><path d="M-25 0h50M0-25v50M-13-13l26 26M13-13l-26 26" stroke-dasharray="3 4"/></g>
+  <g transform="translate(320 205)"><path d="M0-24v48M-21-12l42 24M21-12l-42 24"/><ellipse rx="27" ry="10" transform="rotate(45)"/><ellipse rx="27" ry="10" transform="rotate(-45)"/><circle r="3" fill="#8aa3c2"/></g>
+  <g transform="translate(62 430)"><path d="M-22 18l22-38 22 38zM-12 8h24M0-20v28"/><circle cx="0" cy="-3" r="28" stroke-dasharray="2 5"/></g>
+  <g transform="translate(310 594)"><path d="M-24-12h48v28h-48zM-14-12v-8h28v8M-12 0h24M-12 8h16"/><path d="M-34 25h68" stroke-dasharray="4 4"/></g>
+  <path d="M18 700h54l12-12 14 24 14-24 14 12h45" stroke-dasharray="5 4"/>
+  <path d="M250 76h34m-17-17v34m-12-12 24-24m0 24-24-24"/>
+ </g>
+ <g fill="none" stroke="#8aa3c2" stroke-width=".9" opacity=".5">
+  <g transform="translate(150 72)"><path d="M-16-10l16-9 16 9v19L0 19l-16-10zM-16-10L0 0l16-10M0 0v19"/><circle cx="0" cy="0" r="27" stroke-dasharray="2 5"/></g>
+  <g transform="translate(270 154)"><path d="M-18 17c2-12 7-27 18-30 11 3 16 18 18 30zM-11 7h22M-7-1H7M-3-9H3"/><path d="M-24 22h48"/></g>
+  <g transform="translate(108 238)"><circle r="21"/><circle r="6"/><ellipse rx="30" ry="10" transform="rotate(35)"/><ellipse rx="30" ry="10" transform="rotate(-35)"/><circle cx="23" cy="-10" r="2.5" fill="#8aa3c2"/></g>
+  <g transform="translate(240 300)"><path d="M-22-14h44M-17-14v28M-6-14v28M6-14v28M17-14v28M-24 15h48M-27-19h54l-27-12z"/></g>
+  <g transform="translate(55 314)"><path d="M-17-17h34v34h-34zM-17-6h34M-17 5h34M-6-17v34M5-17v34"/><path d="M-26 24h52" stroke-dasharray="3 4"/></g>
+  <g transform="translate(167 355)"><path d="M-21 17C-8 4-8-6-3-17c3 11 7 21 24 34M-15 8h30M-11-2h22M-7-11h14"/><circle r="28" stroke-dasharray="1 5"/></g>
+  <g transform="translate(326 365)"><path d="M0-22v44M-22 0h44M-16-16l32 32M16-16l-32 32"/><circle r="20"/><circle r="9"/></g>
+  <g transform="translate(94 515)"><path d="M-22 18h44M-17 18V2a17 17 0 0 1 34 0v16M-10 18V4a10 10 0 0 1 20 0v14M-3 18V6a3 3 0 0 1 6 0v12"/><path d="M-26 23h52" stroke-dasharray="3 4"/></g>
+  <g transform="translate(218 488)"><path d="M-21-17l42 34M-21 17l42-34M-21-17h42v34h-42z"/><circle r="7"/><path d="M0-27v54M-28 0h56" stroke-dasharray="2 4"/></g>
+  <g transform="translate(305 473)"><path d="M-19-20h38v40h-38zM-12-12h24M-12-4h18M-12 4h24M-12 12h12"/><circle cx="23" cy="-20" r="3"/></g>
+  <g transform="translate(50 621)"><path d="M-22 18h44M-16 18V0h32v18M-12 0v-12h24V0M-8-12l8-12 8 12M-8 7h16"/></g>
+  <g transform="translate(176 648)"><path d="M-22 0c8-18 16-18 22 0s14 18 22 0M-22 11c8-18 16-18 22 0s14 18 22 0"/><path d="M-25-22h50M-25 22h50" stroke-dasharray="3 4"/></g>
+  <g transform="translate(294 679)"><path d="M0-24l6 11 13-5-5 13 11 5-11 6 5 13-13-5-6 11-6-11-13 5 5-13-11-6 11-5-5-13 13 5z"/><circle r="7"/></g>
+  <g transform="translate(113 746)"><path d="M-20 14C-10-19 10-19 20 14M-14 7h28M-8-6h16M0-20v40"/><circle r="27" stroke-dasharray="2 5"/></g>
+  <g transform="translate(246 766)"><path d="M-22 16l11-32 11 21 9-13 13 24zM-24 22h48"/><circle cx="-11" cy="-16" r="2" fill="#8aa3c2"/><circle cx="9" cy="-8" r="2" fill="#8aa3c2"/></g>
+ </g>
+ <g fill="#91a8c4" opacity=".38" stroke="none" style="font:italic 11px Georgia,serif">
+  <text x="25" y="89">∑x²</text><text x="204" y="132">F = ma</text><text x="291" y="270">πr²</text>
+  <text x="29" y="390">a²+b²</text><text x="270" y="425">∫ f(x)</text><text x="148" y="572">H₂O</text>
+  <text x="216" y="720">E = mc²</text><text x="28" y="790">Δx / Δt</text>
+ </g>
+ <g fill="none" stroke="#8aa3c2" stroke-width=".85" opacity=".54">
+  <g transform="translate(-8 38)"><circle r="31"/><circle r="20" stroke-dasharray="2 4"/><path d="M-37 0h74M0-37v74M-26-26l52 52M26-26l-52 52"/></g>
+  <g transform="translate(365 35)"><path d="M-20 0h40M0-20v40M-14-14l28 28M14-14l-28 28"/><circle r="25"/><circle r="5"/></g>
+  <g transform="translate(14 185)"><path d="M-22 15h44M-18 15V-9h36v24M-11-9v-9h22v9M-7-18l7-10 7 10"/><circle r="30" stroke-dasharray="3 5"/></g>
+  <g transform="translate(365 286)"><path d="M-24-12l24-14 24 14v27H-24zM-24-12L0 2l24-14M0 2v13"/><circle r="34" stroke-dasharray="2 5"/></g>
+  <g transform="translate(4 365)"><path d="M-20 16h40M-15 16V-4h30v20M-9-4v-12h18v12M-6-16l6-9 6 9"/></g>
+  <g transform="translate(370 435)"><path d="M-26 0h52M-18-13h36M-18 13h36M0-25v50"/><circle r="20"/><circle r="8"/></g>
+  <g transform="translate(4 563)"><path d="M-25 17l13-34 12 22 9-13 16 25zM-27 23h54"/><circle cx="-12" cy="-17" r="2" fill="#8aa3c2"/></g>
+  <g transform="translate(368 745)"><path d="M0-29l7 14 16-6-6 16 14 7-14 7 6 16-16-6-7 14-7-14-16 6 6-16-14-7 14-7-6-16 16 6z"/><circle r="8"/></g>
+  <g transform="translate(183 803)"><path d="M-31 16h62M-23 16C-12-18 12-18 23 16M-16 7h32M-9-5h18M0-20v40"/><circle r="34" stroke-dasharray="2 5"/></g>
+  <path d="M28 54h39m-19-18v36m-13-13 26-26m0 26L35 36" stroke-dasharray="3 3"/>
+  <path d="M336 548h25m-13-13v26m-9-9 18-18m0 18-18-18"/>
+ </g>
+ <g fill="#91a8c4" opacity=".4" stroke="none" style="font:italic 10px Georgia,serif">
+  <text x="5" y="275">v = d/t</text><text x="326" y="345">∮B·dl</text>
+  <text x="8" y="482">Σ F</text><text x="320" y="625">x² + y²</text>
+  <text x="16" y="735">∫dx</text><text x="312" y="790">Ω / R</text>
+ </g>
+</svg>
+  <main class="screen">
+    <nav class="top" aria-label="Thao tác giá vàng">
+      <div class="date-box" id="dataDate" aria-live="polite">Chưa có dữ liệu</div>
+      <div class="actions">
+      <button class="dot" id="reloadPage" style="--dot:#f0689a" aria-label="Tải lại trang" title="Tải lại trang"></button>
+      <button class="dot" id="updateData" style="--dot:#4f9cf5" aria-label="Cập nhật Google Sheet" title="Cập nhật Google Sheet"></button>
+      <button class="dot" style="--dot:#38c07f" aria-label="Chưa có chức năng" disabled></button>
+      </div>
+    </nav>
+    <section class="grid-panel" aria-label="Giá vàng SJC"><p class="load-status" id="loadStatus" aria-live="polite"></p><div class="stock-head" aria-hidden="true"><span>Mã</span><span>Giá</span><span>Thay đổi</span></div><div class="stock-grid" id="stockGrid"></div></section>
+  </main>
+  <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="code" hidden>
+    <section>
+      <svg class="sheet-blueprint" viewBox="0 0 390 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="sheetGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".55" opacity=".42"/></pattern></defs><rect width="390" height="650" fill="url(#sheetGrid)"/><g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".68"><g transform="translate(43 82)"><circle r="24"/><circle r="7"/><path d="M-31 0h62M0-31v62M-21-21l42 42M21-21l-42 42" stroke-dasharray="3 4"/></g><g transform="translate(340 85)"><path d="M-23 0h46M0-23v46M-16-16l32 32M16-16l-32 32"/><circle r="18"/><circle r="4"/></g><g transform="translate(55 520)"><path d="M-22 16C-10-18 10-18 22 16M-15 7h30M-8-5h16M0-20v40"/><circle r="31" stroke-dasharray="2 5"/></g><g transform="translate(333 530)"><path d="M0-25l7 13 15-5-5 15 13 7-13 7 5 15-15-5-7 13-7-13-15 5 5-15-13-7 13-7-5-15 15 5z"/><circle r="7"/></g><path d="M115 48h45m-22-22v44m-16-16 32-32m0 32-32-32M70 300h48l12-12 14 24 14-24 14 12h44" stroke-dasharray="4 4"/><g transform="translate(270 330)"><circle r="24"/><circle r="7"/><ellipse rx="34" ry="12" transform="rotate(40)"/><ellipse rx="34" ry="12" transform="rotate(-40)"/></g></g><g fill="#91a8c4" opacity=".5" stroke="none" style="font:italic 11px Georgia,serif"><text x="12" y="143">∑x²</text><text x="289" y="143">F = ma</text><text x="173" y="610">E = mc²</text></g></svg>
+      <header><div class="detail-stock-title"><strong class="detail-ticker" id="detailTicker"></strong><div><h2 id="code"></h2><p id="name"></p></div></div><button id="closeSheet" aria-label="Đóng">×</button></header>
+      <div class="price-box"><span>Giá hiện tại</span><strong id="price"></strong></div>
+      <div class="chart-ranges" id="chartRanges" role="group" aria-label="Khoảng thời gian biểu đồ"><button class="chart-range" type="button" data-range="week">Tuần</button><button class="chart-range active" type="button" data-range="month" aria-pressed="true">Tháng</button><button class="chart-range" type="button" data-range="year">Năm</button></div>
+      <div id="chart"></div>
+      <div class="detail-head"><span>Ngày</span><span>Giá</span><span>Tăng/giảm</span></div>
+      <div id="rows"></div>
+    </section>
+  </div>
+  <div class="reload-backdrop" id="reloadDialog" hidden>
+    <section class="reload-panel" role="dialog" aria-modal="true" aria-labelledby="reloadTitle">
+      <div class="reload-head"><h2 id="reloadTitle">Tải lại trang?</h2><button class="reload-close" id="closeReload" type="button" aria-label="Đóng">×</button></div>
+      <p class="reload-copy">Bạn có muốn tải lại trang Chứng khoán không?</p>
+      <div class="reload-actions"><button id="cancelReload" type="button">Hủy</button><button class="confirm-reload" id="confirmReload" type="button">Tải lại</button></div>
+    </section>
+  </div>
+<script>
+const SHEET_ID='1foEyOl4PkPm-t1YroqNLiolgS1pVcqwL28-zwhkYaYQ';
+const SHEET_GID=0;
+const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
+const stocks=[{ticker:'SJC',name:'Vàng SJC',color:'#f79a2a'}];
+const grid=document.getElementById('stockGrid');
+const statusEl=document.getElementById('loadStatus');
+const CACHE_KEY='knowledgeGoldHistoryV1';
+let activeChartStock=null,activeChartRows=[],chartRange='month';
+const fmtPrice=value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value);
+const fmtPercent=value=>`${value<0?'-':''}${new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Math.abs(value))}%`;
+function numberValue(raw){
+  if(raw==null||String(raw).trim()==='')return NaN;
+  let text=String(raw).trim().replace(/\s/g,'').replace(/%/g,'').replace(/[^\d.,+-]/g,'');
+  if(text.includes(','))text=text.replace(/\./g,'').replace(',','.');
+  return Number(text);
+}
+function dateValue(raw){
+  const text=String(raw||'').trim();
+  return /^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/.test(text)?text.replace(/-/g,'/'):'';
+}
+function dateOrder(date){const [day,month,year]=date.split('/').map(Number);return new Date(year,month-1,day).getTime();}
+const displayPrice=value=>Number.isFinite(value)?fmtPrice(value):'—';
+const displayChange=value=>Number.isFinite(value)?fmtPercent(value):'—';
+const changeClass=value=>!Number.isFinite(value)?'flat':value>0?'up':value<0?'down':'flat';
+function renderRows(parsed){
+  const headerIndex=parsed.findIndex(row=>row.some(cell=>/^(ngày|ngay|date)$/i.test(String(cell).trim())));
+  if(headerIndex<0)throw new Error('Không tìm thấy hàng tiêu đề NGÀY trong sheet.');
+  const dateCol=parsed[headerIndex].findIndex(cell=>/^(ngày|ngay|date)$/i.test(String(cell).trim()));
+  const data=[];
+  for(const row of parsed.slice(headerIndex+1)){
+    const date=dateValue(row[dateCol]);if(!date)continue;
+    const values=stocks.map((stock,i)=>({price:numberValue(row[dateCol+1+i*3]),change:numberValue(row[dateCol+2+i*3]),note:String(row[dateCol+3+i*3]||'').trim()}));
+    if(values.some(v=>Number.isFinite(v.price)||Number.isFinite(v.change)))
+      data.push({date,values:values.map(v=>({price:Number.isFinite(v.price)?v.price:null,change:Number.isFinite(v.change)?v.change:null,note:v.note}))});
+  }
+  if(!data.length)throw new Error('Đã đọc sheet nhưng không tìm thấy hàng dữ liệu hợp lệ.');
+  return data.sort((a,b)=>dateOrder(b.date)-dateOrder(a.date));
+}
+function renderStockChart(stock,rows,range){
+  const days=range==='week'?7:range==='year'?365:30;
+  const priceRows=rows.filter(item=>Number.isFinite(item.values[stocks.indexOf(stock)].price));
+  if(!priceRows.length){document.getElementById('chart').innerHTML='<p class="chart-empty">Chưa có dữ liệu giá trong khoảng này.</p>';return;}
+  const anchor=new Date(dateOrder(priceRows[0].date)),cutoff=new Date(anchor);cutoff.setDate(cutoff.getDate()-(days-1));
+  const values=priceRows.filter(item=>dateOrder(item.date)>=cutoff.getTime()).map(item=>item.values[stocks.indexOf(stock)].price).reverse();
+  if(!values.length){document.getElementById('chart').innerHTML='<p class="chart-empty">Chưa có dữ liệu giá trong khoảng này.</p>';return;}
+  const lo=Math.min(...values),hi=Math.max(...values),fmt=value=>fmtPrice(value);
+  const points=values.map((value,i)=>[values.length===1?160:4+i*312/(values.length-1),8+(hi-value)*68/(hi-lo||1)]);
+  const line=points.map(point=>point.map(value=>value.toFixed(1)).join(',')).join(' '),end=points[points.length-1];
+  document.getElementById('chart').innerHTML=`<svg viewBox="0 0 320 82" role="img" aria-label="Giá vàng trong ${range==='week'?'tuần':range==='year'?'năm':'tháng'}: ${fmt(lo)} đến ${fmt(hi)}"><defs><linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${stock.color}" stop-opacity=".35"/><stop offset="1" stop-color="${stock.color}" stop-opacity="0"/></linearGradient></defs><polygon points="4,82 ${line} 316,82" fill="url(#priceFill)"/><polyline points="${line}" fill="none" stroke="${stock.color}" stroke-width="2" stroke-linejoin="round"/><circle cx="${end[0]}" cy="${end[1]}" r="3.5" fill="#fff"/></svg><div class="hl"><span>Thấp nhất <b>${fmt(lo)}</b></span><span>Cao nhất <b>${fmt(hi)}</b></span></div>`;
+}
+function openStock(stock,index,history){
+  const detailTicker=document.getElementById('detailTicker');detailTicker.textContent=stock.ticker;detailTicker.style.background=stock.color;
+  document.getElementById('code').textContent=stock.ticker;
+  document.getElementById('name').textContent=stock.name;
+  const rows=history.filter(item=>Number.isFinite(item.values[index].price)||Number.isFinite(item.values[index].change));
+  const last=rows[0]?.values[index]||{};
+  const price=document.getElementById('price');price.textContent=displayPrice(last.price);price.className=changeClass(last.change);
+  document.getElementById('rows').innerHTML=rows.map(item=>{const v=item.values[index];const note=v.note?`<div class="detail-note">${v.note.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</div>`:'';return `<div class="detail-row"><span>${item.date}</span><span>${displayPrice(v.price)}</span><span class="${changeClass(v.change)}">${displayChange(v.change)}</span></div>${note}`;}).join('')||'<div class="detail-row"><span>Chưa có dữ liệu</span></div>';
+  activeChartStock=stock;activeChartRows=rows;chartRange='month';
+  document.querySelectorAll('.chart-range').forEach(button=>{const active=button.dataset.range===chartRange;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});
+  renderStockChart(stock,rows,chartRange);
+  document.getElementById('sheet').hidden=false;
+  document.getElementById('rows').scrollTop=0;
+}
+function renderCards(history){
+  history.sort((a,b)=>dateOrder(b.date)-dateOrder(a.date));
+  const newestDate=history[0]?.date;
+  if(newestDate){const [day,month,year]=newestDate.split('/').map(Number);document.getElementById('dataDate').textContent=new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(year,month-1,day));}
+  grid.innerHTML='';
+  stocks.forEach((stock,index)=>{
+    const latest=history.find(item=>Number.isFinite(item.values[index].price)||Number.isFinite(item.values[index].change))?.values[index]||{};const cls=changeClass(latest.change);
+    const card=document.createElement('button');card.type='button';card.className='stock-card';card.setAttribute('aria-label',`${stock.ticker}, ${stock.name}, mở lịch sử`);
+    card.style.setProperty('--stock-color',stock.color);
+    const compactChange=Number.isFinite(latest.change)?`${latest.change>0?'+':''}${fmtPercent(latest.change)}`:'—';
+    card.innerHTML=`<strong class="ticker">${stock.ticker}</strong><span class="company-name">${stock.name}</span><span class="stock-values"><em class="latest ${cls}">${displayPrice(latest.price)}</em><span class="pct ${cls}">${compactChange}</span></span>`;
+    card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
+  });
+  statusEl.textContent='';
+}
+let tokenClient=null;
+let accessToken=null;
+function showLogin(message='Đăng nhập Google để đọc bảng tính riêng tư.'){
+  statusEl.textContent=message;
+  const button=document.createElement('button');button.type='button';button.id='googleLogin';button.textContent='Đăng nhập Google';button.style.marginLeft='8px';
+  button.addEventListener('click',signInGoogle);statusEl.appendChild(button);
+}
+function signInGoogle(){
+  if(!window.google?.accounts?.oauth2){showLogin('Google Sign-In chưa tải xong. Thử lại sau vài giây.');return;}
+  tokenClient=window.google.accounts.oauth2.initTokenClient({
+    client_id:CLIENT_ID,
+    scope:'https://www.googleapis.com/auth/spreadsheets.readonly',
+    callback:async response=>{
+      if(response.error){showLogin(`Google không cấp quyền đọc Sheet (${response.error}).`);return;}
+      accessToken=response.access_token;
+      await loadSheet();
+    }
+  });
+  tokenClient.requestAccessToken();
+}
+async function googleGet(url){
+  const response=await fetch(url,{headers:{Authorization:`Bearer ${accessToken}`}});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok){const error=new Error(payload.error?.message||`Google Sheets API trả lỗi ${response.status}.`);error.status=response.status;throw error;}
+  return payload;
+}
+async function loadSheet(){
+  statusEl.textContent='Đang đọc dữ liệu Google Sheet…';
+  try{
+    const base=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}`;
+    const info=await googleGet(`${base}?fields=sheets(properties(sheetId,title))`);
+    const tab=info.sheets?.find(sheet=>Number(sheet.properties.sheetId)===SHEET_GID);
+    if(!tab)throw new Error('Không tìm thấy tab có gid=0 trong Google Sheet.');
+    const range=encodeURIComponent(`'${tab.properties.title.replace(/'/g,"''")}'!A:E`);
+    const result=await googleGet(`${base}/values/${range}?valueRenderOption=FORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`);
+    const history=renderRows(result.values||[]);
+    localStorage.setItem(CACHE_KEY,JSON.stringify({savedAt:Date.now(),history}));
+    renderCards(history);
+  }catch(error){
+    statusEl.textContent=`Không cập nhật được dữ liệu: ${error.message}`;
+  }
+}
+function showCachedData(){
+  try{const saved=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(saved?.history?.length){renderCards(saved.history);statusEl.textContent='';return;}}catch{}
+  statusEl.textContent='Chưa có dữ liệu. Chạm nút xanh để cập nhật từ Google Sheet.';
+}
+showCachedData();
+const reloadDialog=document.getElementById('reloadDialog');
+function closeReload(){reloadDialog.hidden=true}
+document.getElementById('reloadPage').addEventListener('click',()=>{reloadDialog.hidden=false});
+document.getElementById('closeReload').addEventListener('click',closeReload);
+document.getElementById('cancelReload').addEventListener('click',closeReload);
+reloadDialog.addEventListener('click',event=>{if(event.target===reloadDialog)closeReload()});
+document.getElementById('confirmReload').addEventListener('click',()=>{const url=new URL(window.location.href);url.searchParams.set('refresh',Date.now());window.location.replace(url.href)});
+document.getElementById('updateData').addEventListener('click',signInGoogle);
+const sheet=document.getElementById('sheet');
+function syncVisibleViewport(){const viewport=window.visualViewport,root=document.documentElement;root.style.setProperty('--stock-viewport-height',`${viewport?.height||window.innerHeight}px`);root.style.setProperty('--stock-viewport-top',`${viewport?.offsetTop||0}px`)}
+syncVisibleViewport();window.addEventListener('resize',syncVisibleViewport);if(window.visualViewport){window.visualViewport.addEventListener('resize',syncVisibleViewport);window.visualViewport.addEventListener('scroll',syncVisibleViewport)}
+document.getElementById('closeSheet').addEventListener('click',()=>sheet.hidden=true);
+document.getElementById('chartRanges').addEventListener('click',event=>{const button=event.target.closest('[data-range]');if(!button||!activeChartStock)return;chartRange=button.dataset.range;document.querySelectorAll('.chart-range').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active))});renderStockChart(activeChartStock,activeChartRows,chartRange)});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){sheet.hidden=true;closeReload()}});
+
+</script>
+</body>
+</html>
+

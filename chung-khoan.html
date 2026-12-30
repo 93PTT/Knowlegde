@@ -32,24 +32,24 @@
   .stock-card:active{filter:brightness(1.2);transform:scale(.97)}
   .ticker{width:48px;height:28px;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--stock-color);color:#fff;font-size:12px;font-weight:800}
   .company-name{width:100%;min-height:28px;display:flex;align-items:center;justify-content:center;overflow:hidden;overflow-wrap:anywhere;font-size:12px;line-height:14px;font-weight:500}
-  .stock-values{width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px}
+  .stock-values{width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 8px}
   .latest,.pct{max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
   .latest{text-align:left;font-style:normal;font-size:11px;line-height:15px;font-weight:700;color:#eee}
-  .latest.up{color:#38c07f}.latest.down{color:#f06464}
+  .latest.up,.pct.up{color:#38c07f}.latest.down,.pct.down{color:#f06464}.latest.flat,.pct.flat{color:#9b7bf0}
   .pct{text-align:right;color:#999;font-size:10px;line-height:13px}
-  .pct.up{color:#38c07f}.pct.down{color:#f06464}
   button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
-  #sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(0,0,0,.68);padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
+  #sheet{position:fixed;inset:0;z-index:10;height:100vh;height:100dvh;display:grid;place-items:center;background:rgba(0,0,0,.68);padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 32px)}
   #sheet[hidden]{display:none}
-  #sheet section{position:relative;isolation:isolate;width:min(100%,390px);max-height:calc(100dvh - 36px);min-height:0;display:flex;flex-direction:column;overflow:hidden;background:rgba(26,26,26,.96);border:1.5px solid #2e5378;border-radius:20px;box-shadow:0 14px 42px #0009}
+  #sheet section{position:relative;isolation:isolate;width:min(100%,390px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 48px);min-height:0;display:flex;flex-direction:column;overflow:hidden;background:rgba(26,26,26,.96);border:1.5px solid #2e5378;border-radius:20px;box-shadow:0 14px 42px #0009}
   .sheet-blueprint{position:absolute;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;opacity:.42}
   #sheet section>*:not(.sheet-blueprint){position:relative;z-index:1}
   #sheet header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px 10px}
   .detail-stock-title{min-width:0;display:flex;align-items:center;gap:11px}.detail-ticker{width:48px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;color:#fff;font-size:12px;font-weight:800}
   #sheet h2{font-size:19px;line-height:23px}#sheet header p{color:#999;font-size:13px;line-height:18px}
   #sheet header button{width:36px;height:36px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:20px}
-  .price-box{margin:0 14px 8px;padding:9px 12px;border:1px solid #385875;border-radius:12px;background:rgba(23,47,74,.58)}.price-box span{display:block;color:#999;font-size:11px;line-height:15px}.price-box strong{display:block;margin-top:2px;font-size:25px;line-height:30px;font-variant-numeric:tabular-nums}
-  #chart{flex:none}#chart svg{display:block;width:calc(100% - 28px);height:94px;margin:0 14px}
+  .price-box{margin:0 14px 8px;padding:9px 12px;border:1px solid #385875;border-radius:12px;background:rgba(23,47,74,.58)}.price-box span{display:block;color:#999;font-size:11px;line-height:15px}.price-box strong{display:block;margin-top:2px;font-size:25px;line-height:30px;font-variant-numeric:tabular-nums}.price-box strong.up{color:#38c07f}.price-box strong.down{color:#f06464}.price-box strong.flat{color:#9b7bf0}
+  .chart-ranges{display:flex;gap:6px;margin:0 14px 5px}.chart-range{flex:1;height:29px;border:1px solid #385875;border-radius:9px;background:#222a45;color:#bbb;font:500 12px -apple-system,Helvetica,sans-serif;cursor:pointer}.chart-range.active{border-color:#f0689a;background:#482638;color:#ff8db4;font-weight:700}
+  #chart{flex:none}#chart svg{display:block;width:calc(100% - 28px);height:82px;margin:0 14px}.chart-empty{height:82px;display:grid;place-items:center;color:#999;font-size:12px}
   .hl{display:flex;justify-content:space-between;padding:6px 16px 10px;color:#999;font-size:13px}.hl b{color:#eee;margin-left:4px}
   .detail-head,.detail-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:0 14px;font-size:13px;line-height:34px;font-variant-numeric:tabular-nums}
   .detail-head{color:#999;font-size:12px;border-bottom:1px solid #385875}
@@ -136,6 +136,7 @@
       <svg class="sheet-blueprint" viewBox="0 0 390 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="sheetGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".55" opacity=".42"/></pattern></defs><rect width="390" height="650" fill="url(#sheetGrid)"/><g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".68"><g transform="translate(43 82)"><circle r="24"/><circle r="7"/><path d="M-31 0h62M0-31v62M-21-21l42 42M21-21l-42 42" stroke-dasharray="3 4"/></g><g transform="translate(340 85)"><path d="M-23 0h46M0-23v46M-16-16l32 32M16-16l-32 32"/><circle r="18"/><circle r="4"/></g><g transform="translate(55 520)"><path d="M-22 16C-10-18 10-18 22 16M-15 7h30M-8-5h16M0-20v40"/><circle r="31" stroke-dasharray="2 5"/></g><g transform="translate(333 530)"><path d="M0-25l7 13 15-5-5 15 13 7-13 7 5 15-15-5-7 13-7-13-15 5 5-15-13-7 13-7-5-15 15 5z"/><circle r="7"/></g><path d="M115 48h45m-22-22v44m-16-16 32-32m0 32-32-32M70 300h48l12-12 14 24 14-24 14 12h44" stroke-dasharray="4 4"/><g transform="translate(270 330)"><circle r="24"/><circle r="7"/><ellipse rx="34" ry="12" transform="rotate(40)"/><ellipse rx="34" ry="12" transform="rotate(-40)"/></g></g><g fill="#91a8c4" opacity=".5" stroke="none" style="font:italic 11px Georgia,serif"><text x="12" y="143">∑x²</text><text x="289" y="143">F = ma</text><text x="173" y="610">E = mc²</text></g></svg>
       <header><div class="detail-stock-title"><strong class="detail-ticker" id="detailTicker"></strong><div><h2 id="code"></h2><p id="name"></p></div></div><button id="closeSheet" aria-label="Đóng">×</button></header>
       <div class="price-box"><span>Giá hiện tại</span><strong id="price"></strong></div>
+      <div class="chart-ranges" id="chartRanges" role="group" aria-label="Khoảng thời gian biểu đồ"><button class="chart-range" type="button" data-range="week">Tuần</button><button class="chart-range active" type="button" data-range="month" aria-pressed="true">Tháng</button><button class="chart-range" type="button" data-range="year">Năm</button></div>
       <div id="chart"></div>
       <div class="detail-head"><span>Ngày</span><span>Giá</span><span>Tăng/giảm</span></div>
       <div id="rows"></div>
@@ -165,6 +166,7 @@ const stocks=[
 const grid=document.getElementById('stockGrid');
 const statusEl=document.getElementById('loadStatus');
 const CACHE_KEY='knowledgeStockHistoryV1';
+let activeChartStock=null,activeChartRows=[],chartRange='month';
 const fmtPrice=value=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value);
 const fmtPercent=value=>`${value<0?'-':''}${new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Math.abs(value))}%`;
 function numberValue(raw){
@@ -195,21 +197,29 @@ function renderRows(parsed){
   if(!data.length)throw new Error('Đã đọc sheet nhưng không tìm thấy hàng dữ liệu hợp lệ.');
   return data.sort((a,b)=>dateOrder(b.date)-dateOrder(a.date));
 }
+function renderStockChart(stock,rows,range){
+  const days=range==='week'?7:range==='year'?365:30;
+  const priceRows=rows.filter(item=>Number.isFinite(item.values[stocks.indexOf(stock)].price));
+  if(!priceRows.length){document.getElementById('chart').innerHTML='<p class="chart-empty">Chưa có dữ liệu giá trong khoảng này.</p>';return;}
+  const anchor=new Date(dateOrder(priceRows[0].date)),cutoff=new Date(anchor);cutoff.setDate(cutoff.getDate()-(days-1));
+  const values=priceRows.filter(item=>dateOrder(item.date)>=cutoff.getTime()).map(item=>item.values[stocks.indexOf(stock)].price).reverse();
+  if(!values.length){document.getElementById('chart').innerHTML='<p class="chart-empty">Chưa có dữ liệu giá trong khoảng này.</p>';return;}
+  const lo=Math.min(...values),hi=Math.max(...values),fmt=value=>fmtPrice(value);
+  const points=values.map((value,i)=>[values.length===1?160:4+i*312/(values.length-1),8+(hi-value)*68/(hi-lo||1)]);
+  const line=points.map(point=>point.map(value=>value.toFixed(1)).join(',')).join(' '),end=points[points.length-1];
+  document.getElementById('chart').innerHTML=`<svg viewBox="0 0 320 82" role="img" aria-label="Giá cổ phiếu trong ${range==='week'?'tuần':range==='year'?'năm':'tháng'}: ${fmt(lo)} đến ${fmt(hi)}"><defs><linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${stock.color}" stop-opacity=".35"/><stop offset="1" stop-color="${stock.color}" stop-opacity="0"/></linearGradient></defs><polygon points="4,82 ${line} 316,82" fill="url(#priceFill)"/><polyline points="${line}" fill="none" stroke="${stock.color}" stroke-width="2" stroke-linejoin="round"/><circle cx="${end[0]}" cy="${end[1]}" r="3.5" fill="#fff"/></svg><div class="hl"><span>Thấp nhất <b>${fmt(lo)}</b></span><span>Cao nhất <b>${fmt(hi)}</b></span></div>`;
+}
 function openStock(stock,index,history){
   const detailTicker=document.getElementById('detailTicker');detailTicker.textContent=stock.ticker;detailTicker.style.background=stock.color;
   document.getElementById('code').textContent=stock.ticker;
   document.getElementById('name').textContent=stock.name;
   const rows=history.filter(item=>Number.isFinite(item.values[index].price)||Number.isFinite(item.values[index].change));
   const last=rows[0]?.values[index]||{};
-  document.getElementById('price').textContent=displayPrice(last.price);
+  const price=document.getElementById('price');price.textContent=displayPrice(last.price);price.className=changeClass(last.change);
   document.getElementById('rows').innerHTML=rows.map(item=>{const v=item.values[index];return `<div class="detail-row"><span>${item.date}</span><span>${displayPrice(v.price)}</span><span class="${changeClass(v.change)}">${displayChange(v.change)}</span></div>`;}).join('')||'<div class="detail-row"><span>Chưa có dữ liệu</span></div>';
-  const values=rows.filter(item=>Number.isFinite(item.values[index].price)).map(item=>item.values[index].price).reverse();
-  if(values.length){
-    const lo=Math.min(...values),hi=Math.max(...values),fmt=value=>fmtPrice(value);
-    const points=values.map((value,i)=>[values.length===1?160:4+i*312/(values.length-1),8+(hi-value)*84/(hi-lo||1)]);
-    const line=points.map(point=>point.map(value=>value.toFixed(1)).join(',')).join(' '),end=points[points.length-1];
-    document.getElementById('chart').innerHTML=`<svg viewBox="0 0 320 100" role="img" aria-label="Giá cổ phiếu từ ${fmt(lo)} đến ${fmt(hi)}"><defs><linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${stock.color}" stop-opacity=".35"/><stop offset="1" stop-color="${stock.color}" stop-opacity="0"/></linearGradient></defs><polygon points="4,100 ${line} 316,100" fill="url(#priceFill)"/><polyline points="${line}" fill="none" stroke="${stock.color}" stroke-width="2" stroke-linejoin="round"/><circle cx="${end[0]}" cy="${end[1]}" r="3.5" fill="#fff"/></svg><div class="hl"><span>Thấp nhất <b>${fmt(lo)}</b></span><span>Cao nhất <b>${fmt(hi)}</b></span></div>`;
-  }else document.getElementById('chart').innerHTML='';
+  activeChartStock=stock;activeChartRows=rows;chartRange='month';
+  document.querySelectorAll('.chart-range').forEach(button=>{const active=button.dataset.range===chartRange;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});
+  renderStockChart(stock,rows,chartRange);
   document.getElementById('sheet').hidden=false;
   document.getElementById('rows').scrollTop=0;
 }
@@ -285,6 +295,7 @@ document.getElementById('confirmReload').addEventListener('click',()=>{const url
 document.getElementById('updateData').addEventListener('click',signInGoogle);
 const sheet=document.getElementById('sheet');
 document.getElementById('closeSheet').addEventListener('click',()=>sheet.hidden=true);
+document.getElementById('chartRanges').addEventListener('click',event=>{const button=event.target.closest('[data-range]');if(!button||!activeChartStock)return;chartRange=button.dataset.range;document.querySelectorAll('.chart-range').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active))});renderStockChart(activeChartStock,activeChartRows,chartRange)});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){sheet.hidden=true;closeReload()}});
 
 </script>

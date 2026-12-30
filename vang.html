@@ -68,9 +68,9 @@
   .gold-summary>span{display:block;color:#999;font-size:11px;line-height:15px}.gold-summary strong{display:block;margin-top:2px;color:#f79a2a;font-size:23px;line-height:28px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .gold-summary .summary-unit{display:inline;font-size:11px;line-height:inherit;font-weight:400;color:#999;white-space:nowrap}
   .gold-table-head,.gold-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;padding:0;font-variant-numeric:tabular-nums}
-  .gold-panel[data-tab="compare"] .gold-table-head,.gold-panel[data-tab="compare"] .gold-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding-left:0;padding-right:0}
-  .gold-panel[data-tab="compare"] .gold-row{font-size:10px;gap:2px}
-  .gold-panel[data-tab="compare"] .gold-table-head{font-size:10px;line-height:11px;text-align:center}
+  .gold-panel[data-tab="compare"] .gold-table-head,.gold-panel[data-tab="compare"] .gold-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding-left:3px;padding-right:3px}
+  .gold-panel[data-tab="compare"] .gold-row{font-size:12px;line-height:17px;gap:5px;min-height:46px}
+  .gold-panel[data-tab="compare"] .gold-table-head{font-size:11px;line-height:13px;text-align:center}
   .gold-table-head{flex:none;min-height:29px;border-bottom:1px solid #385875;color:#999;font-size:11px}
   .gold-table-head span,.gold-row .value{text-align:center}
   .gold-panel:not([data-tab="compare"]) .gold-table-head span:first-child,.gold-panel:not([data-tab="compare"]) .gold-row>.date{transform:translateX(-12px)}
@@ -89,7 +89,7 @@
   .chart-backdrop{position:fixed;top:var(--stock-viewport-top,0px);left:0;right:0;height:var(--stock-viewport-height,100dvh);z-index:16;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:#000a;overscroll-behavior:contain}
   .chart-backdrop[hidden]{display:none}.chart-panel{width:min(100%,420px);max-height:100%;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(26,26,26,.97);box-shadow:0 14px 42px #0009}
   .chart-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.chart-panel h2{font-size:18px}.chart-panel header button{width:32px;height:32px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:21px}
-  .chart-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.chart-tab{min-height:32px;padding:5px 3px;border:1px solid #385875;border-radius:9px;background:#222a45;color:#bbb;font:600 11px -apple-system,Helvetica,sans-serif}.chart-tab.active{border-color:#f79a2a;background:#3b2a17;color:#ffc166}
+  .chart-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.chart-tab{min-height:34px;padding:5px 3px;border:1px solid #385875;border-radius:9px;background:#222a45;color:#bbb;font:600 12px -apple-system,Helvetica,sans-serif}.chart-tab.active{border-color:#f79a2a;background:#3b2a17;color:#ffc166}
   .custom-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}.custom-range label{min-width:0;color:#999;font-size:10px;text-align:center}.date-pick{display:flex;align-items:center;justify-content:center;width:100%;height:33px;margin-top:3px;padding:0 5px;border:1px solid #444;border-radius:10px;background:#232323;color:#eee;font:10px -apple-system,Helvetica,sans-serif;white-space:nowrap;overflow:hidden;text-align:center}
   .chart-calendar-backdrop{position:fixed;inset:0;z-index:18;display:grid;place-items:center;padding:20px;background:#000a}.chart-calendar-backdrop[hidden]{display:none}
   .chart-calendar-panel{width:min(100%,350px);padding:16px;border:1px solid #444;border-radius:20px;background:#242424;color:#eee;box-shadow:0 12px 40px #0008}
@@ -97,8 +97,8 @@
   .chart-calendar-nav{width:38px;height:38px;border:1px solid #414141;border-radius:12px;background:#2a2a2a;color:#eee;font-size:21px;cursor:pointer}
   .chart-calendar-weekdays,.chart-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.chart-calendar-weekdays{margin-bottom:6px;color:#999;font-size:11px}
   .chart-calendar-day{aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:#eee;font:inherit;font-size:14px;cursor:pointer}.chart-calendar-day.outside{color:#777}.chart-calendar-day.today{box-shadow:inset 0 0 0 1px #4f9cf5}.chart-calendar-day.selected{background:#4f9cf5;color:#fff;font-weight:700}
-  .gold-chart{min-height:145px;margin-top:10px;border:1px solid #385875;border-radius:12px;background:rgba(23,47,74,.35);overflow:hidden}.gold-chart svg{display:block;width:100%;height:auto}.chart-empty{min-height:145px;display:grid;place-items:center;padding:12px;color:#aaa;text-align:center;font-size:12px}
-  .chart-legend{display:grid;gap:7px;margin:10px 2px 2px;color:#bbb;font-size:11px}.chart-legend span{display:flex;align-items:center;gap:7px}.chart-legend i{width:10px;height:10px;border-radius:50%}.legend-sjc{background:#f79a2a}.legend-world{background:#4f9cf5}
+  .gold-chart{min-height:160px;margin-top:10px;border:1px solid #385875;border-radius:12px;background:rgba(23,47,74,.35);overflow:hidden}.gold-chart svg{display:block;width:100%;height:auto}.chart-empty{min-height:160px;display:grid;place-items:center;padding:12px;color:#aaa;text-align:center;font-size:13px}
+  .chart-legend{display:grid;gap:8px;margin:11px 3px 3px;color:#bbb;font-size:13px}.chart-legend span{display:flex;align-items:center;gap:8px}.chart-legend i{width:11px;height:11px;border-radius:50%}.legend-sjc{background:#f79a2a}.legend-world{background:#4f9cf5}
   @media(max-width:350px){.gold-tabs{gap:4px}.gold-tab{font-size:11px}.gold-row{gap:5px;padding:0 5px;font-size:11px}.gold-summary strong{font-size:21px}}
   .reload-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#0009}
   .reload-backdrop[hidden]{display:none}.reload-panel{position:relative;width:min(100%,390px);padding:16px;border:1px solid #385875;border-radius:18px;background:#1a1a1a;box-shadow:0 12px 40px #0008}
@@ -337,13 +337,13 @@ function renderGoldChart(){
  const points=rows.map((item,index)=>({index,domestic:Number.isFinite(item.sjc)?item.sjc/1000000:null,world:Number.isFinite(item.world)&&Number.isFinite(item.fx)?item.world*item.fx*37.5/31.1034768/1000000:null}));
  const values=points.flatMap(p=>[p.domestic,p.world]).filter(Number.isFinite);
  if(!values.length){chart.innerHTML='<div class="chart-empty">Chưa có dữ liệu trong khoảng thời gian này.</div>';return}
- const min=Math.min(...values),max=Math.max(...values),spread=max-min||1,w=340,h=150,left=8,right=8,top=10,bottom=22;
+ const min=Math.min(...values),max=Math.max(...values),spread=max-min||1,w=340,h=165,left=9,right=9,top=10,bottom=28;
  const x=i=>left+(points.length<2?(w-left-right)/2:i*(w-left-right)/(points.length-1));
  const y=value=>top+(max-value)*(h-top-bottom)/spread;
  const line=key=>points.filter(p=>Number.isFinite(p[key])).map(p=>`${x(p.index).toFixed(1)},${y(p[key]).toFixed(1)}`).join(' ');
  const domesticLine=line('domestic'),worldLine=line('world');
  const grid=[0,1,2].map(i=>{const yy=top+i*(h-top-bottom)/2;return `<line x1="${left}" y1="${yy}" x2="${w-right}" y2="${yy}" stroke="#718096" stroke-opacity=".2"/>`}).join('');
- const labels=`<text x="${left}" y="${h-4}" fill="#999" font-size="9" cursor="pointer" data-chart-date="from" role="button" tabindex="0">${rows[0]?.date||''}</text><text x="${w-right}" y="${h-4}" text-anchor="end" fill="#999" font-size="9" cursor="pointer" data-chart-date="to" role="button" tabindex="0">${rows[rows.length-1]?.date||''}</text>`;
+ const labels=`<text x="${left}" y="${h-6}" fill="#bbb" font-size="12" cursor="pointer" data-chart-date="from" role="button" tabindex="0">${rows[0]?.date||''}</text><text x="${w-right}" y="${h-6}" text-anchor="end" fill="#bbb" font-size="12" cursor="pointer" data-chart-date="to" role="button" tabindex="0">${rows[rows.length-1]?.date||''}</text>`;
  chart.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Biểu đồ giá vàng trong nước và vàng thế giới quy đổi, đơn vị triệu đồng mỗi lượng">${grid}${domesticLine?`<polyline points="${domesticLine}" fill="none" stroke="#f79a2a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}${worldLine?`<polyline points="${worldLine}" fill="none" stroke="#4f9cf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}${labels}</svg>`;
  chart.querySelectorAll('[data-chart-date]').forEach(label=>{label.addEventListener('click',()=>openChartCalendar(label.dataset.chartDate));label.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openChartCalendar(label.dataset.chartDate)}})});
  if(!points.some(p=>Number.isFinite(p.world)))chart.insertAdjacentHTML('beforeend','<div class="chart-empty">Chưa có tỷ giá trong dữ liệu; hãy đồng bộ Sheet rồi tải lại.</div>');

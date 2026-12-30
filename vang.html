@@ -67,13 +67,13 @@
   .gold-summary{flex:none;min-height:67px;margin:0 0 9px;padding:9px 12px;border:1px solid #385875;border-radius:13px;background:rgba(23,47,74,.7)}
   .gold-summary span{display:block;color:#999;font-size:11px;line-height:15px}.gold-summary strong{display:block;margin-top:2px;color:#f79a2a;font-size:23px;line-height:28px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .gold-summary small{display:block;margin-top:1px;color:#999;font-size:10px;line-height:13px}
-  .gold-table-head,.gold-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:8px;padding:0 8px;font-variant-numeric:tabular-nums}
+  .gold-table-head,.gold-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;padding:0 8px;font-variant-numeric:tabular-nums}
   .gold-panel[data-tab="compare"] .gold-table-head,.gold-panel[data-tab="compare"] .gold-row{grid-template-columns:minmax(62px,.8fr) minmax(0,1fr) minmax(0,1fr)}
   .gold-table-head{flex:none;min-height:29px;border-bottom:1px solid #385875;color:#999;font-size:11px}
   .gold-table-head span:not(:first-child),.gold-row .value{text-align:right}
   .gold-rows{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:8px}
   .gold-row{min-height:42px;border-bottom:1px solid #333;color:#eee;font-size:12px;line-height:16px}
-  .gold-row .date{color:#bbb}.gold-row .value{font-weight:650;overflow-wrap:anywhere}
+  .gold-row .date{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#bbb}.gold-row .value{font-weight:650;overflow-wrap:anywhere}
   .gold-row .change.up{color:#38c07f}.gold-row .change.down{color:#f06464}.gold-row .change.flat{color:#9b7bf0}
   .note-dot{width:11px;height:11px;justify-self:end;border:0;border-radius:50%;background:#38c07f;box-shadow:0 0 0 3px rgba(56,192,127,.14);cursor:pointer}
   .empty-row{padding:22px 8px;color:#999;text-align:center;font-size:12px}
@@ -207,13 +207,14 @@ function parseSheet(rows){
  const priceCol=find(x=>x==='gia'||x.includes('gia sjc')||x.includes('gia vang sjc'));
  const changeCol=find(x=>x.startsWith('bien dong')||x.includes('thay doi'));
  const worldCol=find(x=>x.includes('gia the gioi')||x.includes('world')||x.includes('spot'));
+ const fxCol=find(x=>(x.includes('usd/vnd')||x.includes('usd vnd')||x.includes('ty gia'))&&x.includes('usd'));
  const noteCol=find(x=>x==='note'||x==='ghi chu'||x.includes('ghi chu'));
  if(priceCol<0)throw new Error('Không tìm thấy cột giá SJC.');
  const out=[];
  for(const row of rows.slice(headerIndex+1)){
   const date=dateValue(row[dateCol]);if(!date)continue;
-  const sjc=numberValue(row[priceCol]),change=changeCol<0?NaN:numberValue(row[changeCol]),world=worldCol<0?NaN:numberValue(row[worldCol]),note=noteCol<0?'':String(row[noteCol]||'').trim();
-  if(Number.isFinite(sjc)||Number.isFinite(world))out.push({date,sjc:Number.isFinite(sjc)?sjc:null,change:Number.isFinite(change)?change:null,world:Number.isFinite(world)?world:null,note});
+  const sjc=numberValue(row[priceCol]),change=changeCol<0?NaN:numberValue(row[changeCol]),world=worldCol<0?NaN:numberValue(row[worldCol]),fx=fxCol<0?NaN:numberValue(row[fxCol]),note=noteCol<0?'':String(row[noteCol]||'').trim();
+  if(Number.isFinite(sjc)||Number.isFinite(world))out.push({date,sjc:Number.isFinite(sjc)?sjc:null,change:Number.isFinite(change)?change:null,world:Number.isFinite(world)?world:null,fx:Number.isFinite(fx)?fx:null,note});
  }
  if(!out.length)throw new Error('Đã đọc Sheet nhưng chưa thấy hàng giá hợp lệ.');
  return out.sort((a,b)=>dateOrder(b.date)-dateOrder(a.date));
@@ -224,20 +225,26 @@ function render(){
  document.querySelectorAll('.gold-tab').forEach(button=>{const active=button.dataset.tab===activeTab;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
  const title=activeTab==='sjc'?'Vàng SJC bán ra':activeTab==='world'?'Vàng thế giới spot':'Giá vàng cùng ngày';
  const current=activeTab==='world'?latest?.world:latest?.sjc;
- const [d,m,y]=(latest?.date||'').split('/');
- const detail=activeTab==='compare'?`SJC ${price(latest?.sjc)} VNĐ/lượng · Thế giới ${price(latest?.world)} USD/oz`:activeTab==='world'?'USD / troy ounce':'VNĐ / lượng';
- document.getElementById('goldSummary').innerHTML=`<span>${title}</span><strong>${activeTab==='compare'?'Giá SJC '+price(latest?.sjc):price(current)}</strong><small>${detail}${latest?.date?` · ${d}/${m}/${y}`:''}</small>`;
+ const converted=Number.isFinite(latest?.world)&&Number.isFinite(latest?.fx)?latest.world*latest.fx*37.5/31.1034768:NaN;
+ const detail=activeTab==='compare'?`Giá thế giới quy đổi: ${price(converted)} VNĐ/lượng · Tỷ giá ${price(latest?.fx)} VNĐ/USD${Number.isFinite(latest?.fx)?'':' · Chạy script đồng bộ rồi tải Sheet lại'}`:activeTab==='world'?'USD / troy ounce':'VNĐ / lượng';
+ document.getElementById('goldSummary').innerHTML=`<span>${title}</span><strong>${activeTab==='compare'?'SJC '+price(latest?.sjc)+' VNĐ/lượng':price(current)}</strong><small>${detail}</small>`;
  const head=document.getElementById('goldTableHead');
- if(activeTab==='sjc')head.innerHTML='<span>Ngày</span><span>Giá · VNĐ/lượng</span><span>NOTE</span>';
- else if(activeTab==='world')head.innerHTML='<span>Ngày</span><span>Giá · USD/oz</span><span></span>';
- else head.innerHTML='<span>Ngày</span><span>SJC · VNĐ/lượng</span><span>Thế giới · USD/oz</span>';
- const rows=history.filter(item=>activeTab==='world'?Number.isFinite(item.world):activeTab==='sjc'?Number.isFinite(item.sjc):(Number.isFinite(item.sjc)||Number.isFinite(item.world)));
+ if(activeTab==='sjc')head.innerHTML='<span>Ngày</span><span>Giá · VNĐ/lượng</span><span>Chênh lệch</span>';
+ else if(activeTab==='world')head.innerHTML='<span>Ngày</span><span>Giá · USD/oz</span><span>Chênh lệch</span>';
+ else head.innerHTML='<span>Ngày</span><span>SJC · VNĐ/lượng</span><span>Thế giới quy đổi · VNĐ/lượng</span>';
+ const rows=history.filter(item=>activeTab==='world'?Number.isFinite(item.world):activeTab==='sjc'?Number.isFinite(item.sjc):(Number.isFinite(item.sjc)&&Number.isFinite(item.world)));
  document.getElementById('goldRows').innerHTML=rows.map(item=>{
-  if(activeTab==='sjc'){const cls=item.change>0?'up':item.change<0?'down':'flat';return `<div class="gold-row"><span class="date">${item.date}</span><span class="value">${price(item.sjc)} <em class="change ${cls}">${percent(item.change)}</em></span>${item.note?`<button class="note-dot" type="button" data-note="${item.date}" aria-label="Xem ghi chú ngày ${item.date}" title="Xem ghi chú"></button>`:'<span></span>'}</div>`}
-  if(activeTab==='world')return `<div class="gold-row"><span class="date">${item.date}</span><span class="value">${price(item.world)}</span><span></span></div>`;
-  return `<div class="gold-row"><span class="date">${item.date}</span><span class="value">${price(item.sjc)}</span><span class="value">${price(item.world)}</span></div>`;
+  const index=history.indexOf(item),previous=history.slice(index+1).find(old=>activeTab==='world'?Number.isFinite(old.world):Number.isFinite(old.sjc));
+  const pct=activeTab==='world'?(previous&&previous.world?((item.world/previous.world)-1)*100:null):item.change;
+  const pctClass=pct>0?'up':pct<0?'down':'flat';
+  const dateCell=`<span class="date">${item.date}${activeTab==='sjc'&&item.note?`<button class="note-dot" type="button" data-note="${item.date}" aria-label="Xem ghi chú ngày ${item.date}" title="Xem ghi chú"></button>`:''}</span>`;
+  if(activeTab==='sjc')return `<div class="gold-row">${dateCell}<span class="value">${price(item.sjc)}</span><span class="value change ${pctClass}">${percent(pct)}</span></div>`;
+  if(activeTab==='world')return `<div class="gold-row"><span class="date">${item.date}</span><span class="value">${price(item.world)}</span><span class="value change ${pctClass}">${percent(pct)}</span></div>`;
+  const vnd=Number.isFinite(item.world)&&Number.isFinite(item.fx)?item.world*item.fx*37.5/31.1034768:NaN;
+  return `<div class="gold-row"><span class="date">${item.date}</span><span class="value">${price(item.sjc)}</span><span class="value" title="${price(item.world)} USD/oz × ${price(item.fx)} VNĐ/USD">${price(vnd)}</span></div>`;
  }).join('')||'<div class="empty-row">Chưa có dữ liệu cho mục này.</div>';
- document.getElementById('dataDate').textContent=latest?new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(Number(y),Number(m)-1,Number(d))):'Chưa có dữ liệu';
+ const [day,month,year]=(latest?.date||'').split('/');
+ document.getElementById('dataDate').textContent=latest?new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(Number(year),Number(month)-1,Number(day))):'Chưa có dữ liệu';
 }
 function showLogin(message='Đăng nhập Google để đọc bảng tính riêng tư.'){statusEl.textContent=message;const button=document.createElement('button');button.type='button';button.id='googleLogin';button.textContent='Đăng nhập Google';button.addEventListener('click',signInGoogle);statusEl.appendChild(button)}
 function signInGoogle(){if(!window.google?.accounts?.oauth2){showLogin('Google Sign-In chưa tải xong. Thử lại sau vài giây.');return}tokenClient=window.google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets.readonly',callback:async response=>{if(response.error){showLogin(`Google không cấp quyền đọc Sheet (${response.error}).`);return}accessToken=response.access_token;await loadSheet()}});tokenClient.requestAccessToken()}

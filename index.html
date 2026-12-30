@@ -177,7 +177,7 @@ content.addEventListener('click',event=>{
  const childButton=event.target.closest('[data-child]');if(childButton){if(childButton.dataset.href){window.location.href=childButton.dataset.href;return}return}
  const categoryButton=event.target.closest('[data-category]');if(categoryButton){const category=CATEGORIES.find(item=>item.name===categoryButton.dataset.category);if(category)openCategoryDialog(category)}
 });
-document.getElementById('categoryChildren').addEventListener('click',event=>{const childButton=event.target.closest('[data-child]');if(childButton?.dataset.href)window.location.href=childButton.dataset.href});
+document.getElementById('categoryChildren').addEventListener('click',event=>{const childButton=event.target.closest('[data-child]');if(childButton?.dataset.href){categoryDialog.hidden=true;window.location.assign(childButton.dataset.href)}});
 const reloadDialog=document.getElementById('reloadDialog');
 function closeReloadDialog(){reloadDialog.hidden=true}
 document.getElementById('reload').addEventListener('click',()=>{reloadDialog.hidden=false});

@@ -262,7 +262,7 @@ function render(){
  const title=activeTab==='sjc'?'Vàng SJC bán ra':activeTab==='world'?'Spot':'So sánh vàng';
  const current=activeTab==='world'?latest?.world:latest?.sjc;
  const converted=Number.isFinite(latest?.world)&&Number.isFinite(latest?.fx)?latest.world*latest.fx*37.5/31.1034768:NaN;
- const summaryValue=activeTab==='world'?price(current):activeTab==='compare'?domestic(latest?.sjc):`${domestic(current)} Triệu/lượng`;
+ const summaryValue=activeTab==='world'?`${price(current)} (USD/troy oz)`:activeTab==='compare'?`${domestic(latest?.sjc)} (Triệu/lượng)`:`${domestic(current)} (Triệu/lượng)`;
  document.getElementById('goldSummary').innerHTML=`<span>${title}</span><strong>${summaryValue}</strong>`;
  const head=document.getElementById('goldTableHead');
  if(activeTab==='sjc')head.innerHTML='<span>Ngày</span><span>Triệu/lượng</span><span>Chênh lệch</span>';

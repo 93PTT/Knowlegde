@@ -45,13 +45,12 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(
 .dish-count{display:none}
 body.dish-mode .blueprint,body.dish-mode .top,body.dish-mode .screen-head{display:none}
 body.dish-mode .blueprint{display:block;opacity:.34}
-body.dish-mode .top,body.dish-mode .screen-head{display:none}
 body.dish-mode .app,body.category-mode .app{padding-top:0}
 body.category-mode .screen-head{height:auto;min-height:20px;margin:0 0 8px}
 body.category-mode .screen-head[hidden]{display:none!important}
 body.dish-mode .dish-grid{padding:0}
 body.dish-mode .dish-photo{flex:none}
-.random-dish{position:fixed;z-index:4;right:28px;bottom:26vh;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 12px #0005;cursor:pointer}
+.random-dish{background:#fff;box-shadow:0 2px 10px #0004;cursor:pointer}
 .random-dish:active{transform:scale(.92)}
 body:not(.dish-mode) .random-dish{display:none}
 body.dish-mode .random-dish:disabled{display:none}
@@ -97,13 +96,12 @@ html.standalone,html.standalone body,html.standalone .blueprint{height:100vh}htm
  </g>
  <g fill="#91a8c4" opacity=".38" stroke="none" style="font:italic 11px Georgia,serif"><text x="25" y="89">∑x²</text><text x="204" y="132">F = ma</text><text x="291" y="270">πr²</text><text x="148" y="572">H₂O</text><text x="216" y="720">E = mc²</text><text x="28" y="790">Δx / Δt</text></g>
 </svg>
-<header class="top"><div class="actions"><button class="action reload" id="reloadPage" type="button" aria-label="Tải lại trang" title="Tải lại trang"></button><button class="action blue" id="loadSheet" type="button" aria-label="Tải dữ liệu món ăn từ Google Sheet" title="Tải dữ liệu Google Sheet"></button><span class="action green" aria-hidden="true"></span></div></header>
+<header class="top"><div class="actions"><button class="action random-dish" id="randomDish" type="button" aria-label="Hiện một món ngẫu nhiên" title="Món ngẫu nhiên" disabled></button><button class="action reload" id="reloadPage" type="button" aria-label="Tải lại trang" title="Tải lại trang"></button><button class="action blue" id="loadSheet" type="button" aria-label="Tải dữ liệu món ăn từ Google Sheet" title="Tải dữ liệu Google Sheet"></button><span class="action green" aria-hidden="true"></span></div></header>
 <main class="app">
  <header class="screen-head" hidden><button class="back" id="backToCategories" type="button" hidden>‹ Danh mục</button><h1 id="screenTitle"></h1><p class="data-status" id="dataStatus" hidden></p></header>
  <section class="grid" id="categoryGrid" aria-label="Nhóm món ăn"></section>
  <section class="dish-grid" id="dishGrid" aria-label="Danh sách món ăn" hidden></section>
 </main>
-<button class="random-dish" id="randomDish" type="button" aria-label="Hiện một món ngẫu nhiên" title="Món ngẫu nhiên" disabled></button>
 <div class="modal" id="recipeDialog" hidden>
  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="recipeTitle">
   <svg class="panel-blueprint" viewBox="0 0 390 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="panelGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#5f7896" stroke-width=".55" opacity=".42"/></pattern></defs><rect width="390" height="360" fill="url(#panelGrid)"/><g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".62"><g transform="translate(43 82)"><circle r="24"/><circle r="7"/><path d="M-31 0h62M0-31v62M-21-21l42 42M21-21l-42 42" stroke-dasharray="3 4"/></g><g transform="translate(340 85)"><path d="M-23 0h46M0-23v46M-16-16l32 32M16-16l-32 32"/><circle r="18"/><circle r="4"/></g><g transform="translate(55 270)"><path d="M-22 16C-10-18 10-18 22 16M-15 7h30M-8-5h16M0-20v40"/><circle r="31" stroke-dasharray="2 5"/></g></g></svg>

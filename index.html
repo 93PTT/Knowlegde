@@ -37,6 +37,7 @@ main{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:ce
 .panel-blueprint{position:absolute;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;opacity:.4}
 .category-head,.subgrid,.reload-copy,.reload-actions{position:relative;z-index:1}
 .category-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#categoryDialog .category-head{justify-content:flex-end}
 .category-head h1{font-size:19px;line-height:1.2}
 .category-close{width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:23px;line-height:1;cursor:pointer}
 .reload-copy{color:#bbb;font-size:14px;line-height:1.45;margin:4px 0 16px}
@@ -117,7 +118,7 @@ html.standalone .category-panel{max-height:calc(100vh - 36px)}
 </div>
 <main id="content" aria-live="polite"></main>
 <div class="category-backdrop" id="categoryDialog" hidden>
- <section class="category-panel" role="dialog" aria-modal="true" aria-labelledby="categoryTitle">
+ <section class="category-panel" role="dialog" aria-modal="true" aria-label="Danh mục con">
   <svg class="panel-blueprint" viewBox="0 0 390 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
    <defs><pattern id="panelGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#5f7896" stroke-width=".55" opacity=".42"/></pattern></defs>
    <rect width="390" height="360" fill="url(#panelGrid)"/>
@@ -131,7 +132,6 @@ html.standalone .category-panel{max-height:calc(100vh - 36px)}
    </g>
    <g fill="#91a8c4" opacity=".5" stroke="none" style="font:italic 11px Georgia,serif"><text x="12" y="143">∑x²</text><text x="289" y="143">F = ma</text><text x="173" y="344">E = mc²</text></g>
   </svg>
-  <div class="category-head"><h1 id="categoryTitle"></h1><button class="category-close" id="closeCategory" type="button" aria-label="Đóng">×</button></div>
   <div class="subgrid" id="categoryChildren"></div>
  </section>
 </div>
@@ -170,7 +170,6 @@ function render(){
 }
 function openCategoryDialog(category){
  const children=category.children||[];
- document.getElementById('categoryTitle').textContent=category.name;
  document.getElementById('categoryChildren').innerHTML=children.length?children.map(child=>childTile(child,category)).join(''):'<p id="none">Chưa có thư mục con</p>';
  categoryDialog.hidden=false;
 }
@@ -186,7 +185,6 @@ document.getElementById('closeReload').addEventListener('click',closeReloadDialo
 document.getElementById('cancelReload').addEventListener('click',closeReloadDialog);
 reloadDialog.addEventListener('click',event=>{if(event.target===reloadDialog)closeReloadDialog()});
 document.getElementById('confirmReload').addEventListener('click',()=>{const url=new URL(window.location.href);url.searchParams.set('refresh',Date.now());window.location.replace(url.href)});
-document.getElementById('closeCategory').addEventListener('click',()=>categoryDialog.hidden=true);
 categoryDialog.addEventListener('click',event=>{if(event.target===categoryDialog)categoryDialog.hidden=true});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){categoryDialog.hidden=true;reloadDialog.hidden=true}});
 render();

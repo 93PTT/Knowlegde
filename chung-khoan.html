@@ -32,15 +32,18 @@
   .stock-card:active{filter:brightness(1.2);transform:scale(.97)}
   .ticker{width:48px;height:28px;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--stock-color);color:#fff;font-size:12px;font-weight:800}
   .company-name{width:100%;min-height:28px;display:flex;align-items:center;justify-content:center;overflow:hidden;overflow-wrap:anywhere;font-size:12px;line-height:14px;font-weight:500}
-  .stock-values{width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 4px}
+  .stock-values{width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 6px}
   .latest,.pct{max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .latest{text-align:left;font-style:normal;font-size:11px;line-height:15px;font-weight:700}
+  .latest{text-align:left;font-style:normal;font-size:11px;line-height:15px;font-weight:700;color:#eee}
+  .latest.up{color:#38c07f}.latest.down{color:#f06464}
   .pct{text-align:right;color:#999;font-size:10px;line-height:13px}
   .pct.up{color:#38c07f}.pct.down{color:#f06464}
   button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
   #sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(0,0,0,.68);padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
   #sheet[hidden]{display:none}
-  #sheet section{width:min(100%,390px);max-height:calc(100dvh - 36px);min-height:0;display:flex;flex-direction:column;overflow:hidden;background:rgba(26,26,26,.96);border:1.5px solid #2e5378;border-radius:20px;box-shadow:0 14px 42px #0009}
+  #sheet section{position:relative;isolation:isolate;width:min(100%,390px);max-height:calc(100dvh - 36px);min-height:0;display:flex;flex-direction:column;overflow:hidden;background:rgba(26,26,26,.96);border:1.5px solid #2e5378;border-radius:20px;box-shadow:0 14px 42px #0009}
+  .sheet-blueprint{position:absolute;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;opacity:.42}
+  #sheet section>*:not(.sheet-blueprint){position:relative;z-index:1}
   #sheet header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px 10px}
   .detail-stock-title{min-width:0;display:flex;align-items:center;gap:11px}.detail-ticker{width:48px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;color:#fff;font-size:12px;font-weight:800}
   #sheet h2{font-size:19px;line-height:23px}#sheet header p{color:#999;font-size:13px;line-height:18px}
@@ -130,6 +133,7 @@
   </main>
   <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="code" hidden>
     <section>
+      <svg class="sheet-blueprint" viewBox="0 0 390 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="sheetGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".55" opacity=".42"/></pattern></defs><rect width="390" height="650" fill="url(#sheetGrid)"/><g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".68"><g transform="translate(43 82)"><circle r="24"/><circle r="7"/><path d="M-31 0h62M0-31v62M-21-21l42 42M21-21l-42 42" stroke-dasharray="3 4"/></g><g transform="translate(340 85)"><path d="M-23 0h46M0-23v46M-16-16l32 32M16-16l-32 32"/><circle r="18"/><circle r="4"/></g><g transform="translate(55 520)"><path d="M-22 16C-10-18 10-18 22 16M-15 7h30M-8-5h16M0-20v40"/><circle r="31" stroke-dasharray="2 5"/></g><g transform="translate(333 530)"><path d="M0-25l7 13 15-5-5 15 13 7-13 7 5 15-15-5-7 13-7-13-15 5 5-15-13-7 13-7-5-15 15 5z"/><circle r="7"/></g><path d="M115 48h45m-22-22v44m-16-16 32-32m0 32-32-32M70 300h48l12-12 14 24 14-24 14 12h44" stroke-dasharray="4 4"/><g transform="translate(270 330)"><circle r="24"/><circle r="7"/><ellipse rx="34" ry="12" transform="rotate(40)"/><ellipse rx="34" ry="12" transform="rotate(-40)"/></g></g><g fill="#91a8c4" opacity=".5" stroke="none" style="font:italic 11px Georgia,serif"><text x="12" y="143">∑x²</text><text x="289" y="143">F = ma</text><text x="173" y="610">E = mc²</text></g></svg>
       <header><div class="detail-stock-title"><strong class="detail-ticker" id="detailTicker"></strong><div><h2 id="code"></h2><p id="name"></p></div></div><button id="closeSheet" aria-label="Đóng">×</button></header>
       <div class="price-box"><span>Giá hiện tại</span><strong id="price"></strong></div>
       <div id="chart"></div>
@@ -219,7 +223,7 @@ function renderCards(history){
     const card=document.createElement('button');card.type='button';card.className='stock-card';card.setAttribute('aria-label',`${stock.ticker}, ${stock.name}, mở lịch sử`);
     card.style.setProperty('--stock-color',stock.color);
     const compactChange=Number.isFinite(latest.change)?`${latest.change>0?'+':''}${fmtPercent(latest.change)}`:'—';
-    card.innerHTML=`<strong class="ticker">${stock.ticker}</strong><span class="company-name">${stock.name}</span><span class="stock-values"><em class="latest">${displayPrice(latest.price)}</em><span class="pct ${cls}">${compactChange}</span></span>`;
+    card.innerHTML=`<strong class="ticker">${stock.ticker}</strong><span class="company-name">${stock.name}</span><span class="stock-values"><em class="latest ${cls}">${displayPrice(latest.price)}</em><span class="pct ${cls}">${compactChange}</span></span>`;
     card.addEventListener('click',()=>openStock(stock,index,history));grid.appendChild(card);
   });
   statusEl.textContent='';

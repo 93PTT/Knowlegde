@@ -267,7 +267,7 @@ function render(){
  const head=document.getElementById('goldTableHead');
  if(activeTab==='sjc')head.innerHTML='<span>Ngày</span><span>Triệu/lượng</span><span>Chênh lệch</span>';
  else if(activeTab==='world')head.innerHTML='<span>Ngày</span><span>USD/troy oz</span><span>Chênh lệch</span>';
- else head.innerHTML='<span>Ngày</span><span>Trong nước<br>(Triệu/lượng)</span><span>Thế giới<br>(Triệu/lượng)</span><span>Tỷ giá<br>(VNĐ/USD)</span><span>Chênh lệch<br>(Triệu/lượng)</span>';
+ else head.innerHTML='<span>Ngày</span><span>Trong nước</span><span>Thế giới</span><span>Tỷ giá</span><span>Chênh lệch</span>';
  const rows=history.filter(item=>activeTab==='world'?Number.isFinite(item.world):activeTab==='sjc'?Number.isFinite(item.sjc):(Number.isFinite(item.sjc)&&Number.isFinite(item.world)));
  document.getElementById('goldRows').innerHTML=rows.map(item=>{
   const index=history.indexOf(item),previous=history.slice(index+1).find(old=>activeTab==='world'?Number.isFinite(old.world):Number.isFinite(old.sjc));
@@ -281,7 +281,8 @@ function render(){
   return `<div class="gold-row"><span class="date">${item.date}</span><span class="value">${millions(domesticM)}</span><span class="value" title="${price(item.world)} USD/oz × ${price(item.fx)} VNĐ/USD">${millions(worldM)}</span><span class="value">${price(item.fx)}</span><span class="value ${diffClass}">${Number.isFinite(difference)?`${difference>0?'+':''}${millions(difference)}`:'—'}</span></div>`;
  }).join('')||'<div class="empty-row">Chưa có dữ liệu cho mục này.</div>';
  const [day,month,year]=(latest?.date||'').split('/');
- document.getElementById('dataDate').textContent=latest?new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(Number(year),Number(month)-1,Number(day))):'Chưa có dữ liệu';
+ const weekday=latest?new Intl.DateTimeFormat('vi-VN',{weekday:'long'}).format(new Date(Number(year),Number(month)-1,Number(day))):'';
+ document.getElementById('dataDate').textContent=latest?`${weekday} · ${day}/${month}/${year}`:'Chưa có dữ liệu';
 }
 function showLogin(message='Đăng nhập Google để đọc bảng tính riêng tư.'){statusEl.textContent=message;const button=document.createElement('button');button.type='button';button.id='googleLogin';button.textContent='Đăng nhập Google';button.addEventListener('click',signInGoogle);statusEl.appendChild(button)}
 function signInGoogle(){if(!window.google?.accounts?.oauth2){showLogin('Google Sign-In chưa tải xong. Thử lại sau vài giây.');return}tokenClient=window.google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets.readonly',callback:async response=>{if(response.error){showLogin(`Google không cấp quyền đọc Sheet (${response.error}).`);return}accessToken=response.access_token;await loadSheet()}});tokenClient.requestAccessToken()}

@@ -38,9 +38,9 @@
   .latest.up,.pct.up{color:#38c07f}.latest.down,.pct.down{color:#f06464}.latest.flat,.pct.flat{color:#9b7bf0}
   .pct{text-align:right;color:#999;font-size:10px;line-height:13px}
   button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
-  #sheet{position:fixed;inset:0;z-index:10;height:100vh;height:100dvh;display:grid;place-items:center;background:rgba(0,0,0,.68);padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 32px)}
+  #sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(0,0,0,.68);padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 64px);overscroll-behavior:contain}
   #sheet[hidden]{display:none}
-  #sheet section{position:relative;isolation:isolate;width:min(100%,390px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 48px);min-height:0;display:flex;flex-direction:column;overflow:hidden;background:rgba(26,26,26,.96);border:1.5px solid #2e5378;border-radius:20px;box-shadow:0 14px 42px #0009}
+  #sheet section{position:relative;isolation:isolate;width:min(100%,390px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 84px);min-height:0;display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(26,26,26,.96);border:1.5px solid #2e5378;border-radius:20px;box-shadow:0 14px 42px #0009}
   .sheet-blueprint{position:absolute;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;opacity:.42}
   #sheet section>*:not(.sheet-blueprint){position:relative;z-index:1}
   #sheet header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px 10px}
@@ -54,7 +54,7 @@
   .detail-head,.detail-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:0 14px;font-size:13px;line-height:34px;font-variant-numeric:tabular-nums}
   .detail-head{color:#999;font-size:12px;border-bottom:1px solid #385875}
   .detail-head span+span,.detail-row span+span{text-align:right}
-  #rows{flex:1;overflow-y:auto;min-height:0;border-radius:0 0 18px 18px}#rows .detail-row{border-bottom:1px solid #333}
+  #rows{min-height:0;border-radius:0 0 18px 18px;padding-bottom:8px}#rows .detail-row{border-bottom:1px solid #333}
   #rows .detail-row span:last-child{justify-self:end;min-width:68px;text-align:center;line-height:24px;margin:6px 0;border-radius:7px}
   #rows .detail-row span.up:last-child{background:#12382a;color:#3ddc97}#rows .detail-row span.down:last-child{background:#451f22;color:#ff6b6b}
   .reload-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#0009}

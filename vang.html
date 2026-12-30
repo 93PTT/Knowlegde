@@ -68,19 +68,28 @@
   .gold-summary span{display:block;color:#999;font-size:11px;line-height:15px}.gold-summary strong{display:block;margin-top:2px;color:#f79a2a;font-size:23px;line-height:28px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .gold-summary small{display:block;margin-top:1px;color:#999;font-size:10px;line-height:13px}
   .gold-table-head,.gold-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;padding:0 8px;font-variant-numeric:tabular-nums}
-  .gold-panel[data-tab="compare"] .gold-table-head,.gold-panel[data-tab="compare"] .gold-row{grid-template-columns:minmax(62px,.8fr) minmax(0,1fr) minmax(0,1fr)}
+  .gold-panel[data-tab="compare"] .gold-table-head,.gold-panel[data-tab="compare"] .gold-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-left:4px;padding-right:4px}
+  .gold-panel[data-tab="compare"] .gold-table-head{font-size:9px;line-height:11px;text-align:center}
   .gold-table-head{flex:none;min-height:29px;border-bottom:1px solid #385875;color:#999;font-size:11px}
   .gold-table-head span:not(:first-child),.gold-row .value{text-align:right}
   .gold-rows{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:8px}
   .gold-row{min-height:42px;border-bottom:1px solid #333;color:#eee;font-size:12px;line-height:16px}
   .gold-row .date{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#bbb}.gold-row .value{font-weight:650;overflow-wrap:anywhere}
   .gold-row .change.up{color:#38c07f}.gold-row .change.down{color:#f06464}.gold-row .change.flat{color:#9b7bf0}
+  .gold-row .compare-pos{color:#f0689a}.gold-row .compare-neg{color:#4f9cf5}.gold-row .compare-flat{color:#9b7bf0}
   .note-dot{width:11px;height:11px;justify-self:end;border:0;border-radius:50%;background:#38c07f;box-shadow:0 0 0 3px rgba(56,192,127,.14);cursor:pointer}
   .empty-row{padding:22px 8px;color:#999;text-align:center;font-size:12px}
   .note-backdrop{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:18px;background:#000a}
   .note-backdrop[hidden]{display:none}.note-panel{position:relative;isolation:isolate;width:min(100%,390px);padding:14px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(26,26,26,.97);box-shadow:0 14px 42px #0009}
   .note-panel header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.note-panel h2{font-size:17px;line-height:22px}.note-panel header p{margin-top:2px;color:#999;font-size:11px}
   .note-panel header button{width:32px;height:32px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:21px}.note-text{padding:11px;border:1px solid #385875;border-radius:11px;background:rgba(23,47,74,.55);font-size:14px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+  .chart-backdrop{position:fixed;top:var(--stock-viewport-top,0px);left:0;right:0;height:var(--stock-viewport-height,100dvh);z-index:16;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:#000a;overscroll-behavior:contain}
+  .chart-backdrop[hidden]{display:none}.chart-panel{width:min(100%,420px);max-height:100%;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(26,26,26,.97);box-shadow:0 14px 42px #0009}
+  .chart-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.chart-panel h2{font-size:18px}.chart-panel header button{width:32px;height:32px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:21px}
+  .chart-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.chart-tab,.custom-range button{min-height:32px;padding:5px 3px;border:1px solid #385875;border-radius:9px;background:#222a45;color:#bbb;font:600 11px -apple-system,Helvetica,sans-serif}.chart-tab.active{border-color:#f0689a;background:#482638;color:#ff8db4}
+  .custom-range{display:flex;align-items:end;gap:6px;margin-top:9px}.custom-range[hidden]{display:none}.custom-range label{flex:1;min-width:0;color:#999;font-size:10px}.custom-range input{display:block;width:100%;min-width:0;height:32px;margin-top:3px;padding:0 5px;border:1px solid #444;border-radius:8px;background:#232323;color:#eee;font:11px -apple-system,Helvetica,sans-serif}.custom-range button{padding:0 9px;color:#eee}
+  .gold-chart{min-height:145px;margin-top:10px;border:1px solid #385875;border-radius:12px;background:rgba(23,47,74,.35);overflow:hidden}.gold-chart svg{display:block;width:100%;height:auto}.chart-empty{min-height:145px;display:grid;place-items:center;padding:12px;color:#aaa;text-align:center;font-size:12px}
+  .chart-legend{display:grid;gap:7px;margin:10px 2px 2px;color:#bbb;font-size:11px}.chart-legend span{display:flex;align-items:center;gap:7px}.chart-legend i{width:10px;height:10px;border-radius:50%}.legend-sjc{background:#f79a2a}.legend-world{background:#4f9cf5}
   @media(max-width:350px){.gold-tabs{gap:4px}.gold-tab{font-size:11px}.gold-row{gap:5px;padding:0 5px;font-size:11px}.gold-summary strong{font-size:21px}}
   .reload-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#0009}
   .reload-backdrop[hidden]{display:none}.reload-panel{position:relative;width:min(100%,390px);padding:16px;border:1px solid #385875;border-radius:18px;background:#1a1a1a;box-shadow:0 12px 40px #0008}
@@ -95,6 +104,8 @@
   html.standalone .blueprint,html.standalone .screen{height:100vh}
   html.standalone #sheet{top:0;height:100vh}
   html.standalone #sheet section{max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px)}
+  html.standalone .chart-backdrop{top:0;height:100vh}
+  html.standalone .chart-panel{max-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 26px)}
   html.standalone .reload-backdrop{bottom:auto;height:100vh}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
@@ -158,7 +169,7 @@
       <div class="actions">
       <button class="dot" id="reloadPage" style="--dot:#f0689a" aria-label="Tải lại trang" title="Tải lại trang"></button>
       <button class="dot" id="updateData" style="--dot:#4f9cf5" aria-label="Cập nhật Google Sheet" title="Cập nhật Google Sheet"></button>
-      <button class="dot" style="--dot:#38c07f" aria-label="Chưa có chức năng" disabled></button>
+      <button class="dot" id="openChart" style="--dot:#38c07f" aria-label="Mở biểu đồ vàng" title="Biểu đồ vàng"></button>
       </div>
     </nav>
     <section class="gold-panel" aria-label="Giá vàng">
@@ -179,6 +190,24 @@
       <p id="noteText" class="note-text"></p>
     </section>
   </div>
+  <div class="chart-backdrop" id="chartDialog" hidden>
+    <section class="chart-panel" role="dialog" aria-modal="true" aria-labelledby="chartTitle">
+      <header><h2 id="chartTitle">Biểu đồ vàng</h2><button type="button" id="closeChart" aria-label="Đóng">×</button></header>
+      <div class="chart-tabs" id="chartTabs" role="group" aria-label="Khoảng thời gian biểu đồ">
+        <button type="button" class="chart-tab" data-range="week">Tuần</button>
+        <button type="button" class="chart-tab active" data-range="month">Tháng</button>
+        <button type="button" class="chart-tab" data-range="year">Năm</button>
+        <button type="button" class="chart-tab" data-range="custom">Tùy chọn</button>
+      </div>
+      <div class="custom-range" id="customRange" hidden>
+        <label>Từ <input id="chartFrom" type="date"></label>
+        <label>Đến <input id="chartTo" type="date"></label>
+        <button id="applyRange" type="button">Áp dụng</button>
+      </div>
+      <div id="goldChart" class="gold-chart"></div>
+      <div class="chart-legend"><span><i class="legend-sjc"></i>Trong nước · triệu/lượng</span><span><i class="legend-world"></i>Thế giới quy đổi · triệu/lượng</span></div>
+    </section>
+  </div>
   <div class="reload-backdrop" id="reloadDialog" hidden>
     <section class="reload-panel" role="dialog" aria-modal="true" aria-labelledby="reloadTitle">
       <div class="reload-head"><h2 id="reloadTitle">Tải lại trang?</h2><button class="reload-close" id="closeReload" type="button" aria-label="Đóng">×</button></div>
@@ -192,12 +221,16 @@ const SHEET_GID=0;
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
 const CACHE_KEY='knowledgeGoldHistoryV2';
 let activeTab='sjc',accessToken=null,tokenClient=null,history=[];
+function syncVisibleViewport(){const viewport=window.visualViewport,root=document.documentElement;root.style.setProperty('--stock-viewport-height',`${viewport?.height||window.innerHeight}px`);root.style.setProperty('--stock-viewport-top',`${viewport?.offsetTop||0}px`)}
+syncVisibleViewport();window.addEventListener('resize',syncVisibleViewport);if(window.visualViewport){window.visualViewport.addEventListener('resize',syncVisibleViewport);window.visualViewport.addEventListener('scroll',syncVisibleViewport)}
 const statusEl=document.getElementById('loadStatus');
 const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').replace(/\s+/g,' ').trim().toLowerCase();
 function numberValue(raw){if(raw==null||String(raw).trim()==='')return NaN;if(typeof raw==='number')return raw;let text=String(raw).trim().replace(/\s/g,'').replace(/[$€£₫]/g,'').replace(/%/g,'').replace(/[^\d.,+-]/g,'');if(text.includes(',')&&text.includes('.')){if(text.lastIndexOf(',')>text.lastIndexOf('.'))text=text.replace(/\./g,'').replace(',','.');else text=text.replace(/,/g,'')}else if(text.includes(',')){const parts=text.split(',');text=parts.at(-1).length===3?parts.join(''):text.replace(',','.')}else if((text.match(/\./g)||[]).length>1||(/\.\d{3}$/.test(text)))text=text.replace(/\./g,'');return Number(text)}
 function dateValue(raw){const m=String(raw||'').trim().match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);return m?`${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${m[3]}`:''}
 function dateOrder(date){const [d,m,y]=date.split('/').map(Number);return new Date(y,m-1,d).getTime()}
-const price=value=>Number.isFinite(value)?new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value):'—';
+const price=(value,digits=2)=>Number.isFinite(value)?new Intl.NumberFormat('vi-VN',{minimumFractionDigits:digits,maximumFractionDigits:digits}).format(value):'—';
+const domestic=value=>price(value/1000000,1);
+const millions=value=>Number.isFinite(value)?new Intl.NumberFormat('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1}).format(value):'—';
 const percent=value=>Number.isFinite(value)?`${value>0?'+':''}${new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(value)}%`:'—';
 function parseSheet(rows){
  const headerIndex=rows.findIndex(row=>row.some(cell=>normalize(cell)==='ngay'));
@@ -223,25 +256,27 @@ function render(){
  const latest=history[0];
  document.querySelector('.gold-panel').dataset.tab=activeTab;
  document.querySelectorAll('.gold-tab').forEach(button=>{const active=button.dataset.tab===activeTab;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
- const title=activeTab==='sjc'?'Vàng SJC bán ra':activeTab==='world'?'Vàng thế giới spot':'Giá vàng cùng ngày';
+ const title=activeTab==='sjc'?'Vàng SJC bán ra':activeTab==='world'?'Vàng thế giới spot':'So sánh vàng';
  const current=activeTab==='world'?latest?.world:latest?.sjc;
  const converted=Number.isFinite(latest?.world)&&Number.isFinite(latest?.fx)?latest.world*latest.fx*37.5/31.1034768:NaN;
- const detail=activeTab==='compare'?`Giá thế giới quy đổi: ${price(converted)} VNĐ/lượng · Tỷ giá ${price(latest?.fx)} VNĐ/USD${Number.isFinite(latest?.fx)?'':' · Chạy script đồng bộ rồi tải Sheet lại'}`:activeTab==='world'?'USD / troy ounce':'VNĐ / lượng';
- document.getElementById('goldSummary').innerHTML=`<span>${title}</span><strong>${activeTab==='compare'?'SJC '+price(latest?.sjc)+' VNĐ/lượng':price(current)}</strong><small>${detail}</small>`;
+ const detail=activeTab==='compare'?`Thế giới quy đổi: ${domestic(converted)} triệu/lượng · Tỷ giá ${price(latest?.fx,2)} VNĐ/USD${Number.isFinite(latest?.fx)?'':' · Chạy script đồng bộ rồi tải Sheet lại'}`:activeTab==='world'?'USD / troy ounce':'triệu / lượng';
+ const summaryValue=activeTab==='world'?price(current,2):activeTab==='compare'?`${domestic(latest?.sjc)} triệu/lượng`:`${domestic(current)} triệu/lượng`;
+ document.getElementById('goldSummary').innerHTML=`<span>${title}</span><strong>${summaryValue}</strong><small>${detail}</small>`;
  const head=document.getElementById('goldTableHead');
- if(activeTab==='sjc')head.innerHTML='<span>Ngày</span><span>Giá · VNĐ/lượng</span><span>Chênh lệch</span>';
- else if(activeTab==='world')head.innerHTML='<span>Ngày</span><span>Giá · USD/oz</span><span>Chênh lệch</span>';
- else head.innerHTML='<span>Ngày</span><span>SJC · VNĐ/lượng</span><span>Thế giới quy đổi · VNĐ/lượng</span>';
+ if(activeTab==='sjc')head.innerHTML='<span>Ngày</span><span>SJC · triệu/lượng</span><span>Chênh lệch</span>';
+ else if(activeTab==='world')head.innerHTML='<span>Ngày</span><span>Thế giới · USD/oz</span><span>Chênh lệch</span>';
+ else head.innerHTML='<span>Ngày</span><span>SJC<br>triệu/lượng</span><span>Thế giới<br>triệu/lượng</span><span>Chênh lệch<br>triệu/lượng</span>';
  const rows=history.filter(item=>activeTab==='world'?Number.isFinite(item.world):activeTab==='sjc'?Number.isFinite(item.sjc):(Number.isFinite(item.sjc)&&Number.isFinite(item.world)));
  document.getElementById('goldRows').innerHTML=rows.map(item=>{
   const index=history.indexOf(item),previous=history.slice(index+1).find(old=>activeTab==='world'?Number.isFinite(old.world):Number.isFinite(old.sjc));
   const pct=activeTab==='world'?(previous&&previous.world?((item.world/previous.world)-1)*100:null):item.change;
   const pctClass=pct>0?'up':pct<0?'down':'flat';
   const dateCell=`<span class="date">${item.date}${activeTab==='sjc'&&item.note?`<button class="note-dot" type="button" data-note="${item.date}" aria-label="Xem ghi chú ngày ${item.date}" title="Xem ghi chú"></button>`:''}</span>`;
-  if(activeTab==='sjc')return `<div class="gold-row">${dateCell}<span class="value">${price(item.sjc)}</span><span class="value change ${pctClass}">${percent(pct)}</span></div>`;
-  if(activeTab==='world')return `<div class="gold-row"><span class="date">${item.date}</span><span class="value">${price(item.world)}</span><span class="value change ${pctClass}">${percent(pct)}</span></div>`;
+  if(activeTab==='sjc')return `<div class="gold-row">${dateCell}<span class="value">${domestic(item.sjc)}</span><span class="value change ${pctClass}">${percent(pct)}</span></div>`;
+  if(activeTab==='world')return `<div class="gold-row"><span class="date">${item.date}</span><span class="value">${price(item.world,2)}</span><span class="value change ${pctClass}">${percent(pct)}</span></div>`;
   const vnd=Number.isFinite(item.world)&&Number.isFinite(item.fx)?item.world*item.fx*37.5/31.1034768:NaN;
-  return `<div class="gold-row"><span class="date">${item.date}</span><span class="value">${price(item.sjc)}</span><span class="value" title="${price(item.world)} USD/oz × ${price(item.fx)} VNĐ/USD">${price(vnd)}</span></div>`;
+  const domesticM=item.sjc/1000000,worldM=vnd/1000000,difference=domesticM-worldM,diffClass=difference>0?'compare-pos':difference<0?'compare-neg':'compare-flat';
+  return `<div class="gold-row"><span class="date">${item.date}</span><span class="value">${millions(domesticM)}</span><span class="value" title="${price(item.world,2)} USD/oz × ${price(item.fx,2)} VNĐ/USD">${millions(worldM)}</span><span class="value ${diffClass}">${Number.isFinite(difference)?`${difference>0?'+':''}${millions(difference)}`:'—'}</span></div>`;
  }).join('')||'<div class="empty-row">Chưa có dữ liệu cho mục này.</div>';
  const [day,month,year]=(latest?.date||'').split('/');
  document.getElementById('dataDate').textContent=latest?new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(Number(year),Number(month)-1,Number(day))):'Chưa có dữ liệu';
@@ -255,10 +290,44 @@ document.getElementById('goldTabs').addEventListener('click',event=>{const butto
 const noteDialog=document.getElementById('noteDialog');
 document.getElementById('goldRows').addEventListener('click',event=>{const button=event.target.closest('[data-note]');if(!button)return;const item=history.find(row=>row.date===button.dataset.note);if(!item)return;document.getElementById('noteDate').textContent=item.date;document.getElementById('noteText').textContent=item.note;noteDialog.hidden=false});
 function closeNote(){noteDialog.hidden=true}document.getElementById('closeNote').addEventListener('click',closeNote);noteDialog.addEventListener('click',event=>{if(event.target===noteDialog)closeNote()});
+let chartRange='month';
+const chartDialog=document.getElementById('chartDialog');
+function toISO(date){const [day,month,year]=date.split('/');return `${year}-${month}-${day}`}
+function localISO(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`}
+function renderGoldChart(){
+ const chart=document.getElementById('goldChart');
+ let rows=history.slice().sort((a,b)=>dateOrder(a.date)-dateOrder(b.date));
+ if(!rows.length){chart.innerHTML='<div class="chart-empty">Chưa có dữ liệu để vẽ biểu đồ.</div>';return}
+ if(chartRange==='custom'){
+  const from=document.getElementById('chartFrom').value,to=document.getElementById('chartTo').value;
+  if(!from||!to||from>to){chart.innerHTML='<div class="chart-empty">Chọn ngày bắt đầu và ngày kết thúc hợp lệ.</div>';return}
+  rows=rows.filter(item=>toISO(item.date)>=from&&toISO(item.date)<=to);
+ }else{
+  const latest=dateOrder(rows[rows.length-1].date),days=chartRange==='week'?7:chartRange==='year'?365:30,cutoff=latest-(days-1)*86400000;
+  rows=rows.filter(item=>dateOrder(item.date)>=cutoff);
+ }
+ const points=rows.map((item,index)=>({index,domestic:Number.isFinite(item.sjc)?item.sjc/1000000:null,world:Number.isFinite(item.world)&&Number.isFinite(item.fx)?item.world*item.fx*37.5/31.1034768/1000000:null}));
+ const values=points.flatMap(p=>[p.domestic,p.world]).filter(Number.isFinite);
+ if(!values.length){chart.innerHTML='<div class="chart-empty">Chưa có dữ liệu trong khoảng thời gian này.</div>';return}
+ const min=Math.min(...values),max=Math.max(...values),spread=max-min||1,w=340,h=150,left=8,right=8,top=10,bottom=22;
+ const x=i=>left+(points.length<2?(w-left-right)/2:i*(w-left-right)/(points.length-1));
+ const y=value=>top+(max-value)*(h-top-bottom)/spread;
+ const line=key=>points.filter(p=>Number.isFinite(p[key])).map(p=>`${x(p.index).toFixed(1)},${y(p[key]).toFixed(1)}`).join(' ');
+ const domesticLine=line('domestic'),worldLine=line('world');
+ const grid=[0,1,2].map(i=>{const yy=top+i*(h-top-bottom)/2;return `<line x1="${left}" y1="${yy}" x2="${w-right}" y2="${yy}" stroke="#718096" stroke-opacity=".2"/>`}).join('');
+ const labels=`<text x="${left}" y="${h-4}" fill="#999" font-size="9">${rows[0]?.date||''}</text><text x="${w-right}" y="${h-4}" text-anchor="end" fill="#999" font-size="9">${rows[rows.length-1]?.date||''}</text>`;
+ chart.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Biểu đồ giá vàng trong nước và vàng thế giới quy đổi, đơn vị triệu đồng mỗi lượng">${grid}${domesticLine?`<polyline points="${domesticLine}" fill="none" stroke="#f79a2a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}${worldLine?`<polyline points="${worldLine}" fill="none" stroke="#4f9cf5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}${labels}</svg>`;
+ if(!points.some(p=>Number.isFinite(p.world)))chart.insertAdjacentHTML('beforeend','<div class="chart-empty">Chưa có tỷ giá trong dữ liệu; hãy đồng bộ Sheet rồi tải lại.</div>');
+}
+function selectChartRange(range){chartRange=range;document.querySelectorAll('.chart-tab').forEach(button=>button.classList.toggle('active',button.dataset.range===range));document.getElementById('customRange').hidden=range!=='custom';renderGoldChart()}
+document.getElementById('chartTabs').addEventListener('click',event=>{const button=event.target.closest('[data-range]');if(button)selectChartRange(button.dataset.range)});
+document.getElementById('applyRange').addEventListener('click',()=>selectChartRange('custom'));
+document.getElementById('openChart').addEventListener('click',()=>{const newest=history[0]?.date;if(newest){const end=new Date(dateOrder(newest)),start=new Date(end);start.setDate(start.getDate()-29);document.getElementById('chartFrom').value=localISO(start);document.getElementById('chartTo').value=localISO(end)}chartDialog.hidden=false;selectChartRange('month')});
+function closeChart(){chartDialog.hidden=true}document.getElementById('closeChart').addEventListener('click',closeChart);chartDialog.addEventListener('click',event=>{if(event.target===chartDialog)closeChart()});
 showCachedData();
 const reloadDialog=document.getElementById('reloadDialog');function closeReload(){reloadDialog.hidden=true}
 document.getElementById('reloadPage').addEventListener('click',()=>{reloadDialog.hidden=false});document.getElementById('closeReload').addEventListener('click',closeReload);document.getElementById('cancelReload').addEventListener('click',closeReload);reloadDialog.addEventListener('click',event=>{if(event.target===reloadDialog)closeReload()});document.getElementById('confirmReload').addEventListener('click',()=>{const url=new URL(window.location.href);url.searchParams.set('refresh',Date.now());window.location.replace(url.href)});document.getElementById('updateData').addEventListener('click',signInGoogle);
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeNote();closeReload()}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeNote();closeChart();closeReload()}});
 </script>
 </body>
 </html>

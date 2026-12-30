@@ -13,8 +13,8 @@
 <style>
 :root{color-scheme:dark;--pink:#f0689a;--blue:#4f9cf5;--green:#38c07f}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif;overflow-x:hidden}
-body{min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+html,body{width:100%;height:100%;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif;overflow:hidden}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
 .blueprint{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.48}
 .top{height:34px;display:flex;align-items:center;justify-content:flex-end}
 .top,main{position:relative;z-index:1}
@@ -23,7 +23,7 @@ body{min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top,0px
 .reload{background:var(--pink);cursor:pointer}
 .blue{background:#4f9cf5}.green{background:#38c07f}
 .reload:focus-visible,.tile:focus-visible,.subtile:focus-visible,.key:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
-main{min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 90px);min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 90px);display:flex;align-items:center;justify-content:center;padding:14px 0}
+main{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 0}
 #content{width:100%;display:flex;justify-content:center}
 .grid{width:100%;max-width:360px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .tile,.subtile{position:relative;overflow:hidden;flex:none;width:calc((100% - 20px)/3);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 3px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(23,47,74,.88);color:#eee;font:500 13px/1.2 -apple-system,Helvetica,sans-serif;text-align:center;cursor:pointer}

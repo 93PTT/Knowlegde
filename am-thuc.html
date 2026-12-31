@@ -20,7 +20,7 @@ html,body{width:100%;height:100%;background:#1a1a1a;color:#ececec;font-family:-a
 body{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
 .blueprint{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.48}
 .top,.app{position:relative;z-index:1}
-.top{height:34px;flex:none;display:flex;align-items:center;justify-content:flex-end}
+.top{height:34px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .actions{display:flex;align-items:center;justify-content:flex-end;gap:4px}
 .action{width:34px;height:34px;flex:none;display:block;padding:0;border:0;border-radius:50%}
 .reload{background:var(--pink);cursor:pointer}.blue{background:var(--blue)}.green{background:var(--green)}
@@ -36,12 +36,14 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(
 .category svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .category:active,.dish:active{filter:brightness(1.16);transform:scale(.98)}
 .dish-grid{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:2px 1px 10px;touch-action:pan-y}
-.dish-view{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transform:translateY(-8vh)}
-.dish-photo{position:relative;display:block;width:min(92vw,430px);max-height:min(58dvh,470px);aspect-ratio:1/1;padding:0;border:1.5px solid #2e5378;border-radius:36px;background:#172f4a;color:#fff;overflow:hidden;cursor:pointer}
-.dish-photo:after{content:"Chưa có hình";position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#f4f6fb}
+.dish-view{width:100%;height:100%;min-height:0;max-width:430px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:8px}
+.dish-photo{position:relative;display:block;flex:none;width:min(86vw,380px);height:auto;max-height:38dvh;aspect-ratio:4/3;padding:0;border:1.5px solid #2e5378;border-radius:22px;background:#172b42;color:#fff;overflow:hidden;cursor:pointer}
+.dish-emoji{position:absolute;inset:0;display:none;place-items:center;font-size:84px}
+.dish-photo:not(.has-image) .dish-emoji,.dish-photo.image-error .dish-emoji{display:grid}
 .dish-photo img{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:cover}
 .dish-photo.image-error img{display:none}
-.dish-name{width:100%;padding:2px 8px;color:#fff;font-size:clamp(27px,7.5vw,36px);font-weight:750;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.dish-photo:after{content:none}
+.dish-name{width:100%;flex:none;padding:2px 8px;color:#fff;font-size:clamp(25px,7vw,34px);font-weight:750;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 .dish-count{display:none}
 body.dish-mode .screen-head{display:none}
 body.dish-mode .blueprint{display:block;opacity:.34}
@@ -54,6 +56,13 @@ body.dish-mode .dish-photo{flex:none}
 .random-dish:active{transform:scale(.92)}
 body:not(.dish-mode) .random-dish{display:none}
 body.dish-mode .random-dish:disabled{display:none}
+.cat-box{margin-right:auto;height:34px;display:flex;align-items:center;max-width:44vw;overflow:hidden;padding:0 14px;border:1.5px solid #385875;border-radius:17px;background:rgba(23,47,74,.6);color:#fff;font-size:14px;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
+.dish-info{flex:1;min-height:0;width:100%;overflow-y:auto;text-align:center;overscroll-behavior:contain}
+.dish-info h3{margin:0 0 8px;color:var(--teal);font-size:15px}
+.dish-info ul{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:7px;list-style:none;padding:0 2px 4px}
+.dish-info li{padding:7px 12px;border:1px solid #3c4650;border-radius:10px;background:rgba(35,35,35,.92);font-size:14px;line-height:1.2}
+.today-button{flex:none;align-self:center;width:auto;min-height:46px;margin:2px 0 8px;padding:0 24px;border:1.5px solid rgba(79,156,245,.75);border-radius:24px;background:rgba(79,156,245,.28);color:#fff;font:700 18px -apple-system,Helvetica,sans-serif;cursor:pointer}
+.today-button:active{transform:scale(.97)}
 .empty{grid-column:1/-1;padding:20px;text-align:center;color:#aaa}
 .modal{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:18px;background:#000a}
 .modal[hidden]{display:none}
@@ -73,7 +82,7 @@ body.dish-mode .random-dish:disabled{display:none}
 .reload-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.reload-head h2{font-size:19px}
 .reload-copy{margin:4px 0 16px;color:#bbb;font-size:14px;line-height:1.45}
 .reload-actions{display:flex;justify-content:flex-end;gap:8px}.reload-actions button{min-width:82px;height:38px;padding:0 14px;border:1px solid #385875;border-radius:11px;background:#222a45;color:#eee;font:500 14px -apple-system,Helvetica,sans-serif;cursor:pointer}.reload-actions .confirm{border-color:var(--pink);background:var(--pink);color:#fff;font-weight:700}
-@media(max-width:380px){.grid{gap:9px}.category{width:calc((100% - 18px)/3);font-size:13px;border-radius:18px}.category i{width:48px;height:48px;border-radius:15px}.category svg{width:40px;height:40px}.dish-grid{padding-left:0;padding-right:0}.dish-view{gap:14px}.dish-photo{width:min(92vw,430px);max-height:58dvh;border-radius:32px}.dish-name{font-size:clamp(27px,7.5vw,34px)}.ingredients{gap:6px}.ingredients li{font-size:12px}}
+@media(max-width:380px){.grid{gap:9px}.category{width:calc((100% - 18px)/3);font-size:13px;border-radius:18px}.category i{width:48px;height:48px;border-radius:15px}.category svg{width:40px;height:40px}.dish-grid{padding-left:0;padding-right:0}.dish-view{gap:9px;padding-top:6px}.dish-photo{width:min(86vw,380px);max-height:36dvh;border-radius:20px}.dish-name{font-size:clamp(24px,7vw,31px)}.dish-info h3{font-size:14px}.dish-info li{padding:6px 10px;font-size:13px}.today-button{min-height:42px;font-size:17px;margin-bottom:4px}.ingredients{gap:6px}.ingredients li{font-size:12px}}
 html.standalone,html.standalone body,html.standalone .blueprint{height:100vh}html.standalone .modal{bottom:auto;height:100vh}html.standalone .panel{max-height:calc(100vh - 36px)}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
@@ -96,7 +105,7 @@ html.standalone,html.standalone body,html.standalone .blueprint{height:100vh}htm
  </g>
  <g fill="#91a8c4" opacity=".38" stroke="none" style="font:italic 11px Georgia,serif"><text x="25" y="89">∑x²</text><text x="204" y="132">F = ma</text><text x="291" y="270">πr²</text><text x="148" y="572">H₂O</text><text x="216" y="720">E = mc²</text><text x="28" y="790">Δx / Δt</text></g>
 </svg>
-<header class="top"><p class="data-status" id="dataStatus" hidden></p><div class="actions"><button class="action random-dish" id="randomDish" type="button" aria-label="Hiện một món ngẫu nhiên" title="Món ngẫu nhiên" disabled></button><button class="action reload" id="reloadPage" type="button" aria-label="Tải lại trang" title="Tải lại trang"></button><button class="action blue" id="loadSheet" type="button" aria-label="Tải dữ liệu món ăn từ Google Sheet" title="Tải dữ liệu Google Sheet"></button><span class="action green" aria-hidden="true"></span></div></header>
+<header class="top"><span class="cat-box" id="catBox" hidden></span><p class="data-status" id="dataStatus" hidden></p><div class="actions"><button class="action random-dish" id="randomDish" type="button" aria-label="Hiện món ngẫu nhiên" title="Món ngẫu nhiên" disabled></button><button class="action reload" id="reloadPage" type="button" aria-label="Tải lại trang" title="Tải lại trang"></button><button class="action blue" id="loadSheet" type="button" aria-label="Tải dữ liệu món ăn từ Google Sheet" title="Tải dữ liệu Google Sheet"></button><span class="action green" aria-hidden="true"></span></div></header>
 <main class="app">
  <section class="dish-grid" id="dishGrid" aria-label="Danh sách món ăn" hidden></section>
 </main>
@@ -150,10 +159,11 @@ const dishGrid=document.getElementById('dishGrid'),recipeDialog=document.getElem
 let activeDishIndex=0,foodTouchStart=null;
 function iconSvg(path){return `<svg viewBox="0 0 48 48" aria-hidden="true">${path}</svg>`}
 function imageSrc(image){return image?.src||(image?.file?IMAGE(image.file):'')}
-function renderDishes(index=0){activeDishIndex=DISHES.length?((index%DISHES.length)+DISHES.length)%DISHES.length:0;document.body.classList.add('dish-mode');dishGrid.hidden=false;document.getElementById('randomDish').disabled=!DISHES.length;if(!DISHES.length){dishGrid.innerHTML='<p class="empty">Bấm nút xanh dương để tải danh sách món.</p>';return}const dish=DISHES[activeDishIndex],src=imageSrc(dish.image);dishGrid.innerHTML=`<div class="dish-view"><button class="dish-photo${src?' has-image':''}" type="button" data-dish="${dish.name}" aria-label="Xem nguyên liệu món ${dish.name}">${src?`<img src="${src}" alt="${dish.name}" onerror="this.closest('.dish-photo').classList.add('image-error')">`:''}</button><h2 class="dish-name">${dish.name}</h2></div>`}
+function renderDishes(index=0){activeDishIndex=DISHES.length?((index%DISHES.length)+DISHES.length)%DISHES.length:0;document.body.classList.add('dish-mode');dishGrid.hidden=false;document.getElementById('randomDish').disabled=!DISHES.length;const catBox=document.getElementById('catBox');if(!DISHES.length){catBox.hidden=true;dishGrid.innerHTML='<p class="empty">Bấm nút xanh dương để tải danh sách món.</p>';return}const dish=DISHES[activeDishIndex],src=imageSrc(dish.image);catBox.textContent=dish.category||'Món ăn';catBox.hidden=false;dishGrid.innerHTML=`<div class="dish-view"><button class="dish-photo${src?' has-image':''}" type="button" data-dish="${dish.name}" aria-label="Xem nguyên liệu món ${dish.name}">${src?`<img src="${src}" alt="${dish.name}" onerror="this.closest('.dish-photo').classList.add('image-error')">`:''}<span class="dish-emoji">${dish.emoji||'🍽️'}</span></button><h2 class="dish-name">${dish.name}</h2><section class="dish-info"><h3>Nguyên liệu</h3><ul>${(dish.ingredients||[]).map(item=>`<li>${item}</li>`).join('')||'<li>Chưa nhập nguyên liệu</li>'}</ul></section><button class="today-button" type="button" data-random>Hôm nay ăn gì</button></div>`}
+function pickDish(){if(DISHES.length>1)renderDishes((activeDishIndex+1+Math.floor(Math.random()*(DISHES.length-1)))%DISHES.length)}
 function showRecipe(dish){document.getElementById('recipeTitle').textContent=dish.name;const photo=document.getElementById('recipePhoto'),src=imageSrc(dish.image);photo.style.display=src?'block':'none';if(src){photo.src=src;photo.alt=dish.name;photo.onerror=()=>{photo.style.display='none'};photo.onload=()=>{photo.style.display='block'}}document.getElementById('recipeIngredients').innerHTML=dish.ingredients.map(ingredient=>`<li>${ingredient}</li>`).join('')||'<li>Chưa nhập nguyên liệu</li>';document.getElementById('photoCredit').innerHTML=dish.image?.page?`Ảnh: ${dish.image.credit} · <a href="${dish.image.page}" target="_blank" rel="noopener">Nguồn và giấy phép</a>`:'Chưa có ảnh trong Google Sheet';recipeDialog.hidden=false}
-dishGrid.addEventListener('click',event=>{const button=event.target.closest('[data-dish]');if(button){const dish=DISHES.find(item=>item.name===button.dataset.dish);if(dish)showRecipe(dish)}});
-document.getElementById('randomDish').addEventListener('click',()=>{if(DISHES.length)renderDishes(Math.floor(Math.random()*DISHES.length))});
+dishGrid.addEventListener('click',event=>{if(event.target.closest('[data-random]')){pickDish();return}const button=event.target.closest('[data-dish]');if(button){const dish=DISHES.find(item=>item.name===button.dataset.dish);if(dish)showRecipe(dish)}});
+document.getElementById('randomDish').addEventListener('click',pickDish);
 dishGrid.addEventListener('touchstart',event=>{if(event.touches.length===1)foodTouchStart={x:event.touches[0].clientX,y:event.touches[0].clientY}},{passive:true});
 dishGrid.addEventListener('touchend',event=>{if(!foodTouchStart||event.changedTouches.length!==1)return;const dx=event.changedTouches[0].clientX-foodTouchStart.x,dy=event.changedTouches[0].clientY-foodTouchStart.y;foodTouchStart=null;if(Math.abs(dx)>=45&&Math.abs(dx)>=Math.abs(dy)*1.2&&DISHES.length>1)renderDishes(activeDishIndex+(dx<0?1:-1))},{passive:true});
 function closeRecipe(){recipeDialog.hidden=true}document.getElementById('closeRecipe').addEventListener('click',closeRecipe);recipeDialog.addEventListener('click',event=>{if(event.target===recipeDialog)closeRecipe()});

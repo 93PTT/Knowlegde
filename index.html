@@ -28,8 +28,9 @@ main{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:ce
 #content{width:100%;display:flex;justify-content:center}
 .grid{width:100%;max-width:360px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .tile,.subtile{position:relative;overflow:hidden;flex:none;width:calc((100% - 20px)/3);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 3px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(23,47,74,.88);color:#eee;font:500 13px/1.2 -apple-system,Helvetica,sans-serif;text-align:center;cursor:pointer}
-.tile i,.subtile i{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--c);color:#fff}
-.tile svg,.subtile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile i{width:56px;height:56px;display:grid;place-items:center;flex:none;border-radius:17px;background:none;color:#fff}
+.subtile i{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--c);color:#fff}
+.tile svg{width:56px;height:56px;display:block}.subtile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tile:active,.subtile:active{filter:brightness(1.2);transform:scale(.97)}
 .category-backdrop{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:18px;background:#0009}
 .category-backdrop[hidden]{display:none}
@@ -48,7 +49,7 @@ main{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:ce
 .subtile{min-height:0}
 .subtile span{max-width:100%;overflow-wrap:anywhere}
 #none{grid-column:1/-1;color:#999;text-align:center;padding:20px 8px}
-@media(max-width:350px){.grid{gap:7px}.tile,.subtile{width:calc((100% - 14px)/3);font-size:12px}.tile i,.subtile i{width:36px;height:36px}.tile svg,.subtile svg{width:22px;height:22px}}
+@media(max-width:350px){.grid{gap:7px}.tile,.subtile{width:calc((100% - 14px)/3);font-size:12px}.tile i,.tile svg{width:48px;height:48px}.subtile i{width:36px;height:36px}.subtile svg{width:22px;height:22px}}
 /* iPhone, mo tu man hinh chinh: phu het chieu cao man hinh */
 html.standalone,html.standalone body,html.standalone .blueprint{height:100vh}
 html.standalone .category-backdrop{bottom:auto;height:100vh}
@@ -143,6 +144,23 @@ html.standalone .category-panel{max-height:calc(100vh - 36px)}
  </section>
 </div>
 <script>
+const F='fill="#fff"',S='fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"',D='fill="#fff" opacity=".45"';
+const INDEX_ICONS={
+ taichinh:['Tài chính','#ff8fb4','#e0447a',`<path ${D} d="M17 21l24-9c2-1 4 0 5 2l3 7z"/><rect ${F} x="12" y="21" width="40" height="30" rx="7"/><path fill="#e0447a" d="M40 30h12v12H40a6 6 0 010-12z"/><circle ${F} cx="41" cy="36" r="2.5"/>`],
+ vatly:['Vật lý','#4fd8f5','#1196c4',`<g ${S}><ellipse cx="32" cy="32" rx="22" ry="8.5"/><ellipse cx="32" cy="32" rx="22" ry="8.5" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="22" ry="8.5" transform="rotate(120 32 32)"/></g><circle ${F} cx="32" cy="32" r="5.5"/>`],
+ hoahoc:['Hóa học','#ffbd4a','#ee7d10',`<path ${D} d="M26 14h12v13l12 19c2 4 0 7-4 7H18c-4 0-6-3-4-7l12-19z"/><path ${F} d="M20 39q6-4 12 0t12 0l5 8c2 3 0 5-3 5H18c-3 0-5-2-3-5z"/><path ${S} d="M22 13h20M26 14v13L15 46c-2 4 0 7 4 7h26c4 0 6-3 4-7L38 27V14"/><circle ${F} cx="30" cy="33" r="2.5"/><circle ${F} cx="35" cy="24" r="1.8"/>`],
+ sinhhoc:['Sinh học','#58dc9a','#1d9c67',`<path ${F} d="M51 13C27 12 14 23 15 38c0 6 4 12 11 12 17 1 27-15 25-37z"/><path fill="none" stroke="#1d9c67" stroke-width="3" stroke-linecap="round" d="M19 49C25 37 33 29 43 22M28 36v-9M34 30h9"/><path ${S} d="M19 49l-5 5"/>`],
+ yhoc:['Y học','#ff8585','#dc3d4d',`<path ${F} d="M32 53C18 44 11 35 11 26c0-7 5-12 11-12 4 0 8 2 10 6 2-4 6-6 10-6 6 0 11 5 11 12 0 9-7 18-21 27z"/><path fill="#dc3d4d" d="M28 23h8v6h6v8h-6v6h-8v-6h-6v-8h6z"/>`],
+ thienvan:['Thiên văn học','#b79cff','#7450dc',`<circle ${F} cx="32" cy="32" r="14"/><path fill="none" stroke="#7450dc" stroke-width="7" d="M15 38c8 5 26-2 35-11"/><path ${S} d="M19 27C11 31 8 36 10 39c4 6 19 2 31-5s18-15 14-19c-2-2-6-2-11 0"/><path ${F} d="M15 11l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><circle ${D} cx="50" cy="49" r="3"/>`],
+ dialy:['Địa lý','#73bcff','#2a70dc',`<circle ${D} cx="32" cy="32" r="21"/><path ${F} d="M19 17q9-7 17-5l1 7-8 3 1 7-8 3-9-2q1-8 6-13zM33 33l10 2 4 6-7 10-5-1-1-8zM46 19l6 8-6 2-4-5z"/><circle ${S} cx="32" cy="32" r="21"/>`],
+ toanhoc:['Toán học','#ffd84d','#d99a06',`<rect ${D} x="11" y="11" width="19" height="19" rx="6"/><rect ${D} x="34" y="11" width="19" height="19" rx="6"/><rect ${D} x="11" y="34" width="19" height="19" rx="6"/><rect ${D} x="34" y="34" width="19" height="19" rx="6"/><path ${S} d="M15.5 20.5h10M20.5 15.5v10M38.5 20.5h10M16.5 39.5l8 8M24.5 39.5l-8 8M38.5 40.5h10M38.5 47h10"/>`],
+ triethoc:['Triết học','#e3ab88','#ab684a',`<path ${F} d="M32 9l22 12v5H10v-5z"/><path ${D} d="M15 29h6v17h-6zM29 29h6v17h-6zM43 29h6v17h-6z"/><path ${S} d="M18 30v15M32 30v15M46 30v15"/><rect ${F} x="11" y="47" width="42" height="4" rx="1.5"/><rect ${F} x="8" y="52" width="48" height="4" rx="1.5"/>`],
+ maytinh:['Máy tính','#aebfd6','#60748f',`<rect ${F} x="10" y="13" width="44" height="31" rx="5"/><rect fill="#40536e" x="14" y="17" width="36" height="23" rx="2"/><path ${S} d="M22 23l6 5-6 5M32 34h9"/><path ${D} d="M27 44h10l3 9H24z"/><path ${S} d="M21 53h22"/>`],
+ amthuc:['Ẩm thực','#62dcc4','#1f9e8c',`<path ${F} d="M10 33h44c0 11-7 17-13 19v3H23v-3c-6-2-13-8-13-19z"/><path ${D} d="M14 33c3-6 10-7 14-3 4-6 14-5 17 0l5 3z"/><path ${S} d="M23 22c-4-4 4-7 0-12M32 22c-4-4 4-7 0-12M41 22c-4-4 4-7 0-12"/>`],
+ sinhton:['Sinh tồn','#f2ab74','#c4672f',`<path ${F} d="M33 8c2 9 15 15 15 27 0 9-7 15-16 15s-16-6-16-15c0-6 3-10 7-14 0 5 2 7 4 8-1-9 1-15 6-21z"/><path fill="#e8761f" d="M32 28c1 6 8 8 8 14 0 5-4 8-8 8s-8-3-8-8c0-4 3-5 4-9 1 2 2 3 3 3-1-3 0-5 1-8z"/><path fill="none" stroke="#6e3312" stroke-width="6" stroke-linecap="round" d="M15 47l34 10M49 47L15 57"/>`]
+};
+const INDEX_ICON_KEYS={'Tài chính':'taichinh','Vật lý':'vatly','Hóa học':'hoahoc','Sinh học':'sinhhoc','Y học':'yhoc','Thiên văn học':'thienvan','Địa lý':'dialy','Toán học':'toanhoc','Triết học':'triethoc','Máy tính':'maytinh','Ẩm thực':'amthuc','Sinh tồn':'sinhton'};
+function fullCategoryIcon(name){const entry=INDEX_ICONS[INDEX_ICON_KEYS[name]];if(!entry)return '';const [,c1,c2,art]=entry,key=INDEX_ICON_KEYS[name];return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="indexIcon-${key}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" rx="17" fill="url(#indexIcon-${key})"/><path fill="#fff" opacity=".14" d="M0 17C0 6 6 0 17 0h30c11 0 17 6 17 17v5C44 30 20 30 0 22z"/><g transform="translate(3.2 3.2) scale(.9)">${art}</g></svg>`}
 const CATEGORIES=[
  {name:'Tài chính',color:'#f0689a',icon:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M6 6l2-3h8l2 3M3 11h18M16 15.5h1"/>',children:[
   {name:'Chứng khoán',color:'#f0689a',icon:'<path d="M4 21v-5M9 21v-8M14 21v-7M19 21V9M3 11l6-4 5 3 6-6M15 4h5v5"/>',href:'chung-khoan.html'},
@@ -164,7 +182,7 @@ const CATEGORIES=[
 ];
 const content=document.getElementById('content'),categoryDialog=document.getElementById('categoryDialog');
 function iconSvg(path){return `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`}
-function categoryTile(item){return `<button class="tile" type="button" data-category="${item.name}" style="--c:${item.color}"><i>${iconSvg(item.icon)}</i><span>${item.name}</span></button>`}
+function categoryTile(item){return `<button class="tile" type="button" data-category="${item.name}" style="--c:${item.color}"><i>${fullCategoryIcon(item.name)||iconSvg(item.icon)}</i><span>${item.name}</span></button>`}
 function childTile(child,parent){return `<button class="subtile" type="button" data-child="${child.name}" data-parent="${parent.name}" ${child.href?`data-href="${child.href}"`:''} style="--c:${child.color}"><i>${iconSvg(child.icon)}</i><span>${child.name}</span></button>`}
 function render(){
  content.innerHTML=`<div class="grid">${CATEGORIES.map(categoryTile).join('')}</div>`;

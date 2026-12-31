@@ -113,13 +113,18 @@ const moonTex=tex('#c3c7cc',['#8b9097','#e3e6ea']),lines=[],hits=[],labels=[],it
 function label(text,obj,off,owner){const e=document.createElement('div');e.className='lb';e.textContent=text;document.getElementById('labels').appendChild(e);labels.push({e,obj,off,owner})}
 label('Mặt Trời',sun,2.4);const ORB=[4.2,6.2,8.4,10.8,15,20,24.5,28.5];
 const circle=(o,op)=>{const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:128},(_,k)=>new THREE.Vector3(Math.cos(k/128*6.2832)*o,0,Math.sin(k/128*6.2832)*o))),new THREE.LineBasicMaterial({color:0x6f8db0,transparent:true,opacity:op}));lines.push(l);return l};
+// độ lệch tâm, độ nghiêng, kinh độ điểm nút, kinh độ cận nhật
+const EL=[[.206,7,48.3,77.5],[.007,3.39,76.7,131.6],[.017,0,0,102.9],[.093,1.85,49.6,336],[.048,1.3,100.5,14.7],[.054,2.49,113.7,92.4],[.047,.77,74,171],[.009,1.77,131.8,45]];
+function orbitPos(a,i,nu,out){const [e,inc,node,peri]=EL[i].map((x,k)=>k?x*Math.PI/180:x),r=a*(1-e*e)/(1+e*Math.cos(nu)),u=peri-node+nu;
+return out.set(r*(Math.cos(node)*Math.cos(u)-Math.sin(node)*Math.sin(u)*Math.cos(inc)),r*Math.sin(u)*Math.sin(inc),-r*(Math.sin(node)*Math.cos(u)+Math.cos(node)*Math.sin(u)*Math.cos(inc)))}
 PLANETS.forEach((p,i)=>{const [r,base,alt,bands]=LOOK[p.id],names=p.moonNames,R=r+.5+names.length*.23;
-const g=new THREE.Group();scene.add(g);scene.add(circle(ORB[i],.35));
+const g=new THREE.Group();scene.add(g);const path=circle(1,.35);path.geometry.setFromPoints(Array.from({length:256},(_,k)=>orbitPos(ORB[i],i,k/256*6.2832,new THREE.Vector3())));scene.add(path);
+const mg=new THREE.Group();mg.rotation.z={mars:.44,saturn:.47,uranus:1.71}[p.id]||0;g.add(mg);
 const m=ball(r,new THREE.MeshLambertMaterial({map:tex(base,alt,bands)}));g.add(m);const it={p,g,m,r,R:Math.max(R,r*1.8),moons:[],o:ORB[i],a:i*2.3,v:.35/Math.pow(ORB[i],.9)};items.push(it);m.userData={it};hits.push(m);label(p.name,m,r);
-if(p.id==='saturn'||p.id==='uranus'){const sat=p.id==='saturn',ring=new THREE.Mesh(new THREE.RingGeometry(r*1.3,r*(sat?2.1:1.55),64),new THREE.MeshBasicMaterial({color:sat?0xd9c08a:0x9fc7cf,side:2,transparent:true,opacity:sat?.7:.35}));ring.rotation.x=-Math.PI/2;const tilt=new THREE.Group();tilt.rotation.z=sat?.35:1.5;tilt.add(ring);g.add(tilt)}
+if(p.id==='saturn'||p.id==='uranus'){const sat=p.id==='saturn',ring=new THREE.Mesh(new THREE.RingGeometry(r*1.3,r*(sat?2.1:1.55),64),new THREE.MeshBasicMaterial({color:sat?0xd9c08a:0x9fc7cf,side:2,transparent:true,opacity:sat?.7:.35}));ring.rotation.x=-Math.PI/2;const tilt=new THREE.Group();tilt.rotation.z=mg.rotation.z;tilt.add(ring);g.add(tilt)}
 names.forEach((n,j)=>{const d=MOON[n],size=d?Math.max(.09,Math.min(.24,d[0]/20000)):.07,o=r+.5+j*.23;
-const mm=ball(size,new THREE.MeshLambertMaterial({map:moonTex,color:n==='Titan'?0xd9a44e:n==='Io'?0xe6d25a:n==='Europa'?0xd8c9b0:0xffffff}));g.add(mm);
-const line=circle(o,.28);g.add(line);
+const mm=ball(size,new THREE.MeshLambertMaterial({map:moonTex,color:n==='Titan'?0xd9a44e:n==='Io'?0xe6d25a:n==='Europa'?0xd8c9b0:0xffffff}));mg.add(mm);
+const line=circle(o,.28);mg.add(line);
 mm.userData={it,n,d};hits.push(mm);it.moons.push({mm,line,o,a:j*2.4,v:.6/Math.sqrt(o)*(n==='Triton'?-1:1)});label(n,mm,size,it)})});
 let W,H,focus=null,az=0,el3=.95,d=150,td=150,cd=150;const tg=new THREE.Vector3(),goal=new THREE.Vector3();
 const tan=Math.tan(20*Math.PI/180);
@@ -144,7 +149,7 @@ if(!best){panel.hidden=true;return}const {it,n,d}=best.userData;if(n)show(`${n} 
 el.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.1:.9)};
 const v=new THREE.Vector3(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0;
 renderer.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000)*(still?0:1);last=now;
-items.forEach(i=>{i.a+=dt*i.v;i.g.position.set(Math.cos(i.a)*i.o,0,-Math.sin(i.a)*i.o);i.g.scale.setScalar(focus?1:1.5);i.moons.forEach(m=>m.mm.visible=i===focus)});
+items.forEach(i=>{i.a+=dt*i.v;const n=items.indexOf(i),e=EL[n][0];let E=i.a%6.2832;for(let k=0;k<5;k++)E-=(E-e*Math.sin(E)-i.a%6.2832)/(1-e*Math.cos(E));orbitPos(i.o,n,2*Math.atan(Math.sqrt((1+e)/(1-e))*Math.tan(E/2)),i.g.position);i.g.scale.setScalar(focus?1:1.5);i.moons.forEach(m=>m.mm.visible=i===focus)});
 goal.set(0,0,0);if(focus)goal.copy(focus.g.position);tg.lerp(goal,.15);cd+=(td-cd)*.15;
 cam.position.set(tg.x+cd*Math.cos(el3)*Math.sin(az),tg.y+cd*Math.sin(el3),tg.z+cd*Math.cos(el3)*Math.cos(az));cam.lookAt(tg);
 sun.rotation.y+=dt*.1;items.forEach(i=>{i.m.rotation.y+=dt*.35;i.moons.forEach(m=>{m.a+=dt*m.v*.5;m.mm.position.set(Math.cos(m.a)*m.o,0,Math.sin(m.a)*m.o)})});

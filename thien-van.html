@@ -94,7 +94,7 @@ const hint='';bar.textContent=hint;
 if(!window.THREE){bar.textContent='Không tải được thư viện 3D. Hãy kiểm tra mạng rồi tải lại.';return}
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){bar.textContent='Máy này không hỗ trợ đồ họa 3D.';return}
 renderer.setPixelRatio(Math.min(devicePixelRatio,3));box.appendChild(renderer.domElement);
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,3000);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.5,30000);
 scene.add(new THREE.AmbientLight(0xffffff,.45));scene.add(new THREE.PointLight(0xfff2dd,1.1,0,0));
 const sg=new THREE.BufferGeometry(),sp=[];for(let k=0;k<1500;k++){const v=new THREE.Vector3().randomDirection?new THREE.Vector3().randomDirection():new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();v.multiplyScalar(500+Math.random()*400);sp.push(v.x,v.y,v.z)}sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xcfdcff,size:1.4,sizeAttenuation:false})));
 function tex(base,alt,bands){const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,1024,512);let n=7;const r=()=>(n=(n*16807)%2147483647)/2147483647;
@@ -143,16 +143,33 @@ names.forEach((n,j)=>{const d=MOON[n],size=d?Math.max(.09,Math.min(.24,d[0]/2000
 const mm=ball(size,new THREE.MeshPhongMaterial({shininess:2,map:photo('moon'),bumpMap:photo('moonB'),bumpScale:.02,color:n==='Titan'?0xd9a44e:n==='Io'?0xe6d25a:n==='Europa'?0xd8c9b0:0xffffff}));mg.add(mm);
 const line=circle(o,.28);mg.add(line);
 mm.userData={it,n,d};hits.push(mm);it.moons.push({mm,line,o,a:j*2.4,v:.6/Math.sqrt(o)*(n==='Triton'?-1:1)});label(n,mm,size,it)})});
+const stars=[];
+// sao lân cận: tên, loại, năm ánh sáng, bán kính (Mặt Trời = 1), xích kinh (giờ), xích vĩ (độ), màu, hành tinh đã biết
+[['Proxima Centauri','Sao lùn đỏ',4.24,.15,14.5,-62.7,'#ff6a45','Có hành tinh Proxima b và d'],
+['Alpha Centauri A','Gần giống Mặt Trời',4.37,1.22,14.66,-60.8,'#fff1b8','Chưa có hành tinh được xác nhận'],
+['Alpha Centauri B','Sao cam',4.37,.86,15.3,-57,'#ffc375','Chưa có hành tinh được xác nhận'],
+["Barnard's Star",'Sao lùn đỏ',5.96,.19,17.96,4.7,'#ff7048','Có 4 hành tinh nhỏ'],
+['Wolf 359','Sao lùn đỏ',7.86,.14,10.94,7,'#ff5a3c','Chưa có hành tinh được xác nhận'],
+['Lalande 21185','Sao lùn đỏ',8.3,.39,11.06,36,'#ff7a50','Có ít nhất 2 hành tinh'],
+['Sirius A/B','Sao đôi',8.6,1.71,6.75,-16.7,'#cfe0ff','Chưa phát hiện hành tinh'],
+["Luyten's Star",'Sao lùn đỏ',12.35,.29,7.45,5.2,'#ff744c','Có ít nhất 2 hành tinh'],
+['Ross 128','Sao lùn đỏ',11,.2,11.8,.8,'#ff6e48','Có hành tinh Ross 128 b'],
+['Epsilon Eridani','Sao cam',10.5,.74,3.55,-9.5,'#ffb866','Có hành tinh Epsilon Eridani b']].forEach(([name,kind,ly,rad,ra,dec,color,planets])=>{
+const g=new THREE.Group(),a=ra/12*Math.PI,b=dec*Math.PI/180,L=ly*100;g.position.set(L*Math.cos(b)*Math.cos(a),L*Math.sin(b),-L*Math.cos(b)*Math.sin(a));scene.add(g);
+const r=.8+Math.sqrt(rad),m=ball(r,new THREE.MeshBasicMaterial({map:photo('sun'),color}));g.add(m);
+const n=parseInt(color.slice(1),16);glow(m,r*6,`${n>>16},${n>>8&255},${n&255}`,.6);
+if(name==='Sirius A/B'){const w=ball(.3,new THREE.MeshBasicMaterial({color:0xe8f0ff}));w.position.x=r+1.2;g.add(w)}
+const it={g,r,R:r*3,moons:[],st:{name,kind,ly,rad,planets}};m.userData={it};hits.push(m);stars.push(g);label(`${name}, ${ly.toLocaleString('vi-VN')} năm ánh sáng`,m,0);labels[labels.length-1].star=1});
 let W,H,focus=null,az=0,el3=.95,d=150,td=150,cd=150;const tg=new THREE.Vector3(),goal=new THREE.Vector3();
 const tan=Math.tan(20*Math.PI/180);
 const panel=bar.parentNode,cell=(k,v)=>`<div class="fact"><span>${k}</span><strong>${v}</strong></div>`;let orbits=true;
 function show(title,rows){bar.innerHTML=`<h3>${title}</h3><div class="facts">${rows.map(x=>cell(...x)).join('')}</div><p class="moon-note">Ảnh bề mặt: threex.planets (Planet Pixel Emporium), three.js (ảnh Ngân Hà và Trái Đất). Vệ tinh dùng chung ảnh Mặt Trăng.</p>`;panel.hidden=false;panel.scrollTop=0}
 function home(){panel.hidden=true;focus=null;el3=.95;td=Math.max(31/(tan*W/H),60)}
-function pick(it){focus=it;td=(it.R+.4)/(tan*W/H);el3=.45;const p=it.p;show(`${p.name} (${p.english}) - ${p.kind}`,[['Cách Mặt Trời',p.distance],['Đường kính',p.diameter],['Một năm',p.year],['Tự quay',p.day],['Nhiệt độ',p.temp],['Trọng lực',p.gravity],['Vệ tinh đã biết',p.moons],['Đặc điểm',p.fact]])}
+function pick(it){focus=it;td=(it.R+.4)/(tan*W/H);el3=.45;if(it.st){const t=it.st;show(t.name,[['Loại',t.kind],['Cách chúng ta',`khoảng ${t.ly.toLocaleString('vi-VN')} năm ánh sáng`],['Bán kính so với Mặt Trời',`khoảng ${t.rad.toLocaleString('vi-VN')} lần`],['Hành tinh',t.planets]]);return}const p=it.p;show(`${p.name} (${p.english}) - ${p.kind}`,[['Cách Mặt Trời',p.distance],['Đường kính',p.diameter],['Một năm',p.year],['Tự quay',p.day],['Nhiệt độ',p.temp],['Trọng lực',p.gravity],['Vệ tinh đã biết',p.moons],['Đặc điểm',p.fact]])}
 function size(){W=box.clientWidth;H=box.clientHeight;renderer.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()}
 size();home();cd=td;addEventListener('resize',()=>{size();focus?pick(focus):home()});
-const zoom=k=>td=Math.max(4,Math.min(400,td*k));
-info.remove();const hb=document.getElementById('showSources'),ob=document.getElementById('showGuide');hb.title='Toàn cảnh';hb.setAttribute('aria-label','Toàn cảnh');hb.onclick=home;ob.title='Ẩn hoặc hiện quỹ đạo và tên';ob.setAttribute('aria-label',ob.title);ob.onclick=()=>{orbits=!orbits;ob.style.opacity=orbits?1:.45};
+const zoom=k=>td=Math.max(4,Math.min(9000,td*k));
+info.remove();const hb=document.getElementById('showSources'),ob=document.getElementById('showGuide');hb.title='Toàn cảnh';hb.setAttribute('aria-label','Toàn cảnh');hb.onclick=()=>{const atHome=!focus&&Math.abs(td-Math.max(31/(tan*W/H),60))<1;home();if(atHome)td=900/(tan*W/H)};ob.title='Ẩn hoặc hiện quỹ đạo và tên';ob.setAttribute('aria-label',ob.title);ob.onclick=()=>{orbits=!orbits;ob.style.opacity=orbits?1:.45};
 const el=renderer.domElement,pts=new Map();let moved=0;
 el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);if(!pts.size)moved=0;else moved=99;pts.set(e.pointerId,[e.clientX,e.clientY])};
 el.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];
@@ -169,10 +186,10 @@ renderer.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000)*(still?0:
 items.forEach(i=>{i.a+=dt*i.v;const n=items.indexOf(i),e=EL[n][0];let E=i.a%6.2832;for(let k=0;k<5;k++)E-=(E-e*Math.sin(E)-i.a%6.2832)/(1-e*Math.cos(E));orbitPos(i.o,n,2*Math.atan(Math.sqrt((1+e)/(1-e))*Math.tan(E/2)),i.g.position);i.g.scale.setScalar(focus?1:1.5);i.moons.forEach(m=>m.mm.visible=i===focus)});
 goal.set(0,0,0);if(focus)goal.copy(focus.g.position);tg.lerp(goal,.15);cd+=(td-cd)*.15;
 cam.position.set(tg.x+cd*Math.cos(el3)*Math.sin(az),tg.y+cd*Math.sin(el3),tg.z+cd*Math.cos(el3)*Math.cos(az));cam.lookAt(tg);
-sun.rotation.y+=dt*.1;items.forEach(i=>{i.m.rotation.y+=dt*.35;i.moons.forEach(m=>{m.a+=dt*m.v*.5;m.mm.position.set(Math.cos(m.a)*m.o,0,Math.sin(m.a)*m.o)})});
+sun.rotation.y+=dt*.1;stars.forEach(g=>g.scale.setScalar(focus?1:Math.max(1,cd/220)));sun.scale.setScalar(focus?1:Math.max(1,cd/900));items.forEach(i=>{i.m.rotation.y+=dt*.35;i.moons.forEach(m=>{m.a+=dt*m.v*.5;m.mm.position.set(Math.cos(m.a)*m.o,0,Math.sin(m.a)*m.o)})});
 lines.forEach(l=>l.visible=orbits);items.forEach(i=>i.moons.forEach(m=>m.line.visible=orbits&&i===focus));
 if(focus)cam.setViewOffset(W,H,0,panel.offsetHeight/2,W,H);else cam.clearViewOffset();renderer.render(scene,cam);
-labels.forEach(l=>{const show=orbits&&(!l.owner||l.owner===focus);l.e.hidden=!show;if(!show)return;l.obj.getWorldPosition(v);v.y-=l.off;v.project(cam);if(v.z>1){l.e.hidden=true;return}l.e.style.transform=`translate(${(v.x+1)/2*W}px,${(1-v.y)/2*H+2}px) translateX(-50%)`})})})();
+labels.forEach(l=>{const show=orbits&&(!l.owner||l.owner===focus)&&(cd<400||l.star||l.obj===sun||!!focus);l.e.hidden=!show;if(!show)return;l.obj.getWorldPosition(v);v.y-=l.off;v.project(cam);if(v.z>1){l.e.hidden=true;return}l.e.style.transform=`translate(${(v.x+1)/2*W}px,${(1-v.y)/2*H+2}px) translateX(-50%)`})})})();
 </script>
 </body>
 </html>

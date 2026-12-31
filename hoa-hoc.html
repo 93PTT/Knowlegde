@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Twiki">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" type="image/png" href="logo.png?v=5">
+<link rel="apple-touch-icon" href="logo.png?v=5">
+<title>Twiki</title>
+<style>
+:root{color-scheme:dark;--pink:#f0689a;--blue:#4f9cf5;--green:#38c07f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.blueprint{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.48}
+.top,.app{position:relative;z-index:1}.top{height:34px;flex:none;display:flex;justify-content:flex-end;align-items:center}
+.actions{display:flex;align-items:center;gap:4px}.dot{width:34px;height:34px;flex:none;border:0;border-radius:50%;cursor:pointer}.pink{background:var(--pink)}.blue{background:var(--blue)}.green{background:var(--green)}
+.app{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:10px}
+.table-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 0 12px}
+.periodic-canvas{width:max-content;min-width:735px;margin:0 auto}
+.group-head,.periodic-grid,.series-row{display:grid;grid-template-columns:repeat(18,38px);gap:3px}
+.group-head{margin-bottom:4px;color:#91a8c4;text-align:center;font-size:9px;line-height:16px}
+.periodic-grid{grid-template-rows:repeat(7,50px)}
+.placeholder{display:flex;align-items:center;justify-content:center;border:1px dashed #385875;border-radius:7px;background:rgba(23,47,74,.46);color:#aebfd6;font-size:8px;white-space:nowrap}
+.element{position:relative;min-width:0;padding:3px 2px 2px;border:1px solid color-mix(in srgb,var(--element-color) 65%,#385875);border-radius:8px;background:color-mix(in srgb,var(--element-color) 23%,rgba(23,47,74,.94));color:#eee;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.element:active{filter:brightness(1.2);transform:scale(.96)}
+.atomic-number{position:absolute;top:3px;left:4px;color:#c4cbd5;font-size:8px;line-height:1}
+.element-symbol{font-size:17px;line-height:18px;font-weight:750}
+.element-name{width:100%;margin-top:1px;overflow:hidden;color:#c7d0dd;font-size:7px;line-height:8px;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.alkali{--element-color:#f0689a}.alkaline{--element-color:#f79a2a}.transition{--element-color:#4f9cf5}.post-transition{--element-color:#4fc4b0}.metalloid{--element-color:#38c07f}.nonmetal{--element-color:#64c7ad}.halogen{--element-color:#9b7bf0}.noble{--element-color:#2bbbe0}.lanthanoid{--element-color:#e8c33c}.actinoid{--element-color:#f06464}.unknown{--element-color:#a9b2c1}
+.series{margin-top:9px}.series-row{min-height:50px}.series-label{grid-column:1/4;display:flex;align-items:center;justify-content:center;padding:3px;border:1px solid #385875;border-radius:8px;background:rgba(23,47,74,.88);color:#aebfd6;font-size:9px;line-height:1.2;text-align:center}
+.modal{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:18px;background:#000a;overscroll-behavior:contain}.modal[hidden]{display:none}
+.panel{position:relative;isolation:isolate;width:min(100%,390px);max-height:calc(100dvh - 36px);overflow:auto;-webkit-overflow-scrolling:touch;padding:15px;border:1.5px solid #2e5378;border-radius:18px;background:rgba(26,26,26,.97);box-shadow:0 12px 40px #0008}
+.panel-grid{position:absolute;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;opacity:.32}.panel-content{position:relative;z-index:1}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.panel-head h2{font-size:19px;line-height:1.25}
+.close{width:34px;height:34px;flex:none;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:23px;line-height:1;cursor:pointer}
+.element-detail{display:grid;grid-template-columns:82px 1fr;gap:13px;align-items:center}.element-large{width:82px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,var(--element-color) 65%,#385875);border-radius:13px;background:color-mix(in srgb,var(--element-color) 23%,rgba(23,47,74,.94))}.element-large .atomic-number{position:static;align-self:flex-start;margin:2px 0 0 8px}.element-large .element-symbol{font-size:34px;line-height:36px}.element-large .element-name{font-size:10px;line-height:12px}
+.element-facts{display:grid;gap:8px}.fact{padding:9px 10px;border:1px solid #385875;border-radius:10px;background:rgba(23,47,74,.54)}.fact span{display:block;color:#999;font-size:11px;line-height:15px}.fact strong{display:block;margin-top:2px;font-size:14px;line-height:18px;overflow-wrap:anywhere}
+.sheet-note{margin-top:14px;color:#aaa;font-size:12px;line-height:1.4}
+.status-message{color:#bbb;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.status-message.error{color:#f06464}
+.reload-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.reload-actions button{min-width:82px;height:38px;padding:0 14px;border:1px solid #385875;border-radius:11px;background:#222a45;color:#eee;font:500 14px -apple-system,Helvetica,sans-serif;cursor:pointer}.reload-actions .confirm{border-color:var(--pink);background:var(--pink);color:#fff;font-weight:700}
+button:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
+html.standalone,html.standalone body,html.standalone .blueprint{height:100vh}html.standalone .modal{bottom:auto;height:100vh}html.standalone .panel{max-height:calc(100vh - 36px)}
+</style>
+<script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
+</head>
+<body>
+<svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".45" opacity=".34"/></pattern></defs><rect width="375" height="812" fill="url(#grid)"/>
+ <g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".48"><g transform="translate(46 128)"><circle r="20"/><circle r="6"/><path d="M-27 0h54M0-27v54M-18-18l36 36M18-18l-36 36" stroke-dasharray="3 4"/></g><g transform="translate(320 190)"><path d="M0-24v48M-21-12l42 24M21-12l-42 24"/><ellipse rx="27" ry="10" transform="rotate(45)"/><ellipse rx="27" ry="10" transform="rotate(-45)"/></g><g transform="translate(70 410)"><path d="M-25 20 0-24 25 20zM0-24v44M-13 20l13-19 13 19M-32 25h64"/><circle r="34" stroke-dasharray="2 5"/></g><g transform="translate(302 590)"><path d="M-24-12h48v28h-48zM-14-12v-8h28v8M-12 0h24M-12 8h16"/><path d="M-34 25h68" stroke-dasharray="4 4"/></g><g transform="translate(150 72)"><path d="M-16-10 0-19l16 9v19L0 19l-16-10zM-16-10 0 0l16-10M0 0v19"/><circle r="27" stroke-dasharray="2 5"/></g><g transform="translate(295 720)"><path d="M0-24l6 11 13-5-5 13 11 5-11 6 5 13-13-5-6 11-6-11-13 5 5-13-11-6 11-5-5-13 13 5z"/><circle r="7"/></g></g><g fill="#91a8c4" opacity=".38" stroke="none" style="font:italic 11px Georgia,serif"><text x="25" y="89">∑x²</text><text x="204" y="132">F = ma</text><text x="291" y="270">πr²</text><text x="148" y="572">H₂O</text><text x="216" y="720">E = mc²</text></g>
+</svg>
+<header class="top"><div class="actions"><button class="dot pink" id="reloadPage" type="button" aria-label="Tải lại trang" title="Tải lại trang"></button><button class="dot blue" id="sheetButton" type="button" aria-label="Dữ liệu Google Sheet chưa kết nối" title="Dữ liệu Google Sheet"></button><button class="dot green" id="showStatus" type="button" aria-label="Xem thông báo" title="Xem thông báo"></button></div></header>
+<main class="app"><section class="table-scroll" aria-label="Bảng tuần hoàn các nguyên tố hóa học"><div class="periodic-canvas"><div class="group-head" id="groupHead"></div><div class="periodic-grid" id="periodicGrid"></div><div class="series" id="seriesGrid"></div></div></section></main>
+<div class="modal" id="elementDialog" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="elementTitle"><svg class="panel-grid" viewBox="0 0 390 350" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="panelGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".55" opacity=".42"/></pattern></defs><rect width="390" height="350" fill="url(#panelGrid)"/><g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".54"><circle cx="330" cy="95" r="30"/><ellipse cx="330" cy="95" rx="43" ry="14" transform="rotate(40 330 95)"/><path d="M30 285h60m-50 0v-36h40v36m-30-36v-20h20v20"/></g></svg><div class="panel-content"><header class="panel-head"><h2 id="elementTitle"></h2><button class="close" id="closeElement" type="button" aria-label="Đóng">×</button></header><div id="elementDetail"></div></div></section></div>
+<div class="modal" id="statusDialog" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="statusTitle"><div class="panel-content"><header class="panel-head"><h2 id="statusTitle">Thông báo</h2><button class="close" id="closeStatus" type="button" aria-label="Đóng">×</button></header><p class="status-message" id="statusMessage">Dữ liệu Google Sheet chưa được kết nối.</p></div></section></div>
+<div class="modal" id="reloadDialog" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="reloadTitle"><div class="panel-content"><header class="panel-head"><h2 id="reloadTitle">Tải lại trang?</h2><button class="close" id="closeReload" type="button" aria-label="Đóng">×</button></header><p class="status-message">Bạn có muốn tải lại trang này không?</p><div class="reload-actions"><button id="cancelReload" type="button">Hủy</button><button class="confirm" id="confirmReload" type="button">Tải lại</button></div></div></section></div>
+<script>
+const ELEMENTS=`H|Hydrogen|1|nonmetal
+He|Helium|4|noble
+Li|Lithium|7|alkali
+Be|Beryllium|9|alkaline
+B|Boron|11|metalloid
+C|Carbon|12|nonmetal
+N|Nitrogen|14|nonmetal
+O|Oxygen|16|nonmetal
+F|Fluorine|19|halogen
+Ne|Neon|20|noble
+Na|Sodium|23|alkali
+Mg|Magnesium|24|alkaline
+Al|Aluminium|27|post-transition
+Si|Silicon|28|metalloid
+P|Phosphorus|31|nonmetal
+S|Sulfur|32|nonmetal
+Cl|Chlorine|35|halogen
+Ar|Argon|40|noble
+K|Potassium|39|alkali
+Ca|Calcium|40|alkaline
+Sc|Scandium|45|transition
+Ti|Titanium|48|transition
+V|Vanadium|51|transition
+Cr|Chromium|52|transition
+Mn|Manganese|55|transition
+Fe|Iron|56|transition
+Co|Cobalt|59|transition
+Ni|Nickel|59|transition
+Cu|Copper|64|transition
+Zn|Zinc|65|transition
+Ga|Gallium|70|post-transition
+Ge|Germanium|73|metalloid
+As|Arsenic|75|metalloid
+Se|Selenium|79|nonmetal
+Br|Bromine|80|halogen
+Kr|Krypton|84|noble
+Rb|Rubidium|85|alkali
+Sr|Strontium|88|alkaline
+Y|Yttrium|89|transition
+Zr|Zirconium|91|transition
+Nb|Niobium|93|transition
+Mo|Molybdenum|96|transition
+Tc|Technetium|98|transition
+Ru|Ruthenium|101|transition
+Rh|Rhodium|103|transition
+Pd|Palladium|106|transition
+Ag|Silver|108|transition
+Cd|Cadmium|112|transition
+In|Indium|115|post-transition
+Sn|Tin|119|post-transition
+Sb|Antimony|122|metalloid
+Te|Tellurium|128|metalloid
+I|Iodine|127|halogen
+Xe|Xenon|131|noble
+Cs|Caesium|133|alkali
+Ba|Barium|137|alkaline
+La|Lanthanum|139|lanthanoid
+Ce|Cerium|140|lanthanoid
+Pr|Praseodymium|141|lanthanoid
+Nd|Neodymium|144|lanthanoid
+Pm|Promethium|145|lanthanoid
+Sm|Samarium|150|lanthanoid
+Eu|Europium|152|lanthanoid
+Gd|Gadolinium|157|lanthanoid
+Tb|Terbium|159|lanthanoid
+Dy|Dysprosium|163|lanthanoid
+Ho|Holmium|165|lanthanoid
+Er|Erbium|167|lanthanoid
+Tm|Thulium|169|lanthanoid
+Yb|Ytterbium|173|lanthanoid
+Lu|Lutetium|175|lanthanoid
+Hf|Hafnium|178|transition
+Ta|Tantalum|181|transition
+W|Tungsten|184|transition
+Re|Rhenium|186|transition
+Os|Osmium|190|transition
+Ir|Iridium|192|transition
+Pt|Platinum|195|transition
+Au|Gold|197|transition
+Hg|Mercury|201|transition
+Tl|Thallium|204|post-transition
+Pb|Lead|207|post-transition
+Bi|Bismuth|209|post-transition
+Po|Polonium|209|post-transition
+At|Astatine|210|halogen
+Rn|Radon|222|noble
+Fr|Francium|223|alkali
+Ra|Radium|226|alkaline
+Ac|Actinium|227|actinoid
+Th|Thorium|232|actinoid
+Pa|Protactinium|231|actinoid
+U|Uranium|238|actinoid
+Np|Neptunium|237|actinoid
+Pu|Plutonium|244|actinoid
+Am|Americium|243|actinoid
+Cm|Curium|247|actinoid
+Bk|Berkelium|247|actinoid
+Cf|Californium|251|actinoid
+Es|Einsteinium|252|actinoid
+Fm|Fermium|257|actinoid
+Md|Mendelevium|258|actinoid
+No|Nobelium|259|actinoid
+Lr|Lawrencium|266|actinoid
+Rf|Rutherfordium|267|transition
+Db|Dubnium|268|transition
+Sg|Seaborgium|269|transition
+Bh|Bohrium|270|transition
+Hs|Hassium|277|transition
+Mt|Meitnerium|278|unknown
+Ds|Darmstadtium|281|unknown
+Rg|Roentgenium|282|unknown
+Cn|Copernicium|285|transition
+Nh|Nihonium|286|unknown
+Fl|Flerovium|289|unknown
+Mc|Moscovium|290|unknown
+Lv|Livermorium|293|unknown
+Ts|Tennessine|294|halogen
+Og|Oganesson|294|noble`;
+let elementCount=0;
+const elements=ELEMENTS.split('\n').map(line=>{const [symbol,name,,kind]=line.split('|');return{number:++elementCount,symbol,name,kind}});
+const byNumber=new Map(elements.map(element=>[element.number,element]));
+const rows=[
+ [[1,1],[2,18]],
+ [[3,1],[4,2],[5,13],[6,14],[7,15],[8,16],[9,17],[10,18]],
+ [[11,1],[12,2],[13,13],[14,14],[15,15],[16,16],[17,17],[18,18]],
+ [[19,1],[20,2],[21,3],[22,4],[23,5],[24,6],[25,7],[26,8],[27,9],[28,10],[29,11],[30,12],[31,13],[32,14],[33,15],[34,16],[35,17],[36,18]],
+ [[37,1],[38,2],[39,3],[40,4],[41,5],[42,6],[43,7],[44,8],[45,9],[46,10],[47,11],[48,12],[49,13],[50,14],[51,15],[52,16],[53,17],[54,18]],
+ [[55,1],[56,2],[72,4],[73,5],[74,6],[75,7],[76,8],[77,9],[78,10],[79,11],[80,12],[81,13],[82,14],[83,15],[84,16],[85,17],[86,18]],
+ [[87,1],[88,2],[104,4],[105,5],[106,6],[107,7],[108,8],[109,9],[110,10],[111,11],[112,12],[113,13],[114,14],[115,15],[116,16],[117,17],[118,18]]
+];
+function elementTile(element,position){return `<button class="element ${element.kind}" type="button" style="grid-column:${position[1]};grid-row:${position[0]}" data-number="${element.number}" aria-label="${element.number} ${element.name} (${element.symbol})"><span class="atomic-number">${element.number}</span><strong class="element-symbol">${element.symbol}</strong><span class="element-name">${element.name}</span></button>`}
+document.getElementById('groupHead').innerHTML=Array.from({length:18},(_,index)=>`<span>${index+1}</span>`).join('');
+const periodicGrid=document.getElementById('periodicGrid');
+periodicGrid.innerHTML=rows.flatMap((row,periodIndex)=>row.map(([number,group])=>elementTile(byNumber.get(number),[periodIndex+1,group]))).join('')+`<div class="placeholder" style="grid-column:3;grid-row:6">57–71</div><div class="placeholder" style="grid-column:3;grid-row:7">89–103</div>`;
+const seriesGrid=document.getElementById('seriesGrid');
+function renderSeries(start,kind,label){const list=elements.filter(element=>element.kind===kind);return `<div class="series-row"><div class="series-label">${label}</div>${list.map((element,index)=>elementTile(element,[1,index+4])).join('')}</div>`}
+seriesGrid.innerHTML=renderSeries(57,'lanthanoid','Lanthanide')+renderSeries(89,'actinoid','Actinide');
+const elementDialog=document.getElementById('elementDialog'),elementDetail=document.getElementById('elementDetail');
+function openElement(number){const element=byNumber.get(number);if(!element)return;document.getElementById('elementTitle').textContent=`${element.symbol} · ${element.name}`;elementDetail.innerHTML=`<div class="element-detail"><div class="element-large ${element.kind}"><span class="atomic-number">${element.number}</span><strong class="element-symbol">${element.symbol}</strong><span class="element-name">${element.name}</span></div><div class="element-facts"><div class="fact"><span>Số hiệu nguyên tử</span><strong>${element.number}</strong></div><div class="fact"><span>Ký hiệu</span><strong>${element.symbol}</strong></div><div class="fact"><span>Tên nguyên tố</span><strong>${element.name}</strong></div></div></div><p class="sheet-note">Dữ liệu chi tiết sẽ được nối từ Google Sheet khi anh gửi link.</p>`;elementDialog.hidden=false}
+periodicGrid.addEventListener('click',event=>{const tile=event.target.closest('[data-number]');if(tile)openElement(Number(tile.dataset.number))});
+seriesGrid.addEventListener('click',event=>{const tile=event.target.closest('[data-number]');if(tile)openElement(Number(tile.dataset.number))});
+function setStatus(message,error=false){const status=document.getElementById('statusMessage');status.textContent=message;status.classList.toggle('error',error)}
+const statusDialog=document.getElementById('statusDialog'),reloadDialog=document.getElementById('reloadDialog');
+document.getElementById('sheetButton').addEventListener('click',()=>{setStatus('Chưa kết nối Google Sheet. Khi anh gửi link, em sẽ nối dữ liệu chi tiết cho các nguyên tố.');statusDialog.hidden=false});
+document.getElementById('showStatus').addEventListener('click',()=>statusDialog.hidden=false);document.getElementById('closeStatus').addEventListener('click',()=>statusDialog.hidden=true);statusDialog.addEventListener('click',event=>{if(event.target===statusDialog)statusDialog.hidden=true});
+document.getElementById('closeElement').addEventListener('click',()=>elementDialog.hidden=true);elementDialog.addEventListener('click',event=>{if(event.target===elementDialog)elementDialog.hidden=true});
+document.getElementById('reloadPage').addEventListener('click',()=>reloadDialog.hidden=false);document.getElementById('closeReload').addEventListener('click',()=>reloadDialog.hidden=true);document.getElementById('cancelReload').addEventListener('click',()=>reloadDialog.hidden=true);reloadDialog.addEventListener('click',event=>{if(event.target===reloadDialog)reloadDialog.hidden=true});document.getElementById('confirmReload').addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('refresh',Date.now());location.replace(url.href)});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){elementDialog.hidden=true;statusDialog.hidden=true;reloadDialog.hidden=true}});
+</script>
+</body>
+</html>

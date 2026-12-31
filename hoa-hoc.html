@@ -61,13 +61,14 @@ body{--row:clamp(27px,calc((100vw - 72px) / 9),38px)}
 .periodic-grid{grid-template-rows:repeat(7,var(--row))}
 .series-row{min-height:var(--row);grid-auto-rows:var(--row)}
 }
+@media (orientation:portrait) and (max-width:700px){.periodic-grid .element-name,.series-row .element-name{display:block;font-size:clamp(5px,.7vh,7px);line-height:6px;margin-top:0}}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
 <body>
-<svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <defs><pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".45" opacity=".34"/></pattern></defs><rect width="375" height="812" fill="url(#grid)"/>
- <g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".48"><g transform="translate(46 128)"><circle r="20"/><circle r="6"/><path d="M-27 0h54M0-27v54M-18-18l36 36M18-18l-36 36" stroke-dasharray="3 4"/></g><g transform="translate(320 190)"><path d="M0-24v48M-21-12l42 24M21-12l-42 24"/><ellipse rx="27" ry="10" transform="rotate(45)"/><ellipse rx="27" ry="10" transform="rotate(-45)"/></g><g transform="translate(70 410)"><path d="M-25 20 0-24 25 20zM0-24v44M-13 20l13-19 13 19M-32 25h64"/><circle r="34" stroke-dasharray="2 5"/></g><g transform="translate(302 590)"><path d="M-24-12h48v28h-48zM-14-12v-8h28v8M-12 0h24M-12 8h16"/><path d="M-34 25h68" stroke-dasharray="4 4"/></g><g transform="translate(150 72)"><path d="M-16-10 0-19l16 9v19L0 19l-16-10zM-16-10 0 0l16-10M0 0v19"/><circle r="27" stroke-dasharray="2 5"/></g><g transform="translate(295 720)"><path d="M0-24l6 11 13-5-5 13 11 5-11 6 5 13-13-5-6 11-6-11-13 5 5-13-11-6 11-5-5-13 13 5z"/><circle r="7"/></g></g><g fill="#91a8c4" opacity=".38" stroke="none" style="font:italic 11px Georgia,serif"><text x="25" y="89">∑x²</text><text x="204" y="132">F = ma</text><text x="291" y="270">πr²</text><text x="148" y="572">H₂O</text><text x="216" y="720">E = mc²</text></g>
+<svg class="blueprint" viewBox="0 0 812 375" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".45" opacity=".34"/></pattern></defs><g transform="translate(0 375) rotate(-90)"><rect width="375" height="812" fill="url(#grid)"/>
+ <g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".48"><g transform="translate(46 128)"><circle r="20"/><circle r="6"/><path d="M-27 0h54M0-27v54M-18-18l36 36M18-18l-36 36" stroke-dasharray="3 4"/></g><g transform="translate(320 190)"><path d="M0-24v48M-21-12l42 24M21-12l-42 24"/><ellipse rx="27" ry="10" transform="rotate(45)"/><ellipse rx="27" ry="10" transform="rotate(-45)"/></g><g transform="translate(70 410)"><path d="M-25 20 0-24 25 20zM0-24v44M-13 20l13-19 13 19M-32 25h64"/><circle r="34" stroke-dasharray="2 5"/></g><g transform="translate(302 590)"><path d="M-24-12h48v28h-48zM-14-12v-8h28v8M-12 0h24M-12 8h16"/><path d="M-34 25h68" stroke-dasharray="4 4"/></g><g transform="translate(150 72)"><path d="M-16-10 0-19l16 9v19L0 19l-16-10zM-16-10 0 0l16-10M0 0v19"/><circle r="27" stroke-dasharray="2 5"/></g><g transform="translate(295 720)"><path d="M0-24l6 11 13-5-5 13 11 5-11 6 5 13-13-5-6 11-6-11-13 5 5-13-11-6 11-5-5-13 13 5z"/><circle r="7"/></g></g><g fill="#91a8c4" opacity=".38" stroke="none" style="font:italic 11px Georgia,serif"><text x="25" y="89">∑x²</text><text x="204" y="132">F = ma</text><text x="291" y="270">πr²</text><text x="148" y="572">H₂O</text><text x="216" y="720">E = mc²</text></g></g>
 </svg>
 <header class="top"><div class="actions"><button class="dot pink" id="reloadPage" type="button" aria-label="Tải lại trang" title="Tải lại trang"></button><button class="dot blue" id="sheetButton" type="button" aria-label="Dữ liệu Google Sheet chưa kết nối" title="Dữ liệu Google Sheet"></button><button class="dot green" id="showStatus" type="button" aria-label="Xem thông báo" title="Xem thông báo"></button></div></header>
 <main class="app"><section class="table-scroll" aria-label="Bảng tuần hoàn các nguyên tố hóa học"><div class="periodic-canvas"><div class="periodic-grid" id="periodicGrid"></div><div class="series" id="seriesGrid"></div></div></section></main>
@@ -194,7 +195,125 @@ Lv|Livermorium|293|unknown
 Ts|Tennessine|294|halogen
 Og|Oganesson|294|noble`;
 let elementCount=0;
-const elements=ELEMENTS.split('\n').map(line=>{const [symbol,name,,kind]=line.split('|');return{number:++elementCount,symbol,name,kind}});
+const VI_NAMES=`Hiđro
+Heli
+Liti
+Berili
+Bo
+Cacbon
+Nitơ
+Oxi
+Flo
+Neon
+Natri
+Magie
+Nhôm
+Silic
+Photpho
+Lưu huỳnh
+Clo
+Argon
+Kali
+Canxi
+Scandi
+Titan
+Vanadi
+Crom
+Mangan
+Sắt
+Coban
+Niken
+Đồng
+Kẽm
+Gali
+Gecmani
+Asen
+Selen
+Brom
+Krypton
+Rubidi
+Stronti
+Ytri
+Zirconi
+Niobi
+Molypden
+Tecneti
+Ruteni
+Rhodi
+Paladi
+Bạc
+Cadmi
+Indi
+Thiếc
+Antimon
+Telua
+Iot
+Xenon
+Xesi
+Bari
+Lantan
+Xeri
+Praseodymi
+Neodymi
+Promethi
+Samari
+Europi
+Gadolini
+Terbi
+Dysprosi
+Holmi
+Erbi
+Thuli
+Ytterbi
+Luteti
+Hafni
+Tantan
+Wolfram
+Rheni
+Osmi
+Iridi
+Platin
+Vàng
+Thủy ngân
+Tali
+Chì
+Bitmut
+Poloni
+Astatin
+Radon
+Franxi
+Radi
+Actini
+Thori
+Protactini
+Urani
+Neptuni
+Plutoni
+Americi
+Curi
+Berkeli
+Californi
+Einsteini
+Fermi
+Mendelevi
+Nobeli
+Lawrenci
+Rutherfordi
+Dubni
+Seaborgi
+Bohri
+Hassi
+Meitneri
+Darmstadti
+Roentgeni
+Copernixi
+Nihoni
+Flerovi
+Moscovi
+Livermori
+Tennessin
+Oganeson`.split('\n');
+const elements=ELEMENTS.split('\n').map((line,index)=>{const [symbol,name,,kind]=line.split('|');return{number:++elementCount,symbol,name,viName:VI_NAMES[index]||name,kind}});
 const byNumber=new Map(elements.map(element=>[element.number,element]));
 const PUBCHEM_TABLE_URL='https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON';
 const PUBCHEM_CACHE_KEY='twiki-periodic-table-pubchem-v1';
@@ -215,14 +334,14 @@ const rows=[
  [[55,1],[56,2],[72,4],[73,5],[74,6],[75,7],[76,8],[77,9],[78,10],[79,11],[80,12],[81,13],[82,14],[83,15],[84,16],[85,17],[86,18]],
  [[87,1],[88,2],[104,4],[105,5],[106,6],[107,7],[108,8],[109,9],[110,10],[111,11],[112,12],[113,13],[114,14],[115,15],[116,16],[117,17],[118,18]]
 ];
-function elementTile(element,position){return `<button class="element ${element.kind}" type="button" style="grid-column:${position[1]};grid-row:${position[0]}" data-number="${element.number}" aria-label="${element.number} ${element.name} (${element.symbol})"><span class="atomic-number">${element.number}</span><strong class="element-symbol">${element.symbol}</strong><span class="element-name">${element.name}</span></button>`}
+function elementTile(element,position){return `<button class="element ${element.kind}" type="button" style="grid-column:${position[1]};grid-row:${position[0]}" data-number="${element.number}" aria-label="${element.number} ${element.viName} / ${element.name} (${element.symbol})"><span class="atomic-number">${element.number}</span><strong class="element-symbol">${element.symbol}</strong><span class="element-name">${element.viName}</span></button>`}
 const periodicGrid=document.getElementById('periodicGrid');
 periodicGrid.innerHTML=rows.flatMap((row,periodIndex)=>row.map(([number,group])=>elementTile(byNumber.get(number),[periodIndex+1,group]))).join('')+`<div class="placeholder" style="grid-column:3;grid-row:6">57–71</div><div class="placeholder" style="grid-column:3;grid-row:7">89–103</div>`;
 const seriesGrid=document.getElementById('seriesGrid');
 function renderSeries(start,kind,label){const list=elements.filter(element=>element.kind===kind);return `<div class="series-row"><div class="series-label">${label}</div>${list.map((element,index)=>elementTile(element,[1,index+4])).join('')}</div>`}
 seriesGrid.innerHTML=renderSeries(57,'lanthanoid','Lanthanide')+renderSeries(89,'actinoid','Actinide');
 const elementDialog=document.getElementById('elementDialog'),elementDetail=document.getElementById('elementDetail');
-async function openElement(number){const element=byNumber.get(number);if(!element)return;activeElementNumber=number;document.getElementById('elementTitle').textContent=`${element.symbol} · ${element.name}`;elementDetail.innerHTML=`<div class="element-detail"><div class="element-large ${element.kind}"><span class="atomic-number">${element.number}</span><strong class="element-symbol">${element.symbol}</strong><span class="element-name">${element.name}</span></div><div class="element-facts"><div class="fact"><span>Số hiệu nguyên tử</span><strong>${element.number}</strong></div><div class="fact"><span>Ký hiệu</span><strong>${element.symbol}</strong></div><div class="fact"><span>Tên nguyên tố</span><strong>${element.name}</strong></div></div></div><p class="sheet-note" id="elementInfoStatus">Đang lấy dữ liệu tra cứu từ PubChem…</p><div class="element-facts" id="elementFacts"></div><nav class="detail-sources"><a id="pubchemLink" target="_blank" rel="noopener noreferrer">PubChem · Dữ liệu</a><a id="rscLink" target="_blank" rel="noopener noreferrer">Royal Society of Chemistry · Tính chất và ứng dụng</a></nav>`;elementDialog.hidden=false;try{const table=await loadPubChemTable();if(activeElementNumber===number&&!elementDialog.hidden)renderElementInfo(element,table[number-1])}catch{if(activeElementNumber===number&&!elementDialog.hidden){document.getElementById('elementInfoStatus').textContent='Chưa tải được dữ liệu tra cứu. Có thể mở PubChem hoặc Royal Society of Chemistry bên dưới.';document.getElementById('elementInfoStatus').hidden=false}}}
+async function openElement(number){const element=byNumber.get(number);if(!element)return;activeElementNumber=number;document.getElementById('elementTitle').textContent=`${element.viName} · ${element.symbol}`;elementDetail.innerHTML=`<div class="element-detail"><div class="element-large ${element.kind}"><span class="atomic-number">${element.number}</span><strong class="element-symbol">${element.symbol}</strong><span class="element-name">${element.viName}</span></div><div class="element-facts"><div class="fact"><span>Số hiệu nguyên tử</span><strong>${element.number}</strong></div><div class="fact"><span>Ký hiệu</span><strong>${element.symbol}</strong></div><div class="fact"><span>Tên quốc tế</span><strong>${element.name}</strong></div></div></div><p class="sheet-note" id="elementInfoStatus">Đang lấy dữ liệu tra cứu từ PubChem…</p><div class="element-facts" id="elementFacts"></div><nav class="detail-sources"><a id="pubchemLink" target="_blank" rel="noopener noreferrer">PubChem · Dữ liệu</a><a id="rscLink" target="_blank" rel="noopener noreferrer">Royal Society of Chemistry · Tính chất và ứng dụng</a></nav>`;elementDialog.hidden=false;try{const table=await loadPubChemTable();if(activeElementNumber===number&&!elementDialog.hidden)renderElementInfo(element,table[number-1])}catch{if(activeElementNumber===number&&!elementDialog.hidden){document.getElementById('elementInfoStatus').textContent='Chưa tải được dữ liệu tra cứu. Có thể mở PubChem hoặc Royal Society of Chemistry bên dưới.';document.getElementById('elementInfoStatus').hidden=false}}}
 let activeElementNumber=0;
 periodicGrid.addEventListener('click',event=>{const tile=event.target.closest('[data-number]');if(tile)openElement(Number(tile.dataset.number))});
 seriesGrid.addEventListener('click',event=>{const tile=event.target.closest('[data-number]');if(tile)openElement(Number(tile.dataset.number))});

@@ -127,9 +127,8 @@ main .card{height:calc((100% - 58px - 9vh) * .45)}
 .info>.ts{display:block;text-align:left}
 .ts h3{font-size:13px;margin:10px 0 4px}
 .sci{min-height:16px}
-.khoa{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:6px;align-items:center;height:42px}
-.tenanh{height:40px;overflow-y:auto;display:flex;flex-direction:column;font-size:15px;font-weight:700;line-height:20px;text-align:center}
-.tenanh span{margin:auto 0}
+.khoa{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:6px;align-items:center;height:64px;margin-bottom:4px}
+.tenanh{height:58px;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;font-size:23px;font-weight:700;line-height:1.2;text-align:center}
 .muc{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start;height:57px;padding:6px 0;border-bottom:1px solid #333;text-align:left}
 .muc b{color:#4fc4b0;font-size:13px;line-height:22px}
 .muc .noidung{min-height:22px;max-height:44px;overflow-y:auto;font-size:15px;line-height:22px}
@@ -365,6 +364,13 @@ function moO(i){
  $('x').onclick=()=>d.close();
  d.showModal();
 }
+// Tên tiếng Anh: chữ to, tối đa 2 dòng, không vừa thì thu nhỏ dần
+function vuaTen(){
+ const h=document.querySelector('.tenanh'),t=h?.firstElementChild;if(!t)return;
+ let co=23;h.style.fontSize=co+'px';
+ while((t.offsetHeight>h.clientHeight||t.scrollWidth>t.clientWidth)&&co>9)h.style.fontSize=(co-=.5)+'px';
+}
+addEventListener('resize',vuaTen);
 // Nấm đã xem trong vòng hiện tại
 // mỗi danh sách (Tất cả, từng khu vực) có một vòng riêng
 const vong=get('nam-vong',{});
@@ -439,6 +445,7 @@ function show(p){
  const ghiChu=cot.ghichu>=0?`<button type="button" class="lock" data-mo="${cot.ghichu}">${esc(tenCot(cot.ghichu))}</button>`:'';
  veAnh(p);
  $('info').innerHTML=`<div class="khoa">${ghiChu||'<span></span>'}<div class="tenanh"><span>${esc(anh)}</span></div><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div>${ds}`;
+ vuaTen();
  luuVong(daXemCua().add(p.stt));
  if(lichSu[viTri]!==p.stt){lichSu.length=viTri+1;lichSu.push(p.stt);viTri++}
  $('back').disabled=viTri<1;

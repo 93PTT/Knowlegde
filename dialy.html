@@ -490,15 +490,18 @@ async function load(){
 }
 async function send(){
  const n=Object.keys(pending).length;
- if(!daTai)return msg('Hãy bấm nút xanh dương tải dữ liệu trước khi ghi.');
  if(!n)return msg('Chưa có gì để ghi.');
  if(!await hoi('Xác nhận ghi dữ liệu','Bạn có chắc muốn ghi '+n+' nước đã sửa lên Google Sheet không?','Hủy','Ghi lên Google Sheet','upload-yes'))return;
  try{
   await dangNhap();msg('Đang ghi...');
   const{tab,v,dau,cot}=await docBang(),data=[];
   for(const[stt,doi]of Object.entries(pending)){
-   const r=v.findIndex((d,i)=>i>dau&&String(d[cot.stt])===stt);
-   if(r<0)throw new Error('Không thấy STT '+stt+'.');
+   // dữ liệu trên máy có thể đã cũ: dòng phải đúng tên nước đã sửa, STT đổi thì tìm theo tên
+   const cu=String(luu.ds.find(p=>p.stt===stt)?.o[luu.cot.ten]??'').trim();
+   const dungTen=(d,i)=>i>dau&&cu&&String(d[cot.ten]??'').trim()===cu;
+   let r=v.findIndex((d,i)=>dungTen(d,i)&&String(d[cot.stt])===stt);
+   if(r<0)r=v.findIndex(dungTen);
+   if(r<0)throw new Error('Không thấy "'+cu+'" trong bảng, hãy tải lại dữ liệu.');
    for(const[i,val]of Object.entries(doi)){
     if(cot.nhan[i]!==luu.cot.nhan[i])throw new Error('Cột trong bảng đã đổi, hãy tải lại dữ liệu.');
     data.push({range:tab+'!'+cotChu(+i)+(r+1),values:[[/^[=+@]/.test(val)?"'"+val:val]]});

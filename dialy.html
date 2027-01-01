@@ -97,15 +97,16 @@ body.go .card{height:20%}
 .full img{width:100%;height:100%;object-fit:contain}
 html.standalone .full{height:100vh}
 .name h1{cursor:pointer}
-.globe{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;gap:8px;background:#101722;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.globe{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;gap:8px;background:#101722;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 env(safe-area-inset-bottom,0px);touch-action:none;-webkit-user-select:none;user-select:none}
 .globe[hidden]{display:none}
 html.standalone .globe{height:100vh}
-.globe-head{display:flex;align-items:center;gap:8px}
-.globe-head b{flex:1;font-size:18px}
-.globe-head button{width:34px;height:34px;flex:none;border:1px solid #3a4450;border-radius:50%;background:#222;color:#fff;font-size:20px}
+.globe-head{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 14px}
+.globe-head img{height:36px;max-width:64px;object-fit:contain;border-radius:4px;pointer-events:none}
+.globe-head img[hidden]{display:none}
+.globe-head b{font-size:19px}
 .globe canvas{flex:1;min-height:0;width:100%;touch-action:none}
-.globe-note{max-height:26%;overflow-y:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;font-size:13px;flex:none}
-.globe-note i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.tt div[hidden]{display:none}
+.tt img{display:block;height:36px;max-width:100%;margin:0 auto;object-fit:contain}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -294,7 +295,13 @@ async function taiVe(){
   msg('Đã tải '+ds.length+' nước, '+Object.keys(moi).length+' quốc kỳ.','ok');
  }catch(e){msg('Đã tải chữ, chưa tải được ảnh: '+e.message,'error')}
 }
-function anh(p){
+function anh(p){veAnh(p);dienCo(p)}
+function dienCo(p){
+ const oco=$('oco');if(!oco||p!==cur)return;
+ oco.hidden=!anhMay[p.stt];
+ if(anhMay[p.stt])oco.querySelector('img').src=anhMay[p.stt];
+}
+function veAnh(p){
  $('card').textContent='🌏';
  const taoAnh=(src,alt)=>{const img=new Image();img.alt=alt;img.src=src;return img};
  const co=anhMay[p.stt]&&taoAnh(anhMay[p.stt],'Quốc kỳ '+o(p,luu.cot.ten));
@@ -322,13 +329,18 @@ function show(p){
  cur=p;
  if(!p){$('card').textContent='🌏';$('info').innerHTML='<p>'+(luu.ds.length?'Không tìm thấy.':'Bấm nút xanh dương để tải dữ liệu.')+'</p>';return}
  const{cot}=luu,sua=i=>`data-k="${i}" contenteditable="${moKhoa}" spellcheck="false"`;
- const oTin=cot.nhan.map((n,i)=>{
+ const oCo='<div id="oco" hidden><small>Quốc kỳ</small><img alt="Quốc kỳ"></div>';
+ let coCho=false;
+ let oTin=cot.nhan.map((n,i)=>{
   if(!n||[cot.stt,cot.ten,cot.co,cot.kv,COT_HINH].includes(i)||khongDau(n).includes('bien gioi'))return'';
   const val=o(p,i);
-  return `<div class="${String(val).length>18?'dai':''}"><small>${esc(n)}</small><span ${sua(i)}>${esc(val)}</span></div>`;
+  const thuDo=!coCho&&khongDau(n).includes('thu do');if(thuDo)coCho=true;
+  return `<div class="${!thuDo&&String(val).length>18?'dai':''}"><small>${esc(n)}</small><span ${sua(i)}>${esc(val)}</span></div>`+(thuDo?oCo:'');
  }).join('');
+ if(!coCho)oTin+=oCo;
  anh(p);
  $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(p.kv)}</div><div class="tt">${oTin}</div>`;
+ dienCo(p);
  $('info').scrollTop=0;
  $('lock').onclick=()=>{document.activeElement?.blur();moKhoa=!moKhoa;show(cur)};
 }
@@ -395,12 +407,11 @@ kho('readonly',x=>x.get('anh')).then(a=>{if(a){anhMay=a;if(cur)anh(cur)}}).catch
 kho('readonly',x=>x.get('hinh')).then(a=>{if(a){hinhMay=a;if(cur)anh(cur)}}).catch(()=>{});
 </script>
 <div class="globe" id="globe" hidden>
- <div class="globe-head"><b id="gten"></b><button id="gnho" type="button" aria-label="Thu nhỏ">−</button><button id="gto" type="button" aria-label="Phóng to">+</button><button id="gdong" type="button" aria-label="Đóng">×</button></div>
+ <div class="globe-head"><img id="gco" alt="Quốc kỳ"><b id="gten"></b></div>
  <canvas id="gcv"></canvas>
- <div class="globe-note" id="gnote"></div>
 </div>
 <script>
-// Quả địa cầu: bấm tên quốc gia (khi đang khóa)
+// Bản đồ thế giới: bấm tên quốc gia (khi đang khóa)
 const D3_URL='https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
 const BANDO_URL='https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_50m_admin_0_countries.geojson';
 const TEN_KHAC={'my':'US','hoa ky':'US','anh':'GB','vuong quoc anh':'GB','nga':'RU','lien bang nga':'RU','trung quoc':'CN','han quoc':'KR','trieu tien':'KP','bac trieu tien':'KP','uc':'AU','a rap xe ut':'SA','cac tieu vuong quoc a rap thong nhat':'AE','uae':'AE','mien dien':'MM','myanmar':'MM','cong hoa sec':'CZ','sec':'CZ','bo bien nga':'CI','dong timor':'TL','cong hoa congo':'CG','congo':'CG','chdc congo':'CD','cong hoa dan chu congo':'CD','nam phi':'ZA','trung phi':'CF','cong hoa trung phi':'CF','dominica':'DM','cong hoa dominica':'DO','bac macedonia':'MK','eswatini':'SZ','swaziland':'SZ','cabo verde':'CV','cape verde':'CV','vatican':'VA','thanh vatican':'VA','palestine':'PS','dai loan':'TW','nam sudan':'SS','ha lan':'NL','bi':'BE','thuy si':'CH','thuy dien':'SE','na uy':'NO','phan lan':'FI','dan mach':'DK','ba lan':'PL','tay ban nha':'ES','bo dao nha':'PT','hy lap':'GR','tho nhi ky':'TR','ai cap':'EG','ma roc':'MA','an do':'IN','nhat ban':'JP','nhat':'JP','mong co':'MN','thai lan':'TH','campuchia':'KH','lao':'LA','viet nam':'VN'};
@@ -425,9 +436,8 @@ async function napBanDo(){
   const g=f.geometry,dg=g.type==='Polygon'?[g.coordinates]:g.coordinates;
   // d3 cần đúng chiều vòng, nếu không sẽ tô ngược cả quả cầu
   dg.forEach(v=>{if(d3.geoArea({type:'Polygon',coordinates:v})>2*Math.PI)v.forEach(r=>r.reverse())});
-  const diem=new Set();dg.forEach(v=>v.forEach(r=>r.forEach(c=>diem.add(c[0].toFixed(4)+','+c[1].toFixed(4)))));
   let tenVi='';try{if(/^[A-Z]{2}$/.test(ma))tenVi=vi?.of(ma)||''}catch(e){}
-  return{f,dg,ma,diem,hien:t.name_vi||tenVi||t.name,ten:[t.name_vi,tenVi,t.name_en,t.name,t.name_long,t.admin].filter(Boolean)};
+  return{f,dg,ma,hien:t.name_vi||tenVi||t.name,ten:[t.name_vi,tenVi,t.name_en,t.name,t.name_long,t.admin].filter(Boolean)};
  });
 }
 function timNuoc(ten){
@@ -438,21 +448,98 @@ function timNuoc(ten){
   if((n=bando.find(b=>b.ten.some(y=>gon(y)===gon(x)))))return n;
  }
 }
+// hình chiếu cố định rộng 1000 đơn vị, phóng to/kéo chỉ là biến đổi canvas
+const GHIM='600 100px -apple-system,sans-serif';
+let chieu=null;
+const QUAN_DAO=[
+ {ten:'Hoàng Sa',chu:[112.2,16.3],dao:[[111.6,16.5],[112.3,16.9],[112.7,16.5],[111.8,15.8],[112.4,16.6]]},
+ {ten:'Trường Sa',chu:[113.9,10],dao:[[114.3,11.4],[114.4,10.4],[113.9,8.9],[112.9,8.7],[115.3,10.2],[111.9,8.65]]}
+];
+// tìm chỗ đặt chữ lớn nhất nằm gọn trong mảnh đất lớn nhất
+function choChu(vong,ten){
+ const c=$('gcv').getContext('2d');c.font=GHIM;
+ const tu=ten.split(' '),kieu=[[ten]];
+ for(let i=1;i<tu.length;i++)kieu.push([tu.slice(0,i).join(' '),tu.slice(i).join(' ')]);
+ const ys=vong[0].map(d=>d[1]),tren=Math.min(...ys),duoi=Math.max(...ys);
+ const cat=y=>{const x=[];for(const r of vong)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y))x.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}return x.sort((m,n)=>m-n)};
+ const nho=new Map(),doan=y=>{if(!nho.has(y))nho.set(y,cat(y));return nho.get(y)};
+ const lot=(x,y,rong,cao)=>[-.5,-.25,0,.25,.5].every(k=>{const d=doan(y+k*cao);for(let i=0;i<d.length;i+=2)if(x-rong/2>=d[i]&&x+rong/2<=d[i+1])return true;return false});
+ const ung=[];
+ for(let n=1;n<12;n++){const y=tren+(duoi-tren)*n/12,d=doan(y);for(let i=0;i+1<d.length;i+=2)ung.push([(d[i]+d[i+1])/2,y,d[i+1]-d[i]])}
+ let tot=null;
+ for(const dong of kieu){
+  const ti=Math.max(...dong.map(t=>c.measureText(t).width))/100*1.08,cao=dong.length*1.15;
+  for(const[x,y,w]of ung){
+   let a=tot?tot.co:0,b=Math.min(w/ti,(duoi-tren)/cao);
+   if(b<=a||!lot(x,y,a*ti,a*cao))continue;
+   for(let i=0;i<9;i++){const m=(a+b)/2;lot(x,y,m*ti,m*cao)?a=m:b=m}
+   if(!tot||a>tot.co)tot={x,y,co:a,dong};
+  }
+ }
+ return tot;
+}
+function chuanBiVe(){
+ if(!chieu){
+  chieu=d3.geoNaturalEarth1().fitWidth(1000,{type:'Sphere'});
+  const ve=d3.geoPath(chieu);
+  for(const b of bando){
+   b.hinh=new Path2D(ve(b.f)||'');
+   const lon=b.dg.map(v=>({v,s:d3.geoArea({type:'Polygon',coordinates:v})})).sort((m,n)=>n.s-m.s)[0].v;
+   b.vong=lon.map(r=>r.map(c=>chieu(c)));
+   b.khung=ve.bounds({type:'Polygon',coordinates:lon});
+  }
+  chieu.nen=new Path2D(ve({type:'Sphere'}));
+ }
+ // tên theo đúng cách viết trong sheet, nước không có trong sheet thì lấy tên của bản đồ
+ const trongBang=new Map();
+ for(const p of luu.ds){const t=String(o(p,luu.cot.ten)),b=timNuoc(t);if(b)trongBang.set(b,t)}
+ for(const b of bando){
+  const ten=(trongBang.get(b)||b.hien).trim();
+  if(b.tenChu!==ten){b.tenChu=ten;b.chu=choChu(b.vong,ten)}
+ }
+}
+const caoBD=()=>chieu([0,-90])[1];
+function giuTrongKhung(){
+ const w=$('gcv').clientWidth,h=$('gcv').clientHeight;
+ gd.k=Math.max(1,Math.min(150,gd.k));
+ const s=w/1000*gd.k,nua=(v,man)=>v*s<=man?v/2:null;
+ const kep=(tam,v,man)=>nua(v,man)??Math.max(man/2/s,Math.min(v-man/2/s,tam));
+ gd.x=kep(gd.x,1000,w);gd.y=kep(gd.y,caoBD(),h);
+}
 function veCau(){
  if(!gd||$('globe').hidden)return;
  const cv=$('gcv'),w=cv.clientWidth,h=cv.clientHeight,dpr=window.devicePixelRatio||1;
  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
- const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
- const chieu=d3.geoOrthographic().translate([w/2,h/2]).scale((Math.min(w,h)/2-4)*gd.zoom).rotate(gd.xoay).clipAngle(90),ve=d3.geoPath(chieu,c);
- const to=(o,mau,vien)=>{c.beginPath();ve(o);c.fillStyle=mau;c.fill();if(vien){c.strokeStyle=vien;c.lineWidth=.6;c.stroke()}};
- to({type:'Sphere'},'#1d4468','#6ab0f3');
- for(const b of bando)to(b.f,gd.mau.get(b)||'#5d6b78','#14212e');
- // chấm đánh dấu nước quá nhỏ
- for(const[b,mau]of gd.mau){
-  if(ve.area(b.f)>=30)continue;
-  const tam=d3.geoCentroid(b.f);
-  if(d3.geoDistance(tam,[-gd.xoay[0],-gd.xoay[1]])>Math.PI/2)continue;
-  const[x,y]=chieu(tam);c.beginPath();c.arc(x,y,5,0,7);c.fillStyle=mau;c.fill();c.strokeStyle='#fff';c.lineWidth=1;c.stroke();
+ giuTrongKhung();
+ const s=w/1000*gd.k,dx=w/2-gd.x*s,dy=h/2-gd.y*s,c=cv.getContext('2d');
+ c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ c.setTransform(dpr*s,0,0,dpr*s,dpr*dx,dpr*dy);
+ c.fillStyle='#1d4468';c.fill(chieu.nen);
+ c.strokeStyle='#14212e';c.lineWidth=.7/s;
+ for(const b of bando){c.fillStyle=b===gd.chinh?'#ff3b4e':'#8d99a6';c.fill(b.hinh);c.stroke(b.hinh)}
+ c.setTransform(dpr,0,0,dpr,0,0);
+ // vòng đánh dấu khi nước đang xem quá nhỏ
+ const[[x0,y0],[x1,y1]]=gd.chinh.khung;
+ if(Math.max(x1-x0,y1-y0)*s<12){c.beginPath();c.arc((x0+x1)/2*s+dx,(y0+y1)/2*s+dy,11,0,7);c.strokeStyle='#ff3b4e';c.lineWidth=2.5;c.stroke()}
+ c.textAlign='center';c.textBaseline='middle';
+ veQuanDao(c,s,dx,dy);
+ for(const b of bando){
+  if(!b.chu||b.ten.some(t=>/spratly|paracel|trường sa|hoàng sa/i.test(t)))continue;
+  const px=Math.min(20,b.chu.co*s),x=b.chu.x*s+dx,y=b.chu.y*s+dy;
+  if(px<5||x<-150||x>w+150||y<-60||y>h+60)continue;
+  c.font=GHIM.replace('100px',px+'px');c.fillStyle=b===gd.chinh?'#fff':'#101722';
+  b.chu.dong.forEach((t,i)=>c.fillText(t,x,y+(i-(b.chu.dong.length-1)/2)*px*1.15));
+ }
+}
+function veQuanDao(c,s,dx,dy){
+ const vn=gd.chinh.ma==='VN',xy=d=>{const[x,y]=chieu(d);return[x*s+dx,y*s+dy]};
+ for(const q of QUAN_DAO){
+  c.fillStyle=vn?'#ff3b4e':'#8d99a6';
+  for(const d of q.dao){const[x,y]=xy(d);c.beginPath();c.arc(x,y,Math.max(1,Math.min(4,s*.5)),0,7);c.fill()}
+  if(s<3)continue;
+  const[x,y]=xy(q.chu);
+  c.font='600 11px -apple-system,sans-serif';c.lineWidth=3;c.strokeStyle='#1d4468';c.fillStyle='#fff';
+  [q.ten,'(Việt Nam)'].forEach((t,i)=>{c.strokeText(t,x,y+i*12);c.fillText(t,x,y+i*12)});
  }
 }
 async function moCau(p){
@@ -462,36 +549,47 @@ async function moCau(p){
   await napD3();await napBanDo();
   const chinh=timNuoc(ten);
   if(!chinh)return msg('Chưa tìm thấy "'+ten+'" trên bản đồ.','error');
-  msg('');
-  const giengs=bando.filter(b=>b!==chinh&&[...chinh.diem].some(d=>b.diem.has(d)));
-  const mau=new Map([[chinh,'#ff3b4e']]);
-  const bang=['#ffb000','#35c46a','#b06cff','#00c2d1','#ff7ac8','#f4e04d','#3f7cff','#ff7a2f','#9be15d','#c98b5a','#ffffff','#00a58c','#d94fd0','#a9b4ff','#808000','#ffc9a3'];
-  giengs.forEach((b,i)=>mau.set(b,bang[i]||'hsl('+(i*137.5%360)+' 70% 60%)'));
-  // hướng quả cầu vào phần đất lớn nhất của nước đang xem
-  const manh=chinh.dg.map(v=>({type:'Polygon',coordinates:v})).sort((a,b)=>d3.geoArea(b)-d3.geoArea(a))[0];
-  const tam=d3.geoCentroid(manh),rong=Math.min(Math.PI/2,Math.max(...manh.coordinates[0].map(c=>d3.geoDistance(tam,c))));
-  gd={mau,xoay:[-tam[0],-tam[1]],zoom:Math.max(1,Math.min(6,.5/Math.sin(rong)))};
+  chuanBiVe();msg('');
   $('gten').textContent=ten;
-  $('gnote').innerHTML=[chinh,...giengs].map(b=>'<span><i style="background:'+mau.get(b)+'"></i>'+esc(b===chinh?ten:b.hien)+'</span>').join('')+(giengs.length?'':'<span>Không có nước láng giềng trên đất liền.</span>');
-  $('globe').hidden=false;veCau();
+  $('gco').hidden=!anhMay[p.stt];if(anhMay[p.stt])$('gco').src=anhMay[p.stt];
+  $('globe').hidden=false;
+  const w=$('gcv').clientWidth,h=$('gcv').clientHeight,[[x0,y0],[x1,y1]]=chinh.ma==='VN'?d3.geoPath(chieu).bounds({type:'MultiPoint',coordinates:[...chinh.dg.flatMap(v=>v[0]),...QUAN_DAO.flatMap(q=>q.dao)]}):chinh.khung;
+  const k=Math.min(w*(chinh.ma==='VN'?.85:.6)/((x1-x0)*w/1000),h*.5/((y1-y0)*w/1000));
+  gd={chinh,x:(x0+x1)/2,y:(y0+y1)/2,k:Math.min(25,k)};
+  tay.clear();vuot=null;veCau();
  }catch(e){msg('Chưa mở được bản đồ. '+e.message,'error')}
 }
 $('info').addEventListener('click',e=>{if(!moKhoa&&cur&&e.target.closest('.name h1'))moCau(cur)});
-$('gdong').onclick=()=>{$('globe').hidden=true};
-const phong=k=>{gd.zoom=Math.max(.8,Math.min(30,gd.zoom*k));veCau()};
-$('gto').onclick=()=>phong(1.5);$('gnho').onclick=()=>phong(1/1.5);
-// kéo để xoay, 2 ngón để phóng to
-const tay=new Map();
-$('gcv').onpointerdown=e=>{$('gcv').setPointerCapture(e.pointerId);tay.set(e.pointerId,[e.clientX,e.clientY])};
-$('gcv').onpointermove=e=>{
+// 1 ngón kéo bản đồ, 2 ngón phóng to thu nhỏ, vuốt nhanh xuống (hoặc kéo thanh tên xuống) để thoát
+const tay=new Map();let vuot=null;
+const khungCau=$('globe');
+khungCau.onpointerdown=e=>{
+ try{e.target.setPointerCapture(e.pointerId)}catch(x){}
+ tay.set(e.pointerId,[e.clientX,e.clientY]);
+ vuot=tay.size===1?{x:e.clientX,y:e.clientY,t:e.timeStamp,tren:e.target!==$('gcv')}:null;
+};
+khungCau.onpointermove=e=>{
  const cu=tay.get(e.pointerId);if(!cu||!gd)return;
  const moi=[e.clientX,e.clientY],kia=[...tay].find(([id])=>id!==e.pointerId)?.[1];
  tay.set(e.pointerId,moi);
- if(kia){const a=Math.hypot(cu[0]-kia[0],cu[1]-kia[1]),b=Math.hypot(moi[0]-kia[0],moi[1]-kia[1]);if(a)phong(b/a);return}
- const k=60/((Math.min($('gcv').clientWidth,$('gcv').clientHeight)/2)*gd.zoom);
- gd.xoay=[gd.xoay[0]+(moi[0]-cu[0])*k,Math.max(-90,Math.min(90,gd.xoay[1]-(moi[1]-cu[1])*k))];veCau();
+ if(vuot?.tren&&!kia)return;
+ const r=$('gcv').getBoundingClientRect();
+ let s=r.width/1000*gd.k;
+ if(!kia){gd.x-=(moi[0]-cu[0])/s;gd.y-=(moi[1]-cu[1])/s;veCau();return}
+ const giua=a=>[(a[0]+kia[0])/2-r.left-r.width/2,(a[1]+kia[1])/2-r.top-r.height/2],m0=giua(cu),m1=giua(moi);
+ const d0=Math.hypot(cu[0]-kia[0],cu[1]-kia[1]),d1=Math.hypot(moi[0]-kia[0],moi[1]-kia[1]);
+ const px=gd.x+m0[0]/s,py=gd.y+m0[1]/s; // điểm dưới hai ngón đứng yên
+ if(d0)gd.k=Math.max(1,Math.min(150,gd.k*d1/d0));
+ s=r.width/1000*gd.k;gd.x=px-m1[0]/s;gd.y=py-m1[1]/s;veCau();
 };
-$('gcv').onpointerup=$('gcv').onpointercancel=e=>tay.delete(e.pointerId);
+khungCau.onpointerup=e=>{
+ tay.delete(e.pointerId);
+ if(!vuot)return;
+ const dx=e.clientX-vuot.x,dy=e.clientY-vuot.y;
+ if(dy>(vuot.tren?60:110)&&Math.abs(dx)<dy*.6&&(vuot.tren||e.timeStamp-vuot.t<300))khungCau.hidden=true;
+ vuot=null;
+};
+khungCau.onpointercancel=e=>{tay.delete(e.pointerId);vuot=null};
 addEventListener('resize',veCau);
 </script>
 </body>

@@ -85,9 +85,9 @@ body.go .card{height:20%}
 .card{height:45%}
 .tt{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
 .tt div{border:1px solid #3a4450;border-radius:11px;background:#222;padding:7px;min-width:0;overflow-wrap:anywhere}
-.tt .dai{grid-column:1/-1}
+.tt>div{height:56px;overflow:hidden;display:flex;flex-direction:column}.tt>#oco{justify-content:center;padding:5px}
 .tt small{display:block;color:#4fc4b0;font-size:11px;margin-bottom:3px}
-.tt span{display:block;font-size:14px;min-height:18px;white-space:pre;overflow:hidden}
+.tt span{flex:1;display:block;line-height:1.2;font-size:14px;min-height:18px;white-space:pre;overflow:hidden}
 .slides{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .slides::-webkit-scrollbar{display:none}
 .slide{position:relative;flex:0 0 100%;height:100%;display:grid;place-items:center;scroll-snap-align:start}
@@ -108,7 +108,7 @@ html.standalone .globe{height:100vh}
 #oco{display:grid;place-items:center}
 .tt img[hidden],.tt b[hidden]{display:none}
 .tt b{font-size:26px}
-.tt img{display:block;height:44px;max-width:100%;margin:0 auto;object-fit:contain}
+.tt img{display:block;height:42px;max-width:100%;margin:0 auto;object-fit:contain}
 .globe{display:block;padding:0;background:#a8d4ee}
 .globe[hidden]{display:none}
 .globe canvas{display:block;width:100%;height:100%}
@@ -380,8 +380,12 @@ function veAnh(p){
 function vuaO(){
  for(const x of document.querySelectorAll('.tt span')){
   let co=14;x.style.fontSize=co+'px';x.style.whiteSpace='pre';
-  while(x.scrollWidth>x.clientWidth&&co>9)x.style.fontSize=(co-=.5)+'px';
-  if(x.scrollWidth>x.clientWidth)x.style.whiteSpace='pre-wrap'; // quá dài: xuống dòng để không mất chữ
+  const tran=()=>x.scrollWidth>x.clientWidth||x.scrollHeight>x.clientHeight;
+  while(tran()&&co>9)x.style.fontSize=(co-=.5)+'px';
+  if(tran()){ // vẫn không vừa: cho xuống dòng, thu nhỏ tiếp trong ô
+   x.style.whiteSpace='pre-wrap';
+   while(tran()&&co>7)x.style.fontSize=(co-=.5)+'px';
+  }
  }
 }
 addEventListener('resize',vuaO);
@@ -453,7 +457,7 @@ function show(p){
   if(!n||[cot.stt,cot.ten,cot.co,cot.kv,cot.hinh].includes(i)||khongDau(n).includes('bien gioi'))return'';
   const val=o(p,i);
   const thuDo=!coCho&&khongDau(n).includes('thu do');if(thuDo)coCho=true;
-  return `<div class="${!thuDo&&String(val).length>18?'dai':''}"><small>${esc(n)}</small><span ${sua(i)}>${esc(val)}</span></div>`+(thuDo?oCo:'');
+  return `<div><small>${esc(n)}</small><span ${sua(i)}>${esc(val)}</span></div>`+(thuDo?oCo:'');
  }).join('');
  if(!coCho)oTin+=oCo;
  anh(p);

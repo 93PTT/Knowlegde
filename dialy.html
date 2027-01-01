@@ -190,7 +190,6 @@ html.standalone .globe{height:100vh}
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
 const SHEET_ID='1xoXo-tjHSJJiepFWONJ16shUSbqtbXl7LOWu40Hsnso',GID=0;
 let token=null,het=0;
-const COT_HINH=11; // cột L
 function dangNhap(){
  if(token&&Date.now()<het)return Promise.resolve();
  if(!window.google?.accounts?.oauth2)return Promise.reject(new Error('Google chưa sẵn sàng, thử lại sau vài giây.'));
@@ -205,13 +204,13 @@ async function api(duoi,body){
  return j;
 }
 // Ảnh chèn trong ô: xuất bảng ra .xlsx qua Drive rồi đọc ảnh theo dòng
-async function layAnhTuBang(tenTab,cacCot){
+async function layAnhTuBang(tenTab){
  const r=await fetch('https://www.googleapis.com/drive/v3/files/'+SHEET_ID+'/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',{headers:{Authorization:'Bearer '+token}});
  if(!r.ok)throw new Error('Không xuất được bảng để lấy ảnh ('+r.status+').');
  const zip=await JSZip.loadAsync(await r.arrayBuffer());
- return Promise.all(cacCot.map(c=>docAnh(zip,tenTab,c)));
+ return docAnh(zip,tenTab);
 }
-async function docAnh(zip,tenTab,cotAnh){
+async function docAnh(zip,tenTab){
  const doc=async p=>zip.file(p)?zip.file(p).async('string'):'';
  const giai=t=>t.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
  const the=(x,ten)=>[...x.matchAll(new RegExp('<(?:\\w+:)?'+ten+'(?=[\\s/>])([^>]*?)(?:/>|>([\\s\\S]*?)</(?:\\w+:)?'+ten+'>)','g'))].map(m=>({a:m[1],b:m[2]||''}));
@@ -226,7 +225,7 @@ async function docAnh(zip,tenTab,cotAnh){
   const x=await doc(dr),relD=await rels(dr);
   for(const n of [...the(x,'oneCellAnchor'),...the(x,'twoCellAnchor')]){
    const f=the(n.b,'from')[0]?.b,id=n.b.match(/r:embed="([^"]+)"/)?.[1];
-   if(f&&id&&+the(f,'col')[0].b===cotAnh)kq[+the(f,'row')[0].b]=relD[id];
+   if(f&&id)(kq[+the(f,'col')[0].b]??={})[+the(f,'row')[0].b]=relD[id];
   }
  }
  // cách 2: ảnh "trong ô" (rich value)
@@ -238,12 +237,12 @@ async function docAnh(zip,tenTab,cotAnh){
   const rp='xl/richData/richValueRel.xml',ds=the(await doc(rp),'rel').map(e=>tt(e.a,'r:id')),relR=await rels(rp);
   for(const c of the(await doc(sheet),'c')){
    const o=tt(c.a,'r').match(/^([A-Z])(\d+)$/),m=tt(c.a,'vm');
-   if(o&&m&&o[1].charCodeAt(0)-65===cotAnh){const p=relR[ds[rv[fm[vm[m-1]]]]];if(p)kq[o[2]-1]=p}
+   if(o&&m){const p=relR[ds[rv[fm[vm[m-1]]]]];if(p)(kq[o[1].charCodeAt(0)-65]??={})[o[2]-1]=p}
   }
  }
- for(const k in kq){
-  const duoi=kq[k].split('.').pop().toLowerCase();
-  kq[k]='data:image/'+(duoi==='jpg'?'jpeg':duoi)+';base64,'+await zip.file(kq[k]).async('base64');
+ for(const cot of Object.values(kq))for(const k in cot){
+  const duoi=cot[k].split('.').pop().toLowerCase();
+  cot[k]='data:image/'+(duoi==='jpg'?'jpeg':duoi)+';base64,'+await zip.file(cot[k]).async('base64');
  }
  return kq;
 }
@@ -280,6 +279,17 @@ async function docBang(){
  const tim=t=>nhan.findIndex(x=>chuan(x)===t);
  return{ten,tab,v,dau,cot:{stt:tim('stt'),ten:tim('ten quoc gia'),co:tim('quoc ky'),kv:tim('khu vuc'),nhan}};
 }
+// Cột hình: ưu tiên tiêu đề "Hình"/"Hình ảnh", không có thì lấy cột bên phải Thủ đô có nhiều ảnh hoặc link ảnh nhất
+function timCotHinh(cot,anhCot,ds){
+ const ten=cot.nhan.map(n=>khongDau(n));
+ const theoTen=ten.findIndex(n=>n==='hinh'||n==='hinh anh');
+ if(theoTen>=0)return theoTen;
+ const sau=Math.max(cot.co,ten.findIndex(n=>n.includes('thu do'))),dem={};
+ for(const c in anhCot)dem[c]=ds.filter(p=>anhCot[c][p.dong]).length;
+ ds.forEach(p=>p.o.forEach((x,i)=>{if(/^https?:\/\//i.test(String(x??'').trim()))dem[i]=(dem[i]||0)+1}));
+ const chon=Object.keys(dem).map(Number).filter(c=>c>sau&&dem[c]).sort((a,b)=>dem[b]-dem[a])[0];
+ return chon??-1;
+}
 async function taiVe(){
  const{ten,v,dau,cot}=await docBang();
  let kv='';
@@ -293,15 +303,19 @@ async function taiVe(){
  luu={cot,ds};put('dl-data',luu);cur=ds.find(p=>p.stt===stt);loc();daTai=true;
  msg('Đang tải ảnh...');
  try{
-  const[theoDong,hinhDong]=await layAnhTuBang(ten,[cot.co,COT_HINH]),moi={},hinh={};
+  const anhCot=await layAnhTuBang(ten),theoDong=anhCot[cot.co]||{},moi={},hinh={};
+  cot.hinh=timCotHinh(cot,anhCot,ds);put('dl-data',luu);
+  const hinhDong=anhCot[cot.hinh]||{};
   ds.forEach(p=>{if(theoDong[p.dong])moi[p.stt]=theoDong[p.dong];if(hinhDong[p.dong])hinh[p.stt]=hinhDong[p.dong]});
   anhMay=moi;await kho('readwrite',x=>x.put(moi,'anh')).catch(()=>{});
   hinhMay=hinh;await kho('readwrite',x=>x.put(hinh,'hinh')).catch(()=>{});
   if(cur)anh(cur);
-  msg('Đã tải '+ds.length+' nước và vùng lãnh thổ.','ok');
+  msg('Đã tải '+ds.filter(laQuocGia).length+' quốc gia.','ok');
+  const la=ds.filter(p=>laQuocGia(p)&&!maCua(String(o(p,cot.ten)))).map(p=>o(p,cot.ten));
+  if(la.length){msg('Chưa nhận ra tên: '+la.join(', '),'error');clearTimeout(henAn)}
  }catch(e){msg('Đã tải chữ, chưa tải được ảnh: '+e.message,'error')}
 }
-const TEN_KHAC={'my':'US','hoa ky':'US','anh':'GB','vuong quoc anh':'GB','nga':'RU','lien bang nga':'RU','trung quoc':'CN','han quoc':'KR','trieu tien':'KP','bac trieu tien':'KP','uc':'AU','a rap xe ut':'SA','cac tieu vuong quoc a rap thong nhat':'AE','uae':'AE','mien dien':'MM','myanmar':'MM','cong hoa sec':'CZ','sec':'CZ','bo bien nga':'CI','dong timor':'TL','cong hoa congo':'CG','congo':'CG','chdc congo':'CD','cong hoa dan chu congo':'CD','nam phi':'ZA','trung phi':'CF','cong hoa trung phi':'CF','dominica':'DM','cong hoa dominica':'DO','bac macedonia':'MK','eswatini':'SZ','swaziland':'SZ','cabo verde':'CV','cape verde':'CV','vatican':'VA','thanh vatican':'VA','palestine':'PS','dai loan':'TW','nam sudan':'SS','ha lan':'NL','bi':'BE','thuy si':'CH','thuy dien':'SE','na uy':'NO','phan lan':'FI','dan mach':'DK','ba lan':'PL','tay ban nha':'ES','bo dao nha':'PT','hy lap':'GR','tho nhi ky':'TR','ai cap':'EG','ma roc':'MA','an do':'IN','nhat ban':'JP','nhat':'JP','mong co':'MN','thai lan':'TH','campuchia':'KH','lao':'LA','viet nam':'VN','hong kong':'HK','ma cao':'MO','macau':'MO','greenland':'GL','puerto rico':'PR','guam':'GU','kosovo':'XK','tay sahara':'EH','brasil':'BR','dac khu hong kong':'HK','dac khu ma cao':'MO','dao svalbard va jan mayen':'SJ','quan dao virgin thuoc my':'VI','quan dao virgin thuoc anh':'VG','dong samoa':'AS','lanh tho quan dao wallis va futuna':'WF','guyane thuoc phap':'GF','saint barthelemy':'BL','saint martin':'MF','reunion':'RE','guadeloupe':'GP','martinique':'MQ','liban':'LB','nha nuoc palestine':'PS','saint lucia':'LC','saint vincent va grenadines':'VC','saint kitts va nevis':'KN','thanh kitts va nevis':'KN','thanh lucia':'LC'};
+const TEN_KHAC={'my':'US','hoa ky':'US','anh':'GB','vuong quoc anh':'GB','nga':'RU','lien bang nga':'RU','trung quoc':'CN','han quoc':'KR','trieu tien':'KP','bac trieu tien':'KP','uc':'AU','a rap xe ut':'SA','cac tieu vuong quoc a rap thong nhat':'AE','uae':'AE','mien dien':'MM','myanmar':'MM','cong hoa sec':'CZ','sec':'CZ','bo bien nga':'CI','dong timor':'TL','cong hoa congo':'CG','congo':'CG','chdc congo':'CD','cong hoa dan chu congo':'CD','nam phi':'ZA','trung phi':'CF','cong hoa trung phi':'CF','dominica':'DM','cong hoa dominica':'DO','bac macedonia':'MK','eswatini':'SZ','swaziland':'SZ','cabo verde':'CV','cape verde':'CV','vatican':'VA','thanh vatican':'VA','palestine':'PS','dai loan':'TW','nam sudan':'SS','ha lan':'NL','bi':'BE','thuy si':'CH','thuy dien':'SE','na uy':'NO','phan lan':'FI','dan mach':'DK','ba lan':'PL','tay ban nha':'ES','bo dao nha':'PT','hy lap':'GR','tho nhi ky':'TR','ai cap':'EG','ma roc':'MA','an do':'IN','nhat ban':'JP','nhat':'JP','mong co':'MN','thai lan':'TH','campuchia':'KH','lao':'LA','viet nam':'VN','hong kong':'HK','ma cao':'MO','macau':'MO','greenland':'GL','puerto rico':'PR','guam':'GU','kosovo':'XK','tay sahara':'EH','nha nuoc palestine':'PS','saint lucia':'LC','saint vincent va grenadines':'VC','saint kitts va nevis':'KN','thanh kitts va nevis':'KN','thanh lucia':'LC'};
 const gon=t=>khongDau(String(t??'')).replace(/&/g,' va ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\bst\b/g,'saint');
 // bỏ khoảng trắng và các chữ "cộng hòa, vương quốc..." để so lỏng
 const sat=t=>gon(t).replace(/^(cong hoa dan chu nhan dan|cong hoa hoi giao|cong hoa nhan dan|cong hoa dan chu|cong hoa|vuong quoc|lien bang|nha nuoc|dai cong quoc|cong quoc|quoc gia) /,'').replace(/ /g,'');
@@ -322,7 +336,7 @@ function maCua(ten){
  if(nhoMa.has(ten))return nhoMa.get(ten);
  dsMa??=taoDsMa();
  let ma='';
- for(const x of[ten,ten.split('(')[0]]){
+ for(const x of[ten,ten.split('(')[0],ten.match(/\(([^)]*)\)/)?.[1]]){
   if(!x?.trim())continue;
   ma=dsMa.find(([,t])=>coDau(t)===coDau(x))?.[0]||TEN_KHAC[gon(x)]||dsMa.find(([,t])=>gon(t)===gon(x))?.[0]
    ||Object.keys(PHIEN_AM).find(m=>PHIEN_AM[m].split('|').some(t=>sat(t)===sat(x)))
@@ -330,6 +344,11 @@ function maCua(ten){
   if(ma)break;
  }
  nhoMa.set(ten,ma);return ma;
+}
+function laQuocGia(p){
+ const ten=String(o(p,luu.cot.ten)),ma=maCua(ten);
+ // tên lạ chưa nhận ra thì vẫn giữ, trừ "đảo", "quần đảo"
+ return ma?QUOC_GIA.has(ma):!/^(quan )?dao /.test(gon(ten));
 }
 function anh(p){veAnh(p);dienCo(p)}
 function dienCo(p){
@@ -347,8 +366,8 @@ function datCo(img,p){
 }
 function veAnh(p){
  $('card').textContent='🌏';
- // cột L: ảnh chèn trong bảng, hoặc link ảnh dạng chữ
- const link=String(o(p,COT_HINH)).trim(),src=hinhMay[p.stt]||(/^https?:\/\//i.test(link)?link:'');
+ // cột hình: ảnh chèn trong bảng, hoặc link ảnh dạng chữ
+ const link=String(o(p,luu.cot.hinh??-1)).trim(),src=hinhMay[p.stt]||(/^https?:\/\//i.test(link)?link:'');
  if(!src)return;
  const hinh=new Image();hinh.alt='Hình ảnh '+o(p,luu.cot.ten);hinh.src=src;hinh.className='hinh';
  hinh.onclick=()=>{$('fullimg').src=src;$('full').hidden=false};
@@ -358,7 +377,7 @@ function veAnh(p){
 }
 function loc(){
  const q=khongDau($('q').value.trim());
- pool=luu.ds.filter(p=>khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
+ pool=luu.ds.filter(p=>laQuocGia(p)&&khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
  // ưu tiên nước có tên khớp từ khóa
  const khop=q&&pool.find(p=>khongDau(o(p,luu.cot.ten)).startsWith(q));
  show(khop||(pool.includes(cur)?cur:pool[0]));
@@ -370,7 +389,7 @@ function show(p){
  const oCo='<div id="oco"><img alt="Quốc kỳ" hidden><b>🏳️</b></div>';
  let coCho=false;
  let oTin=cot.nhan.map((n,i)=>{
-  if(!n||[cot.stt,cot.ten,cot.co,cot.kv,COT_HINH].includes(i)||khongDau(n).includes('bien gioi'))return'';
+  if(!n||[cot.stt,cot.ten,cot.co,cot.kv,cot.hinh].includes(i)||khongDau(n).includes('bien gioi'))return'';
   const val=o(p,i);
   const thuDo=!coCho&&khongDau(n).includes('thu do');if(thuDo)coCho=true;
   return `<div class="${!thuDo&&String(val).length>18?'dai':''}"><small>${esc(n)}</small><span ${sua(i)}>${esc(val)}</span></div>`+(thuDo?oCo:'');
@@ -476,7 +495,7 @@ async function napBanDo(){
  });
 }
 function timNuoc(ten){
- const thu=[ten,ten.split('(')[0]].filter(x=>x&&x.trim());
+ const thu=[ten,ten.split('(')[0],ten.match(/\(([^)]*)\)/)?.[1]].filter(x=>x&&x.trim());
  for(const x of thu){
   let n=bando.find(b=>b.ten.some(y=>coDau(y)===coDau(x)));if(n)return n;
   const ma=TEN_KHAC[gon(x)];if(ma&&(n=bando.find(b=>b.ma===ma)))return n;

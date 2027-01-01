@@ -83,11 +83,6 @@ body.go .card{height:20%}
 .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card img{object-fit:contain;padding:10px}
 .card{height:45%}
-.tt{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
-.tt div{border:1px solid #3a4450;border-radius:11px;background:#222;padding:7px;min-width:0;overflow-wrap:anywhere}
-.tt>div{height:56px;overflow:hidden;display:flex;flex-direction:column}.tt>#oco{justify-content:center;padding:5px}
-.tt small{display:block;color:#4fc4b0;font-size:11px;margin-bottom:3px}
-.tt span{flex:1;display:block;line-height:1.2;font-size:14px;min-height:18px;white-space:pre;overflow:hidden}
 .slides{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .slides::-webkit-scrollbar{display:none}
 .slide{position:relative;flex:0 0 100%;height:100%;display:grid;place-items:center;scroll-snap-align:start}
@@ -105,20 +100,10 @@ html.standalone .globe{height:100vh}
 .globe-head img[hidden]{display:none}
 .globe-head b{font-size:19px}
 .globe canvas{flex:1;min-height:0;width:100%;touch-action:none}
-#oco{display:grid;place-items:center}
-.tt img[hidden],.tt b[hidden]{display:none}
-.tt b{font-size:26px}
-.tt img{display:block;height:42px;max-width:100%;margin:0 auto;object-fit:contain}
 .globe{display:block;padding:0;background:#a8d4ee}
 .globe[hidden]{display:none}
 .globe canvas{display:block;width:100%;height:100%}
 .globe-head{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-radius:10px;background:#172a40e6;padding:4px 16px}
-/* khung ảnh giữ nguyên, chỉ thu gọn các ô trong phần thông tin */
-.tt{grid-template-columns:repeat(var(--c,3),minmax(0,1fr));gap:5px;margin-top:6px}
-.tt>div{height:var(--o,46px)}
-.tt>div:not(#oco){padding:3px;justify-content:center;border-radius:9px}
-.tt small{margin-bottom:0;white-space:nowrap;overflow:hidden;line-height:1.25}
-.tt span{min-height:16px}
 .mo{display:flex;gap:7px;margin-top:5px}
 .mo button{flex:1;min-width:0;min-height:32px;padding:2px;border:1px solid #2e5378;border-radius:11px;background:#172a40;color:#4fc4b0;font:600 13px -apple-system,sans-serif;cursor:pointer}
 .noidung{min-height:44px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
@@ -128,8 +113,14 @@ footer{display:none}
 main .card{height:calc((100% - 58px - 9vh) * .45)}
 .mo button{min-height:40px}
 .mo{margin-bottom:6px}
-.tt{display:flex;flex-wrap:wrap;justify-content:center}
-.tt>div{width:calc((100% - (var(--c,3) - 1)*5px)/var(--c,3))}
+.ts{text-align:left;margin-top:2px}
+.ts h3{color:#4fc4b0;font-size:12px;margin-top:6px}
+.ts .o{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:var(--h,26px);border-bottom:1px solid #333}
+.ts small{color:#aab;font-size:14px}
+.info .ts p{margin:0;color:#fff;font-size:15px;line-height:1.2;text-align:right;min-width:0;overflow-wrap:anywhere}
+.ts span{display:inline-block;font-weight:700}
+.ts span[contenteditable=true]{min-width:24px}
+.ts em{font-style:normal;color:#9aa8ba;font-size:12px;margin-left:4px}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -337,36 +328,26 @@ function veAnh(p){
  const trang=document.createElement('div');trang.className='slide';trang.append(hinh);khung.append(trang);
  $('card').replaceChildren(khung);
 }
-// Số liệu dài quá thì thu nhỏ chữ, tiêu đề ô giữ nguyên
-function vuaO(){
- for(const x of document.querySelectorAll('.tt span')){
-  let co=14;x.style.fontSize=co+'px';x.style.whiteSpace='pre';
-  const tran=()=>x.scrollWidth>x.clientWidth||x.scrollHeight>x.clientHeight;
-  while(tran()&&co>9)x.style.fontSize=(co-=.5)+'px';
-  if(tran()){ // vẫn không vừa: cho xuống dòng, thu nhỏ tiếp trong ô
-   x.style.whiteSpace='pre-wrap';
-   while(tran()&&co>7)x.style.fontSize=(co-=.5)+'px';
-  }
- }
-}
-// Thử từ 3 cột đến 4 cột, ô thấp dần, tới khi vừa phần còn lại dưới ảnh
+// Màn hình thấp thì thu dòng lại cho vừa, vẫn không vừa thì cuộn
 function vuaManHinh(){
  const i=$('info');
- for(const[c,h]of[[3,56],[3,50],[3,44],[3,38],[4,38],[4,33]]){
-  i.style.setProperty('--c',c);i.style.setProperty('--o',h+'px');
-  for(const x of i.querySelectorAll('.tt small')){ // tiêu đề dài thì thu chữ, vẫn dài thì xuống dòng
-   let co=11;x.style.whiteSpace='';x.style.fontSize=co+'px';
-   while(x.scrollWidth>x.clientWidth&&co>8)x.style.fontSize=(co-=.5)+'px';
-   if(x.scrollWidth>x.clientWidth)x.style.whiteSpace='normal';
-  }
-  vuaO();
+ for(const h of[26,24,22,20]){
+  i.style.setProperty('--h',h+'px');
   if(i.scrollHeight<=i.clientHeight)break;
  }
 }
 addEventListener('resize',vuaManHinh);
-// Đơn vị ghi trong ngoặc, bỏ dấu phẩy; chỉ đổi cách hiển thị, không đổi dữ liệu
-const tieuDe=n=>gon(n).replace(/\s*,\s*([^,()]+)$/,' ($1)');
-const giaTri=t=>String(t).replace(/\s*,\s*(%|°[CF]|[kMG]Pa|HB|HRC|HV|g\/cm[3³]|kg\/m[3³]|W\/m[.·]?K|(?:[µμ]Ω|Ω)[.·]?c?m|N\/mm[2²])\s*$/,' ($1)');
+// Tách tên cột và đơn vị, số và đơn vị; chỉ đổi cách hiển thị, không đổi dữ liệu
+const DV=String.raw`(?:%|°[CF]|[kMG]Pa|HB|HRC|HV|g\/cm[3³]|kg\/m[3³]|W\/\(?m[.·]?K\)?|J\/\(?kg[.·]?K\)?|(?:×\s*)?10⁻⁶\s*\/\s*(?:°C|K)|(?:[µμ]Ω|Ω)[.·]?c?m|N\/mm[2²])`;
+function tachTen(n){
+ const t=gon(n);
+ const m=t.match(/^(.*?)\s*,\s*([^,]+)$/)||t.match(new RegExp('^(.*?)\\s*\\(\\s*('+DV+')\\s*\\)$'))||t.match(/^(.*?)\s*\(([^()]*[\/%°][^()]*(?:\([^()]*\))?)\)$/);
+ return m?[m[1],m[2]]:[t,''];
+}
+function tachSo(t,dv){
+ const s=String(t).trim(),m=s.match(new RegExp('^(.*?\\d)(?:\\s*,\\s*|\\s*)\\(?('+DV+')\\)?$'));
+ return m?[m[1],m[2]]:[s,/\d/.test(s)?dv:''];
+}
 // Các cột chữ dài: chỉ hiện nút, bấm vào mới xem nội dung
 const laCotDai=n=>/tinh chat|cau tao|ung dung/.test(chuan(n));
 function moO(i){
@@ -444,10 +425,16 @@ function show(p){
  cur=p;
  if(!p){$('card').textContent='⚙️';$('info').innerHTML='<p>'+(luu.ds.length?'Không tìm thấy.':'Bấm nút xanh dương để tải dữ liệu.')+'</p>';return}
  const{cot}=luu,sua=i=>`data-k="${i}" contenteditable="${moKhoa}" spellcheck="false"`;
- const oTin=cot.nhan.map((n,i)=>!n||[cot.stt,cot.ten,cot.hinh].includes(i)||laCotDai(n)?'':`<div><small>${esc(tieuDe(n))}</small><span ${sua(i)}>${esc(moKhoa?o(p,i):giaTri(o(p,i)))}</span></div>`).join('');
+ const motO=(p,n,i,sua)=>{
+  const[ten,dv]=tachTen(n),goc=o(p,i),[so,d]=moKhoa?[goc,dv]:tachSo(goc,dv);
+  return`<div class="o"><small>${esc(ten)}</small><p><span ${sua(i)}>${esc(so||(moKhoa?'':'–'))}</span>${d?`<em>${esc(d)}</em>`:''}</p></div>`;
+ };
+ const nhomTS=n=>{const t=chuan(n);return/nhiet/.test(t)?'Nhiệt':/khoi luong|ty trong|poisson/.test(t)?'Vật lý':/dien/.test(t)?'Điện':'Cơ tính'};
+ const so=cot.nhan.map((n,i)=>[n,i]).filter(([n,i])=>n&&![cot.stt,cot.ten,cot.hinh].includes(i)&&!laCotDai(n));
+ const oTin=['Vật lý','Cơ tính','Nhiệt','Điện'].map(g=>{const ds=so.filter(([n])=>nhomTS(n)===g);return ds.length?`<h3>${g}</h3>`+ds.map(([n,i])=>motO(p,n,i,sua)).join(''):''}).join('');
  const nut=cot.nhan.map((n,i)=>n&&![cot.stt,cot.ten,cot.hinh].includes(i)&&laCotDai(n)?`<button type="button" data-mo="${i}">${esc(n.split('(')[0].trim())}</button>`:'').join('');
  veAnh(p);
- $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(nhomCua(p))}</div><div class="mo">${nut}</div><div class="tt">${oTin}</div>`;
+ $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(nhomCua(p))}</div><div class="mo">${nut}</div><div class="ts">${oTin}</div>`;
  vuaDong();vuaManHinh();
  luuVong(daXemCua().add(p.stt));
  if(lichSu[viTri]!==p.stt){lichSu.length=viTri+1;lichSu.push(p.stt);viTri++}

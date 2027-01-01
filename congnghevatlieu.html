@@ -126,6 +126,10 @@ html.standalone .globe{height:100vh}
 .noidung[contenteditable=false]:empty::before{content:'Chưa có nội dung';color:#888}
 footer{display:none}
 main .card{height:calc((100% - 58px - 9vh) * .45)}
+.mo button{min-height:40px}
+.mo{margin-bottom:6px}
+.tt{display:flex;flex-wrap:wrap;justify-content:center}
+.tt>div{width:calc((100% - (var(--c,3) - 1)*5px)/var(--c,3))}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -360,6 +364,9 @@ function vuaManHinh(){
  }
 }
 addEventListener('resize',vuaManHinh);
+// Đơn vị ghi trong ngoặc, bỏ dấu phẩy; chỉ đổi cách hiển thị, không đổi dữ liệu
+const tieuDe=n=>gon(n).replace(/\s*,\s*([^,()]+)$/,' ($1)');
+const giaTri=t=>String(t).replace(/\s*,\s*(%|°[CF]|[kMG]Pa|HB|HRC|HV|g\/cm[3³]|kg\/m[3³]|W\/m[.·]?K|(?:[µμ]Ω|Ω)[.·]?c?m|N\/mm[2²])\s*$/,' ($1)');
 // Các cột chữ dài: chỉ hiện nút, bấm vào mới xem nội dung
 const laCotDai=n=>/tinh chat|cau tao|ung dung/.test(chuan(n));
 function moO(i){
@@ -437,7 +444,7 @@ function show(p){
  cur=p;
  if(!p){$('card').textContent='⚙️';$('info').innerHTML='<p>'+(luu.ds.length?'Không tìm thấy.':'Bấm nút xanh dương để tải dữ liệu.')+'</p>';return}
  const{cot}=luu,sua=i=>`data-k="${i}" contenteditable="${moKhoa}" spellcheck="false"`;
- const oTin=cot.nhan.map((n,i)=>!n||[cot.stt,cot.ten,cot.hinh].includes(i)||laCotDai(n)?'':`<div><small>${esc(n.split('(')[0].trim())}</small><span ${sua(i)}>${esc(o(p,i))}</span></div>`).join('');
+ const oTin=cot.nhan.map((n,i)=>!n||[cot.stt,cot.ten,cot.hinh].includes(i)||laCotDai(n)?'':`<div><small>${esc(tieuDe(n))}</small><span ${sua(i)}>${esc(moKhoa?o(p,i):giaTri(o(p,i)))}</span></div>`).join('');
  const nut=cot.nhan.map((n,i)=>n&&![cot.stt,cot.ten,cot.hinh].includes(i)&&laCotDai(n)?`<button type="button" data-mo="${i}">${esc(n.split('(')[0].trim())}</button>`:'').join('');
  veAnh(p);
  $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(nhomCua(p))}</div><div class="mo">${nut}</div><div class="tt">${oTin}</div>`;

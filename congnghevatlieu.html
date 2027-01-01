@@ -118,7 +118,7 @@ main .card{height:calc((100% - 58px - 9vh) * .45)}
 .info>.ts{flex:1;min-height:0;display:flex;flex-direction:column;text-align:left}
 .ts h3{flex:none;color:#4fc4b0;font-size:12px;line-height:14px;margin-top:2px}
 .ts .o{flex:1 1 0;min-height:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #333}
-.ts small{color:#aab;font-size:.95em;white-space:nowrap;overflow:hidden;min-width:0}
+.ts small{cursor:pointer;color:#aab;font-size:.95em;white-space:nowrap;overflow:hidden;min-width:0}
 .info .ts p{margin:0;color:#fff;font-size:1em;line-height:1.1;text-align:right;white-space:nowrap;flex:none}
 .ts span{display:inline-block;font-weight:700}
 .ts span[contenteditable=true]{min-width:24px}
@@ -342,6 +342,17 @@ function vuaManHinh(){
 }
 addEventListener('resize',vuaManHinh);
 new ResizeObserver(vuaManHinh).observe(document.getElementById('info'));
+// Bấm vào tên thông số: đổi cả bảng Việt / Anh
+let tiengAnh=false;
+const ANH={'khoi luong rieng':'Mass density','ty so poisson':'Poisson’s ratio','do cung':'Hardness','gioi han chay':'Yield strength','do ben keo':'Tensile strength','modun dan hoi':'Elastic modulus','modun tiep tuyen':'Tangent modulus','he so lam cung':'Hardening factor','modun cat':'Shear modulus','nhiet do nong chay':'Melting point','he so gian no nhiet':'Thermal expansion coefficient','do dan nhiet':'Thermal conductivity','nhiet dung rieng':'Specific heat capacity','vat ly':'Physical','co tinh':'Mechanical','nhiet':'Thermal','dien':'Electrical'};
+// không có trong danh sách thì lấy tiếng Anh ghi trong ngoặc, không có nữa thì giữ tiếng Việt
+const tenAnh=(vi,...nguon)=>ANH[chuan(vi)]||nguon.map(t=>String(t).match(/\(([^()]*[A-Za-z]{3}[^()]*)\)/)?.[1]).find(Boolean)||vi;
+const chu=(the,vi,en)=>`<${the} data-vi="${esc(vi)}" data-en="${esc(en)}">${esc(tiengAnh?en:vi)}</${the}>`;
+function doiTieng(){
+ tiengAnh=!tiengAnh;
+ for(const x of document.querySelectorAll('.ts [data-en]'))x.textContent=tiengAnh?x.dataset.en:x.dataset.vi;
+ vuaManHinh();
+}
 // Tách tên cột và đơn vị, số và đơn vị; chỉ đổi cách hiển thị, không đổi dữ liệu
 const DV=String.raw`(?:%|°[CF]|[kMG]Pa|HB|HRC|HV|g\/cm[3³]|kg\/m[3³]|W\/\(?m[.·]?K\)?|J\/\(?kg[.·]?K\)?|(?:×\s*)?10⁻⁶\s*\/\s*(?:°C|K)|(?:[µμ]Ω|Ω)[.·]?c?m|N\/mm[2²])`;
 const sach=t=>gon(t).replace(/\s*\((?=[^()]*[A-Za-z]{3})[^()]*\)/g,'').replace(/\(?\s*không (có )?đơn vị\s*\)?/gi,'').replace(/[\s,]+$/,'').trim();
@@ -433,11 +444,11 @@ function show(p){
  const{cot}=luu,sua=i=>`data-k="${i}" contenteditable="${moKhoa}" spellcheck="false"`;
  const motO=(p,n,i,sua)=>{
   const[ten,dv]=tachTen(n),goc=o(p,i),[so,d]=moKhoa?[goc,dv]:tachSo(sach(goc),dv);
-  return`<div class="o"><small>${esc(ten)}</small><p><span ${sua(i)}>${esc(so||(moKhoa?'':'–'))}</span>${d?`<em>${esc(d)}</em>`:''}</p></div>`;
+  return`<div class="o">${chu('small',ten,tenAnh(ten,n,o(p,i)))}<p><span ${sua(i)}>${esc(so||(moKhoa?'':'–'))}</span>${d?`<em>${esc(d)}</em>`:''}</p></div>`;
  };
  const nhomTS=n=>{const t=chuan(n);return/nhiet/.test(t)?'Nhiệt':/khoi luong|ty trong|poisson/.test(t)?'Vật lý':/dien/.test(t)?'Điện':'Cơ tính'};
  const so=cot.nhan.map((n,i)=>[n,i]).filter(([n,i])=>n&&![cot.stt,cot.ten,cot.hinh].includes(i)&&!laCotDai(n));
- const oTin=['Vật lý','Cơ tính','Nhiệt','Điện'].map(g=>{const ds=so.filter(([n])=>nhomTS(n)===g);return ds.length?`<h3>${g}</h3>`+ds.map(([n,i])=>motO(p,n,i,sua)).join(''):''}).join('');
+ const oTin=['Vật lý','Cơ tính','Nhiệt','Điện'].map(g=>{const ds=so.filter(([n])=>nhomTS(n)===g);return ds.length?chu('h3',g,tenAnh(g))+ds.map(([n,i])=>motO(p,n,i,sua)).join(''):''}).join('');
  const nut=cot.nhan.map((n,i)=>n&&![cot.stt,cot.ten,cot.hinh].includes(i)&&laCotDai(n)?`<button type="button" data-mo="${i}">${esc(n.split('(')[0].trim())}</button>`:'').join('');
  veAnh(p);
  $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(nhomCua(p))}</div><div class="mo">${nut}</div><div class="ts">${oTin}</div>`;
@@ -498,7 +509,7 @@ $('back').onclick=()=>diLichSu(-1);
 $('back').disabled=true;
 $('reload').onclick=async()=>{if(!await hoi('Tải lại trang','Bạn có muốn tải lại trang Công nghệ vật liệu không?','Ở lại','Tải lại'))return;const u=new URL(location.href);u.searchParams.set('refresh',Date.now());location.replace(u.href)};
 $('load').onclick=load;$('send').onclick=send;
-$('info').addEventListener('click',e=>{const b=e.target.closest('[data-mo]');if(b)moO(+b.dataset.mo)});
+$('info').addEventListener('click',e=>{const b=e.target.closest('[data-mo]');if(b)moO(+b.dataset.mo);else if(e.target.closest('.ts small'))doiTieng()});
 const ghiSua=e=>{
  const i=e.target.dataset.k;if(!moKhoa||!i)return;
  const val=e.target.innerText.trim(),doi={...pending[cur.stt]};

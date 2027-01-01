@@ -127,11 +127,12 @@ main .card{height:calc((100% - 58px - 9vh) * .45)}
 .info>.ts{display:block;text-align:left}
 .ts h3{font-size:13px;margin:10px 0 4px}
 .sci{min-height:16px}
-.khoa{display:flex;justify-content:flex-end}
-.khoa .lock{min-width:72px;padding:0 10px}
-.muc{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid #333;text-align:left}
+.khoa{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:6px;align-items:center;height:42px}
+.tenanh{height:40px;overflow-y:auto;display:flex;flex-direction:column;font-size:15px;font-weight:700;line-height:20px;text-align:center}
+.tenanh span{margin:auto 0}
+.muc{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start;height:57px;padding:6px 0;border-bottom:1px solid #333;text-align:left}
 .muc b{color:#4fc4b0;font-size:13px;line-height:22px}
-.muc .noidung{min-height:22px;font-size:15px;line-height:22px}
+.muc .noidung{min-height:22px;max-height:44px;overflow-y:auto;font-size:15px;line-height:22px}
 .muc .noidung[contenteditable=true]{padding:2px 8px}
 .ghichu{display:block;width:100%;min-height:42px;margin:10px 0 4px;border:1px solid #2e5378;border-radius:11px;background:#172a40;color:#4fc4b0;font:600 14px -apple-system,sans-serif;cursor:pointer}
 </style>
@@ -306,7 +307,7 @@ async function docBang(){
  const dau=v.findIndex(d=>d.some(x=>chuan(x)==='stt')&&d.some(laTen));
  if(dau>=0){
   const nhan=Array.from(v[dau],gon),tim=f=>nhan.findIndex(x=>f(chuan(x)));
-  return{ten,tab,v,dau,cot:{stt:tim(t=>t==='stt'),ten:nhan.findIndex(laTen),khoahoc:tim(t=>t.includes('khoa hoc')),an:tim(t=>t.startsWith('an duoc')),ghichu:tim(t=>t.startsWith('ghi chu')),hinh:tim(t=>t.startsWith('hinh')),nhan}};
+  return{ten,tab,v,dau,cot:{stt:tim(t=>t==='stt'),ten:nhan.findIndex(laTen),khoahoc:tim(t=>t.includes('khoa hoc')),an:tim(t=>t.startsWith('an duoc')),ghichu:tim(t=>t.startsWith('ghi chu')),hinh:8,nhan}};
  }
  throw new Error('Không thấy dòng tiêu đề có STT và Tên.');
 }
@@ -333,9 +334,13 @@ async function taiVe(){
   msg('Đã tải '+ds.length+' loại nấm.','ok');
  }catch(e){msg('Đã tải chữ, chưa tải được ảnh: '+e.message,'error')}
 }
+function linkAnh(l){
+ const m=l.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+ return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000':l;
+}
 function veAnh(p){
  $('card').textContent='🍄';
- const link=gon(o(p,luu.cot.hinh??-1)),src=hinhMay[p.stt]||(/^https?:\/\//i.test(link)?link:'');
+ const link=gon(o(p,luu.cot.hinh??-1)),src=linkAnh(hinhMay[p.stt]||(/^https?:\/\//i.test(link)?link:''));
  if(!src)return;
  const hinh=new Image();hinh.alt='Hình ảnh '+o(p,luu.cot.ten);hinh.src=src;hinh.className='hinh';
  hinh.onerror=()=>{$('card').textContent='🍄'};
@@ -343,6 +348,13 @@ function veAnh(p){
  const khung=document.createElement('div');khung.className='slides';
  const trang=document.createElement('div');trang.className='slide';trang.append(hinh);khung.append(trang);
  $('card').replaceChildren(khung);
+}
+// Ô tên dạng "Tên tiếng Anh (Tên Việt)" thì tách làm hai; phần có dấu là tiếng Việt
+const coDau=t=>/[\u0300-\u036f]|đ/i.test(t.normalize('NFD'));
+function tachTen(t){
+ const m=gon(t).match(/^(.+?)\s*\((.+)\)$/);
+ if(!m)return['',gon(t)];
+ return coDau(m[1])&&!coDau(m[2])?[m[2],m[1]]:[m[1],m[2]];
 }
 // Ghi chú: bấm vào ô mới xem
 function moO(i){
@@ -417,14 +429,16 @@ function show(p){
  const muc=(ten,val,them='')=>`<div class="muc"><b>${esc(ten)}</b><div class="noidung" ${them}>${esc(val)}</div></div>`;
  const tenCot=i=>cot.nhan[i].split('(')[0].trim();
  const con=cot.nhan.map((n,i)=>i).filter(i=>cot.nhan[i]&&![cot.stt,cot.ten,cot.khoahoc,cot.hinh,cot.an,cot.ghichu].includes(i));
- const ds=muc('Tên tiếng Việt',o(p,cot.ten),sua(cot.ten))
+ const[anh,viet]=tachTen(o(p,cot.ten));
+ // khi mở khóa thì hiện cả ô tên để sửa
+ const ds=muc('Tên tiếng Việt',moKhoa?o(p,cot.ten):viet,sua(cot.ten))
   +(cot.khoahoc>=0?muc('Tên khoa học',o(p,cot.khoahoc),sua(cot.khoahoc)+' style="font-style:italic"'):'')
   // khi mở khóa thì hiện chữ gốc trong bảng để sửa đúng
   +(cot.an>=0?muc('Loại',moKhoa?o(p,cot.an):loaiDoc(p),sua(cot.an)+` style="color:${mauLoai(p)};font-weight:700"`):'')
   +con.map(i=>muc(tenCot(i),o(p,i),sua(i))).join('');
- const ghiChu=cot.ghichu>=0?`<button type="button" class="ghichu" data-mo="${cot.ghichu}">${esc(tenCot(cot.ghichu))}</button>`:'';
+ const ghiChu=cot.ghichu>=0?`<button type="button" class="lock" data-mo="${cot.ghichu}">${esc(tenCot(cot.ghichu))}</button>`:'';
  veAnh(p);
- $('info').innerHTML=`<div class="khoa"><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div>${ds}${ghiChu}`;
+ $('info').innerHTML=`<div class="khoa">${ghiChu||'<span></span>'}<div class="tenanh"><span>${esc(anh)}</span></div><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div>${ds}`;
  luuVong(daXemCua().add(p.stt));
  if(lichSu[viTri]!==p.stt){lichSu.length=viTri+1;lichSu.push(p.stt);viTri++}
  $('back').disabled=viTri<1;

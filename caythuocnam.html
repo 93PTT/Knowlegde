@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="logo.png?v=5">
 <title>Cây thuốc nam</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -54,6 +55,24 @@ dialog .row{display:flex;gap:8px}
 dialog .row button{text-align:center;margin:0}
 header input{flex:1;min-width:0;height:34px;padding:0 12px}
 .dots{flex:none}
+.details-backdrop{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#0009}
+.details-backdrop[hidden]{display:none}
+.details-panel{width:min(100%,390px);padding:16px;border:1px solid #444;border-radius:16px;background:#202020;box-shadow:0 12px 40px #0008}
+.details-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.details-head h2{font-size:17px}
+.details-close{width:30px;height:30px;border:1px solid #444;border-radius:50%;background:#292929;color:#eee;font-size:20px;line-height:1;cursor:pointer}
+.confirm-message{margin:4px 0 16px;color:#c9c9c9;font-size:14px;line-height:1.45}.confirm-actions{display:flex;justify-content:flex-end;gap:8px}.confirm-actions button{min-height:36px;padding:0 14px;border:1px solid #444;border-radius:10px;background:#292929;color:#eee;font:inherit;cursor:pointer}.confirm-actions .confirm-yes{border-color:#f0689a;background:#482638;color:#ff8db4;font-weight:700}
+.confirm-actions .upload-yes{border-color:#38c07f;background:#173d2e;color:#72dda0}
+.details-panel{max-height:calc(100dvh - 40px);overflow-y:auto}
+dialog{width:min(calc(100% - 40px),390px);max-width:none;padding:0;border:0;background:none;overflow:visible}
+dialog .details-panel{width:100%}
+dialog .details-panel button{display:inline-block;width:auto;margin:0;text-align:center}
+dialog .details-panel .details-close{width:30px}
+header{justify-content:space-between}
+header input{flex:0 1 170px;margin-right:auto}
+footer{margin-bottom:9vh}
+.status{min-height:16px;font-size:11px;line-height:16px;color:#bbb;text-align:center;position:relative}
+.status.error{color:#ff8585}.status.ok{color:#5ed28f}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -122,7 +141,7 @@ header input{flex:1;min-width:0;height:34px;padding:0 12px}
  <div class="card" id="card"></div>
  <div class="info" id="info" aria-live="polite"></div>
 </main>
-<div id="msg" role="status"></div>
+<div id="msg" class="status" role="status"></div>
 <footer><button class="next" id="next">Xem cây khác</button></footer>
 <dialog id="dlg"></dialog>
 <script>
@@ -134,7 +153,7 @@ let token=null,het=0;
 function dangNhap(){
  if(token&&Date.now()<het)return Promise.resolve();
  if(!window.google?.accounts?.oauth2)return Promise.reject(new Error('Google chưa sẵn sàng, thử lại sau vài giây.'));
- return new Promise((ok,loi)=>google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets',
+ return new Promise((ok,loi)=>google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly',
   callback:r=>{if(r.error)return loi(new Error('Google không cấp quyền: '+r.error));token=r.access_token;het=Date.now()+(r.expires_in-60)*1000;ok()},
   error_callback:()=>loi(new Error('Chưa đăng nhập được Google.'))}).requestAccessToken());
 }
@@ -154,8 +173,60 @@ async function docBang(){
  for(const k in COT)cot[k]=(v[0]||[]).findIndex(t=>String(t).trim().toLowerCase().startsWith(COT[k].toLowerCase()));
  if(cot.congdung<0)throw new Error('Không thấy cột Công dụng.');
  if(cot.stt<0||cot.ten<0)throw new Error('Dòng đầu của bảng phải có cột STT và Tên cây.');
- return{tab,v,cot};
+ return{tab,v,cot,ten:s.properties.title};
 }
+// Ảnh chèn trong ô: xuất bảng ra .xlsx qua Drive rồi đọc ảnh theo dòng
+async function layAnhTuBang(tenTab,cotAnh){
+ const r=await fetch('https://www.googleapis.com/drive/v3/files/'+SHEET_ID+'/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',{headers:{Authorization:'Bearer '+token}});
+ if(!r.ok)throw new Error('Không xuất được bảng để lấy ảnh ('+r.status+').');
+ return docAnh(await JSZip.loadAsync(await r.arrayBuffer()),tenTab,cotAnh);
+}
+async function docAnh(zip,tenTab,cotAnh){
+ const doc=async p=>zip.file(p)?zip.file(p).async('string'):'';
+ const giai=t=>t.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+ const the=(x,ten)=>[...x.matchAll(new RegExp('<(?:\\w+:)?'+ten+'(?=[\\s/>])([^>]*?)(?:/>|>([\\s\\S]*?)</(?:\\w+:)?'+ten+'>)','g'))].map(m=>({a:m[1],b:m[2]||''}));
+ const tt=(a,k)=>giai(a.match(new RegExp('(?:^|\\s)'+k+'="([^"]*)"'))?.[1]??'');
+ const noi=(goc,dich)=>{if(dich[0]==='/')return dich.slice(1);const p=goc.split('/').slice(0,-1);for(const s of dich.split('/'))s==='..'?p.pop():p.push(s);return p.join('/')};
+ const rels=async p=>{const x=await doc(p.replace(/([^/]+)$/,'_rels/$1.rels'));return Object.fromEntries(the(x,'Relationship').map(e=>[tt(e.a,'Id'),noi(p,tt(e.a,'Target'))]))};
+ const wb='xl/workbook.xml',s=the(await doc(wb),'sheet').find(e=>tt(e.a,'name')===tenTab);
+ if(!s)return{};
+ const sheet=(await rels(wb))[tt(s.a,'r:id')],relS=await rels(sheet),kq={};
+ // cách 1: ảnh dạng hình vẽ, neo theo dòng và cột
+ for(const dr of Object.values(relS).filter(p=>/drawings\/drawing\d+\.xml$/.test(p))){
+  const x=await doc(dr),relD=await rels(dr);
+  for(const n of [...the(x,'oneCellAnchor'),...the(x,'twoCellAnchor')]){
+   const f=the(n.b,'from')[0]?.b,id=n.b.match(/r:embed="([^"]+)"/)?.[1];
+   if(f&&id&&+the(f,'col')[0].b===cotAnh)kq[+the(f,'row')[0].b]=relD[id];
+  }
+ }
+ // cách 2: ảnh "trong ô" (rich value)
+ const meta=await doc('xl/metadata.xml');
+ if(meta){
+  const vm=the(the(meta,'valueMetadata')[0]?.b||'','bk').map(b=>+tt(the(b.b,'rc')[0].a,'v'));
+  const fm=the(the(meta,'futureMetadata')[0]?.b||'','bk').map(b=>+tt(the(b.b,'rvb')[0].a,'i'));
+  const rv=the(await doc('xl/richData/rdrichvalue.xml'),'rv').map(e=>+the(e.b,'v')[0].b);
+  const rp='xl/richData/richValueRel.xml',ds=the(await doc(rp),'rel').map(e=>tt(e.a,'r:id')),relR=await rels(rp);
+  for(const c of the(await doc(sheet),'c')){
+   const o=tt(c.a,'r').match(/^([A-Z])(\d+)$/),m=tt(c.a,'vm');
+   if(o&&m&&o[1].charCodeAt(0)-65===cotAnh){const p=relR[ds[rv[fm[vm[m-1]]]]];if(p)kq[o[2]-1]=p}
+  }
+ }
+ for(const k in kq){
+  const duoi=kq[k].split('.').pop().toLowerCase();
+  kq[k]='data:image/'+(duoi==='jpg'?'jpeg':duoi)+';base64,'+await zip.file(kq[k]).async('base64');
+ }
+ return kq;
+}
+// Lưu ảnh trên máy để mở lại vẫn thấy
+function kho(che,viec){
+ return new Promise((ok,loi)=>{
+  const m=indexedDB.open('ctn',1);
+  m.onupgradeneeded=()=>m.result.createObjectStore('kv');
+  m.onerror=()=>loi(m.error);
+  m.onsuccess=()=>{const q=viec(m.result.transaction('kv',che).objectStore('kv'));q.onsuccess=()=>ok(q.result);q.onerror=()=>loi(q.error)};
+ });
+}
+let anhMay={};
 const SEED=[{"stt":1,"ten":"Gừng","khoahoc":"Zingiber officinale Roscoe","bophan":"Thân rễ","congdung":"Làm ấm bụng, hỗ trợ giảm buồn nôn, đầy bụng; dùng khi cảm lạnh, ho.","thongtin":"Cây gia vị quen thuộc; thân rễ có mùi thơm và vị cay, cũng được ghi trong tài liệu dược liệu.","luuy":"Tên khoa học cần đối chiếu với mẫu cây thực tế.","anh":""},{"stt":2,"ten":"Nghệ","khoahoc":"Curcuma longa L.","bophan":"Thân rễ","congdung":"Hỗ trợ tiêu hóa, giảm khó chịu dạ dày; dân gian dùng cho vết thương đã lành da, mờ sẹo.","thongtin":"Cây gia vị; thân rễ màu vàng cam được dùng trong ẩm thực và có hồ sơ trong tài liệu dược liệu.","luuy":"Không xem thông tin truyền thống là hướng dẫn điều trị.","anh":""},{"stt":3,"ten":"Tía tô","khoahoc":"Perilla frutescens (L.) Britton","bophan":"Lá, phần trên mặt đất","congdung":"Giải cảm lạnh, giảm ho, đầy bụng; dân gian dùng khi dị ứng do ăn cua, cá.","thongtin":"Rau gia vị phổ biến ở Việt Nam; tài liệu dược liệu mô tả các bộ phận và thành phần của cây.","luuy":"Tên khoa học có thể khác theo giống/nguồn phân loại.","anh":""},{"stt":4,"ten":"Rau má","khoahoc":"Centella asiatica (L.) Urb.","bophan":"Phần trên mặt đất","congdung":"Thanh nhiệt, giải độc, lợi tiểu; hỗ trợ làm lành da.","thongtin":"Rau ăn và cây thường gặp trong tài liệu dược liệu Việt Nam.","luuy":"Không tự dùng thay thuốc hoặc trì hoãn khám bệnh.","anh":""},{"stt":5,"ten":"Sả","khoahoc":"Cymbopogon citratus (DC.) Stapf","bophan":"Lá, bẹ/thân giả","congdung":"Giải cảm (nấu nước xông), hỗ trợ tiêu hóa, giảm đầy bụng.","thongtin":"Cây gia vị, thường dùng tạo mùi thơm trong món ăn và nước uống.","luuy":"Tinh dầu đậm đặc khác với cách dùng làm thực phẩm.","anh":""},{"stt":6,"ten":"Lá lốt","khoahoc":"Piper sarmentosum Roxb.","bophan":"Lá","congdung":"Giảm đau nhức xương khớp do lạnh, ra mồ hôi tay chân, đầy bụng.","thongtin":"Rau gia vị và cây được ghi nhận trong tài liệu cây thuốc Việt Nam.","luuy":"Cần nhận diện đúng loài trước khi thu hái.","anh":""},{"stt":7,"ten":"Diếp cá","khoahoc":"Houttuynia cordata Thunb.","bophan":"Phần trên mặt đất","congdung":"Thanh nhiệt, lợi tiểu; dân gian dùng khi mụn nhọt, trĩ.","thongtin":"Rau ăn phổ biến; có hồ sơ trong tài liệu thực vật và dược liệu.","luuy":"Rửa sạch kỹ nếu dùng làm rau sống.","anh":""},{"stt":8,"ten":"Trầu không","khoahoc":"Piper betle L.","bophan":"Lá","congdung":"Dùng ngoài: sát khuẩn, rửa chỗ ngứa, viêm ngoài da.","thongtin":"Cây trồng phổ biến; lá có mùi thơm đặc trưng và được ghi nhận trong tài liệu dược liệu.","luuy":"Không tự pha chế hoặc uống chế phẩm đậm đặc.","anh":""},{"stt":9,"ten":"Ngải cứu","khoahoc":"Artemisia argyi H.Lév. & Vaniot","bophan":"Lá, phần trên mặt đất","congdung":"Điều hòa kinh nguyệt, giảm đau bụng kinh, đau nhức do lạnh.","thongtin":"Cây rau và cây thuốc dân gian; tên gọi địa phương có thể chỉ các loài Artemisia khác nhau.","luuy":"Cần xác định đúng loài; phụ nữ mang thai nên hỏi nhân viên y tế trước khi dùng dạng thuốc.","anh":""},{"stt":10,"ten":"Đinh lăng","khoahoc":"Polyscias fruticosa (L.) Harms","bophan":"Lá, rễ","congdung":"Bồi bổ cơ thể, giảm mệt mỏi; dân gian dùng lợi sữa.","thongtin":"Cây trồng làm cảnh và được nhắc đến trong tài liệu cây thuốc Việt Nam.","luuy":"Bộ phận dùng và cách chế biến cần theo nguồn chuyên môn.","anh":""},{"stt":11,"ten":"Mã đề","khoahoc":"Plantago asiatica L.","bophan":"Lá, hạt","congdung":"Lợi tiểu, thanh nhiệt; hỗ trợ giảm ho có đờm.","thongtin":"Cây thường gặp ở Việt Nam, có hồ sơ trong tài liệu dược liệu.","luuy":"Không tự dùng để xử lý triệu chứng kéo dài hoặc nặng.","anh":""},{"stt":12,"ten":"Bạc hà","khoahoc":"Mentha × piperita L.","bophan":"Lá","congdung":"Giải cảm nóng, giảm nghẹt mũi, đau họng, đầy bụng.","thongtin":"Cây thơm dùng làm gia vị và nguyên liệu tạo hương.","luuy":"Tinh dầu bạc hà cô đặc không tương đương lá dùng làm thực phẩm.","anh":""},{"stt":13,"ten":"Nha đam","khoahoc":"Aloe vera (L.) Burm.f.","bophan":"Gel lá; phần lá cần phân biệt rõ","congdung":"Gel bôi ngoài: làm dịu da, bỏng nhẹ, cháy nắng.","thongtin":"Cây trồng phổ biến; gel trong lá thường được dùng ngoài da trong sản phẩm chăm sóc.","luuy":"Nhựa vàng/latex của lá khác với gel; không tự uống hoặc tự chế thuốc.","anh":""},{"stt":14,"ten":"Sen","khoahoc":"Nelumbo nucifera Gaertn.","bophan":"Hạt, lá, hoa và các bộ phận khác","congdung":"Tâm sen, lá sen: hỗ trợ an thần, dễ ngủ; hạt sen: bồi bổ, giảm tiêu chảy.","thongtin":"Cây thủy sinh quen thuộc; nhiều bộ phận được dùng làm thực phẩm hoặc được ghi trong tài liệu dược liệu.","luuy":"Mỗi bộ phận có cách dùng khác nhau; ghi rõ bộ phận khi tra cứu.","anh":""},{"stt":15,"ten":"Chè xanh","khoahoc":"Camellia sinensis (L.) Kuntze","bophan":"Lá","congdung":"Giúp tỉnh táo, chống oxy hóa; nước lá dùng rửa ngoài da.","thongtin":"Lá được dùng pha đồ uống; cũng có tài liệu nghiên cứu về thành phần của cây.","luuy":"Đồ uống có caffeine có thể không phù hợp với một số người hoặc thời điểm.","anh":""},{"stt":16,"ten":"Kim ngân","khoahoc":"Lonicera japonica Thunb.","bophan":"Hoa/nụ, cành lá tùy tài liệu","congdung":"Thanh nhiệt, giải độc; dùng khi mụn nhọt, rôm sảy, viêm họng.","thongtin":"Cây được ghi trong các tài liệu dược liệu; cần tra cứu đúng bộ phận và nguồn.","luuy":"Không tự dùng thay thuốc điều trị.","anh":""},{"stt":17,"ten":"Rau sam","khoahoc":"Portulaca oleracea L.","bophan":"Phần trên mặt đất","congdung":"Thanh nhiệt, giải độc; dân gian dùng khi đi lỵ, mụn nhọt.","thongtin":"Rau ăn phổ biến; có thể tra cứu thêm trong tài liệu thực vật và dược liệu.","luuy":"Nhận diện đúng cây, rửa sạch trước khi ăn.","anh":""},{"stt":18,"ten":"Cỏ nhọ nồi","khoahoc":"Eclipta prostrata (L.) L.","bophan":"Phần trên mặt đất","congdung":"Cầm máu, thanh nhiệt (theo y học cổ truyền).","thongtin":"Cây thường được nhắc đến trong y học dân gian và tài liệu dược liệu.","luuy":"Công dụng dân gian không đồng nghĩa hiệu quả điều trị đã được chứng minh.","anh":""},{"stt":19,"ten":"Hương nhu tía","khoahoc":"Ocimum tenuiflorum L.","bophan":"Lá, phần trên mặt đất","congdung":"Giải cảm, làm ra mồ hôi; nấu nước gội đầu.","thongtin":"Cây thơm thuộc nhóm húng; tên gọi và phân loại có thể thay đổi giữa tài liệu.","luuy":"Đối chiếu tên khoa học và đặc điểm nhận dạng trước khi dùng.","anh":""},{"stt":20,"ten":"Quế","khoahoc":"Cinnamomum cassia (L.) J.Presl","bophan":"Vỏ thân","congdung":"Làm ấm cơ thể, hỗ trợ khi đau bụng, tiêu chảy do lạnh.","thongtin":"Gia vị thơm; một số loài Cinnamomum có tên gọi gần nhau nên cần phân biệt.","luuy":"Không dùng lượng lớn hoặc chế phẩm đậm đặc nếu chưa hỏi chuyên môn.","anh":""},{"stt":21,"ten":"Húng chanh","khoahoc":"Coleus amboinicus Lour.","bophan":"Lá","congdung":"Giảm ho, đờm, đau họng, cảm cúm.","thongtin":"Rau thơm/cây trồng gia đình; có hồ sơ trong các tài liệu về cây thuốc.","luuy":"Tên phân loại có thể được ghi là Plectranthus amboinicus trong một số nguồn.","anh":""},{"stt":22,"ten":"Kinh giới","khoahoc":"Elsholtzia ciliata (Thunb.) Hyl.","bophan":"Phần trên mặt đất","congdung":"Giải cảm; dân gian dùng khi mẩn ngứa, dị ứng ngoài da.","thongtin":"Rau gia vị quen thuộc, đồng thời có mặt trong tài liệu dược liệu.","luuy":"Không dùng thông tin dân gian thay cho tư vấn y tế.","anh":""},{"stt":23,"ten":"Cúc hoa","khoahoc":"Chrysanthemum × morifolium (Ramat.) Hemsl.","bophan":"Cụm hoa","congdung":"Thanh nhiệt, hỗ trợ giảm đau đầu, mỏi mắt.","thongtin":"Hoa được dùng làm trà và được mô tả trong tài liệu dược liệu.","luuy":"Kiểm tra dị ứng với các cây họ Cúc.","anh":""},{"stt":24,"ten":"Lạc tiên","khoahoc":"Passiflora foetida L.","bophan":"Phần trên mặt đất","congdung":"An thần, hỗ trợ giấc ngủ.","thongtin":"Cây mọc phổ biến; tên “lạc tiên” có thể được dùng cho nhiều loài Passiflora.","luuy":"Cần đối chiếu đúng loài; không tự phối hợp với thuốc an thần.","anh":""},{"stt":25,"ten":"Sắn dây","khoahoc":"Pueraria montana var. lobata (Willd.) Maesen & S.M.Almeida ex Sanjappa & Predeep","bophan":"Rễ củ","congdung":"Giải nhiệt, giải khát.","thongtin":"Rễ củ được chế biến làm thực phẩm; có hồ sơ trong tài liệu dược liệu.","luuy":"Phân biệt bột sắn dây nguyên chất với sản phẩm pha trộn.","anh":""},{"stt":26,"ten":"Atisô","khoahoc":"Cynara cardunculus L. (nhóm atisô trồng)","bophan":"Cụm hoa, lá tùy sản phẩm","congdung":"Hỗ trợ chức năng gan mật, lợi tiểu, tiêu hóa.","thongtin":"Cây thực phẩm và nguyên liệu đồ uống; bộ phận dùng thay đổi theo sản phẩm.","luuy":"Không suy diễn công dụng của sản phẩm từ riêng tên cây.","anh":""}];
 const FIELDS={ten:'Tên cây',khoahoc:'Tên khoa học',bophan:'Bộ phận dùng',congdung:'Công dụng',thongtin:'Thông tin',luuy:'Lưu ý',anh:'Link ảnh (https)'};
 const $=id=>document.getElementById(id);
@@ -164,7 +235,7 @@ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const khongDau=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 let data=get('ctn-data',SEED),pending=get('ctn-sua',{}),pool=[],cur;
-for(const d of Object.values(pending))delete d.bophan;
+for(const d of Object.values(pending)){delete d.bophan;delete d.anh}
 const view=p=>({...p,...pending[p.stt]});
 function filter(){
  const q=khongDau($('q').value.trim());
@@ -172,23 +243,11 @@ function filter(){
  show(pool.includes(cur)?cur:pool[0]);
 }
 let moKhoa=false,daTai=false;
-const msg=t=>$('msg').textContent=t;
-const wiki={};
-async function anh(p){
- const v=view(p);$('card').textContent='🌿';
- let url=/^https:/.test(v.anh)?v.anh:'';
- if(!url){
-  const t=v.khoahoc.split(' ');
-  const ten={'Bạc hà':'Peppermint','Sắn dây':'Pueraria montana','Atisô':'Artichoke'}[v.ten]||t.slice(0,t[1]==='×'?3:2).join(' ');
-  try{
-   if(!(ten in wiki)){
-    const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles='+encodeURIComponent(ten));
-    wiki[ten]=(await r.json()).query.pages[0].thumbnail?.source||'';
-   }
-   url=wiki[ten];
-  }catch(e){}
- }
- if(!url||cur!==p)return;
+const msg=(t,loai='')=>{$('msg').textContent=t;$('msg').className='status '+loai};
+function anh(p){
+ const v=view(p),url=anhMay[p.stt]||(/^https:/.test(v.anh)?v.anh:'');
+ $('card').textContent='🌿';
+ if(!url)return;
  const img=new Image();img.alt=v.ten;img.onload=()=>{if(cur===p)$('card').replaceChildren(img)};img.src=url;
 }
 function ghiNhap(k,val){
@@ -204,32 +263,50 @@ function show(p){
  anh(p);
  $('info').innerHTML=`<div class="name"><h1 ${o('ten')}>${esc(v.ten)}</h1><button class="lock${moKhoa?' on':''}" id="lock" aria-pressed="${moKhoa}">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci" ${o('khoahoc')}>${esc(v.khoahoc)}</div><h2>Công dụng</h2><div class="chips"><span ${o('congdung')}>${esc(v.congdung)}</span></div>`;
  $('info').scrollTop=0;
- $('lock').onclick=()=>{moKhoa=!moKhoa;show(cur);msg(moKhoa?'Chạm vào chữ hoặc ảnh để sửa.':'')};
+ $('lock').onclick=()=>{moKhoa=!moKhoa;show(cur);msg(moKhoa?'Chạm vào chữ để sửa.':'')};
 }
-function hoi(tieuDe,noiDung,nut){
+function hoi(tieuDe,noiDung,khong,co,lop=''){
  return new Promise(xong=>{
   const d=$('dlg');let kq=false;
-  d.innerHTML=`<p><b>${tieuDe}</b><br>${noiDung}</p><div class="row"><button id="no">Hủy</button><button id="yes">${nut}</button></div>`;
-  $('no').onclick=()=>d.close();$('yes').onclick=()=>{kq=true;d.close()};
+  d.innerHTML=`<section class="details-panel"><div class="details-head"><h2>${tieuDe}</h2><button class="details-close" id="x" type="button" aria-label="Đóng">×</button></div><p class="confirm-message">${noiDung}</p><div class="confirm-actions"><button id="no" type="button">${khong}</button><button class="confirm-yes ${lop}" id="yes" type="button">${co}</button></div></section>`;
+  $('x').onclick=$('no').onclick=()=>d.close();$('yes').onclick=()=>{kq=true;d.close()};
   d.onclose=()=>xong(kq);d.showModal();
  });
 }
 async function taiVe(){
- const{v,cot}=await docBang();
+ const{v,cot,ten}=await docBang();
+ msg('Đang tải ảnh...');
+ let loiAnh='';
+ try{
+  const theoDong=await layAnhTuBang(ten,cot.anh),moi={};
+  v.forEach((d,i)=>{if(theoDong[i])moi[d[cot.stt]]=theoDong[i]});
+  anhMay=moi;await kho('readwrite',s=>s.put(moi,'anh')).catch(()=>{});
+ }catch(e){loiAnh=e.message}
  const stt=cur?.stt;
  data=v.slice(1).map(d=>{const o={};for(const k in COT)o[k]=String(d[cot[k]]??'');o.anh=o.anh.match(/IMAGE\("([^"]+)"/i)?.[1]||'';return o}).filter(o=>o.ten);
  put('ctn-data',data);cur=data.find(p=>String(p.stt)===String(stt));filter();daTai=true;
+ return loiAnh;
 }
 async function load(){
- try{await dangNhap();msg('Đang tải...');await taiVe();msg('Đã tải '+data.length+' cây.')}
- catch(e){msg('Chưa tải được. '+e.message)}
+ if(Object.keys(pending).length){
+  if(!await hoi('Tải dữ liệu','Có bản sửa chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản sửa đó. Bạn muốn tiếp tục không?','Hủy','Tiếp tục'))return;
+ }
+ try{
+  await dangNhap();msg('Đang tải...');
+  const truoc=pending;pending={};
+  let loiAnh;try{loiAnh=await taiVe()}catch(e){pending=truoc;throw e}
+  put('ctn-sua',pending);filter();
+  const so=Object.keys(anhMay).length;
+  if(loiAnh)msg('Đã tải chữ, chưa tải được ảnh: '+loiAnh,'error');
+  else msg('Đã tải '+data.length+' cây, '+so+' ảnh.',so?'ok':'error');
+ }catch(e){msg('Chưa tải được. '+e.message,'error')}
 }
 async function send(){
  const n=Object.keys(pending).length;
  if(!daTai)return msg('Hãy bấm nút xanh dương tải dữ liệu trước khi ghi.');
  if(!n)return msg('Chưa có gì để ghi.');
  try{
-  if(!await hoi('Xác nhận ghi dữ liệu','Ghi '+n+' cây đã sửa lên Google Sheet?','Ghi'))return;
+  if(!await hoi('Xác nhận ghi dữ liệu','Bạn có chắc muốn ghi '+n+' cây đã sửa lên Google Sheet không? Dữ liệu hiện có của các cây này sẽ được cập nhật.','Hủy','Ghi lên Google Sheet','upload-yes'))return;
   await dangNhap();
   const{tab,v,cot}=await docBang();
   const chu=[],anh=[];
@@ -246,17 +323,17 @@ async function send(){
   }
   if(chu.length)await api('/values:batchUpdate',{valueInputOption:'RAW',data:chu});
   if(anh.length)await api('/values:batchUpdate',{valueInputOption:'USER_ENTERED',data:anh});
-  pending={};put('ctn-sua',pending);await taiVe();msg('Đã ghi lên Google Sheet.');
- }catch(e){msg('Chưa ghi được. '+e.message)}
+  pending={};put('ctn-sua',pending);await taiVe();msg('Đã ghi lên Google Sheet.','ok');
+ }catch(e){msg('Chưa ghi được. '+e.message,'error')}
 }
 $('q').oninput=filter;
 $('next').onclick=()=>{const o=pool.filter(p=>p!==cur);if(o.length)show(o[Math.floor(Math.random()*o.length)])};
-$('reload').onclick=async()=>{if(!await hoi('Tải lại trang','Bạn có muốn tải lại trang không?','Tải lại'))return;const u=new URL(location.href);u.searchParams.set('refresh',Date.now());location.replace(u.href)};
+$('reload').onclick=async()=>{if(!await hoi('Tải lại trang','Bạn có muốn tải lại trang Cây thuốc nam không?','Ở lại','Tải lại'))return;const u=new URL(location.href);u.searchParams.set('refresh',Date.now());location.replace(u.href)};
 $('load').onclick=load;$('send').onclick=send;
 $('info').addEventListener('input',e=>{const k=e.target.dataset.k;if(moKhoa&&k)ghiNhap(k,e.target.textContent.trim())});
-$('card').onclick=()=>{if(!moKhoa||!cur)return;const u=prompt('Link ảnh mới (https):',view(cur).anh);if(u!==null){ghiNhap('anh',u.trim());anh(cur)}};
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 filter();
+kho('readonly',s=>s.get('anh')).then(a=>{if(a){anhMay=a;if(cur)anh(cur)}}).catch(()=>{});
 </script>
 </body>
 </html>

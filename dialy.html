@@ -107,6 +107,10 @@ html.standalone .globe{height:100vh}
 .globe canvas{flex:1;min-height:0;width:100%;touch-action:none}
 .tt div[hidden]{display:none}
 .tt img{display:block;height:36px;max-width:100%;margin:0 auto;object-fit:contain}
+.globe{display:block;padding:0;background:#a8d4ee}
+.globe[hidden]{display:none}
+.globe canvas{display:block;width:100%;height:100%}
+.globe-head{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-radius:24px;background:#172a40e6;padding:4px 16px}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -292,19 +296,56 @@ async function taiVe(){
   anhMay=moi;await kho('readwrite',x=>x.put(moi,'anh')).catch(()=>{});
   hinhMay=hinh;await kho('readwrite',x=>x.put(hinh,'hinh')).catch(()=>{});
   if(cur)anh(cur);
-  msg('Đã tải '+ds.length+' nước, '+Object.keys(moi).length+' quốc kỳ.','ok');
+  msg('Đã tải '+ds.filter(laQuocGia).length+' quốc gia.','ok');
  }catch(e){msg('Đã tải chữ, chưa tải được ảnh: '+e.message,'error')}
+}
+const TEN_KHAC={'my':'US','hoa ky':'US','anh':'GB','vuong quoc anh':'GB','nga':'RU','lien bang nga':'RU','trung quoc':'CN','han quoc':'KR','trieu tien':'KP','bac trieu tien':'KP','uc':'AU','a rap xe ut':'SA','cac tieu vuong quoc a rap thong nhat':'AE','uae':'AE','mien dien':'MM','myanmar':'MM','cong hoa sec':'CZ','sec':'CZ','bo bien nga':'CI','dong timor':'TL','cong hoa congo':'CG','congo':'CG','chdc congo':'CD','cong hoa dan chu congo':'CD','nam phi':'ZA','trung phi':'CF','cong hoa trung phi':'CF','dominica':'DM','cong hoa dominica':'DO','bac macedonia':'MK','eswatini':'SZ','swaziland':'SZ','cabo verde':'CV','cape verde':'CV','vatican':'VA','thanh vatican':'VA','palestine':'PS','dai loan':'TW','nam sudan':'SS','ha lan':'NL','bi':'BE','thuy si':'CH','thuy dien':'SE','na uy':'NO','phan lan':'FI','dan mach':'DK','ba lan':'PL','tay ban nha':'ES','bo dao nha':'PT','hy lap':'GR','tho nhi ky':'TR','ai cap':'EG','ma roc':'MA','an do':'IN','nhat ban':'JP','nhat':'JP','mong co':'MN','thai lan':'TH','campuchia':'KH','lao':'LA','viet nam':'VN','hong kong':'HK','ma cao':'MO','macau':'MO','greenland':'GL','puerto rico':'PR','guam':'GU','kosovo':'XK','tay sahara':'EH','nha nuoc palestine':'PS','saint lucia':'LC','saint vincent va grenadines':'VC','saint kitts va nevis':'KN','thanh kitts va nevis':'KN','thanh lucia':'LC'};
+const gon=t=>khongDau(String(t??'')).replace(/[^a-z0-9]+/g,' ').trim();
+const coDau=t=>String(t??'').normalize('NFC').toLowerCase().replace(/[-\s]+/g,' ').trim();
+// tên nước -> mã quốc gia (dùng cho cờ và lọc danh sách)
+const QUOC_GIA=new Set('AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SE CH SY TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VE VN YE ZM ZW VA PS'.split(' '));
+let dsMa=null;const nhoMa=new Map();
+function taoDsMa(){
+ const ds=[],cu='AC AN BU CP CQ CS DD DG EA EU EZ FX IC NT QO SU TA TP UK UN XA XB YD YU ZR ZZ'.split(' ');
+ try{
+  const vi=new Intl.DisplayNames(['vi'],{type:'region'}),en=new Intl.DisplayNames(['en'],{type:'region'}),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for(const a of A)for(const b of A){const m=a+b;if(cu.includes(m)||Intl.getCanonicalLocales('und-'+m)[0]!=='und-'+m)continue; /* bỏ mã cũ, vd: VD */for(const t of[vi.of(m),en.of(m)])if(t&&t!==m)ds.push([m,t])}
+ }catch(e){}
+ return ds;
+}
+function maCua(ten){
+ if(nhoMa.has(ten))return nhoMa.get(ten);
+ dsMa??=taoDsMa();
+ let ma='';
+ for(const x of[ten,ten.split('(')[0],ten.match(/\(([^)]*)\)/)?.[1]]){
+  if(!x?.trim())continue;
+  ma=dsMa.find(([,t])=>coDau(t)===coDau(x))?.[0]||TEN_KHAC[gon(x)]||dsMa.find(([,t])=>gon(t)===gon(x))?.[0]||'';
+  if(ma)break;
+ }
+ nhoMa.set(ten,ma);return ma;
+}
+function laQuocGia(p){
+ const ten=String(o(p,luu.cot.ten)),ma=maCua(ten);
+ // tên lạ chưa nhận ra thì vẫn giữ, trừ "đảo", "quần đảo"
+ return ma?QUOC_GIA.has(ma):!/^(quan )?dao /.test(gon(ten));
+}
+// cờ trong sheet, nếu không có thì lấy từ flagcdn.com
+function coSrc(p){
+ if(anhMay[p.stt])return anhMay[p.stt];
+ const ma=maCua(String(o(p,luu.cot.ten)));
+ return ma?'https://flagcdn.com/w320/'+ma.toLowerCase()+'.png':'';
 }
 function anh(p){veAnh(p);dienCo(p)}
 function dienCo(p){
  const oco=$('oco');if(!oco||p!==cur)return;
- oco.hidden=!anhMay[p.stt];
- if(anhMay[p.stt])oco.querySelector('img').src=anhMay[p.stt];
+ const src=coSrc(p),img=oco.querySelector('img');
+ oco.hidden=!src;img.onerror=()=>{oco.hidden=true};
+ if(src)img.src=src;
 }
 function veAnh(p){
  $('card').textContent='🌏';
  const taoAnh=(src,alt)=>{const img=new Image();img.alt=alt;img.src=src;return img};
- const co=anhMay[p.stt]&&taoAnh(anhMay[p.stt],'Quốc kỳ '+o(p,luu.cot.ten));
+ const co=coSrc(p)&&taoAnh(coSrc(p),'Quốc kỳ '+o(p,luu.cot.ten));
  // cột L: ảnh chèn trong bảng, hoặc link ảnh dạng chữ
  const link=String(o(p,COT_HINH)).trim(),src=hinhMay[p.stt]||(/^https?:\/\//i.test(link)?link:'');
  if(!src){if(co)$('card').replaceChildren(co);return}
@@ -320,7 +361,7 @@ function veAnh(p){
 }
 function loc(){
  const q=khongDau($('q').value.trim());
- pool=luu.ds.filter(p=>khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
+ pool=luu.ds.filter(p=>laQuocGia(p)&&khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
  // ưu tiên nước có tên khớp từ khóa
  const khop=q&&pool.find(p=>khongDau(o(p,luu.cot.ten)).startsWith(q));
  show(khop||(pool.includes(cur)?cur:pool[0]));
@@ -414,10 +455,7 @@ kho('readonly',x=>x.get('hinh')).then(a=>{if(a){hinhMay=a;if(cur)anh(cur)}}).cat
 // Bản đồ thế giới: bấm tên quốc gia (khi đang khóa)
 const D3_URL='https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
 const BANDO_URL='https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_50m_admin_0_countries.geojson';
-const TEN_KHAC={'my':'US','hoa ky':'US','anh':'GB','vuong quoc anh':'GB','nga':'RU','lien bang nga':'RU','trung quoc':'CN','han quoc':'KR','trieu tien':'KP','bac trieu tien':'KP','uc':'AU','a rap xe ut':'SA','cac tieu vuong quoc a rap thong nhat':'AE','uae':'AE','mien dien':'MM','myanmar':'MM','cong hoa sec':'CZ','sec':'CZ','bo bien nga':'CI','dong timor':'TL','cong hoa congo':'CG','congo':'CG','chdc congo':'CD','cong hoa dan chu congo':'CD','nam phi':'ZA','trung phi':'CF','cong hoa trung phi':'CF','dominica':'DM','cong hoa dominica':'DO','bac macedonia':'MK','eswatini':'SZ','swaziland':'SZ','cabo verde':'CV','cape verde':'CV','vatican':'VA','thanh vatican':'VA','palestine':'PS','dai loan':'TW','nam sudan':'SS','ha lan':'NL','bi':'BE','thuy si':'CH','thuy dien':'SE','na uy':'NO','phan lan':'FI','dan mach':'DK','ba lan':'PL','tay ban nha':'ES','bo dao nha':'PT','hy lap':'GR','tho nhi ky':'TR','ai cap':'EG','ma roc':'MA','an do':'IN','nhat ban':'JP','nhat':'JP','mong co':'MN','thai lan':'TH','campuchia':'KH','lao':'LA','viet nam':'VN'};
 let bando=null,gd=null;
-const gon=t=>khongDau(String(t??'')).replace(/[^a-z0-9]+/g,' ').trim();
-const coDau=t=>String(t??'').normalize('NFC').toLowerCase().replace(/[-\s]+/g,' ').trim();
 function napD3(){
  if(window.d3)return Promise.resolve();
  return new Promise((ok,loi)=>{const sc=document.createElement('script');sc.src=D3_URL;sc.onload=ok;sc.onerror=()=>{sc.remove();loi(new Error('Không tải được thư viện, kiểm tra mạng.'))};document.head.append(sc)});
@@ -480,12 +518,12 @@ function choChu(vong,ten){
 }
 function chuanBiVe(){
  if(!chieu){
-  chieu=d3.geoNaturalEarth1().fitWidth(1000,{type:'Sphere'});
+  chieu=d3.geoMercator().fitWidth(1000,{type:'Sphere'});
   const ve=d3.geoPath(chieu);
   for(const b of bando){
    b.hinh=new Path2D(ve(b.f)||'');
    const lon=b.dg.map(v=>({v,s:d3.geoArea({type:'Polygon',coordinates:v})})).sort((m,n)=>n.s-m.s)[0].v;
-   b.vong=lon.map(r=>r.map(c=>chieu(c)));
+   b.vong=lon.map(r=>r.map(c=>{const[x,y]=chieu(c);return[x,Math.max(0,Math.min(1000,y))]}));
    b.khung=ve.bounds({type:'Polygon',coordinates:lon});
   }
   chieu.nen=new Path2D(ve({type:'Sphere'}));
@@ -498,13 +536,14 @@ function chuanBiVe(){
   if(b.tenChu!==ten){b.tenChu=ten;b.chu=choChu(b.vong,ten)}
  }
 }
-const caoBD=()=>chieu([0,-90])[1];
+// bản đồ vuông 1000x1000, mức nhỏ nhất vẫn phủ kín màn hình
+const kMin=()=>Math.max(1,$('gcv').clientHeight/$('gcv').clientWidth);
 function giuTrongKhung(){
  const w=$('gcv').clientWidth,h=$('gcv').clientHeight;
- gd.k=Math.max(1,Math.min(150,gd.k));
+ gd.k=Math.max(kMin(),Math.min(150,gd.k));
  const s=w/1000*gd.k,nua=(v,man)=>v*s<=man?v/2:null;
  const kep=(tam,v,man)=>nua(v,man)??Math.max(man/2/s,Math.min(v-man/2/s,tam));
- gd.x=kep(gd.x,1000,w);gd.y=kep(gd.y,caoBD(),h);
+ gd.x=kep(gd.x,1000,w);gd.y=kep(gd.y,1000,h);
 }
 function veCau(){
  if(!gd||$('globe').hidden)return;
@@ -514,31 +553,31 @@ function veCau(){
  const s=w/1000*gd.k,dx=w/2-gd.x*s,dy=h/2-gd.y*s,c=cv.getContext('2d');
  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
  c.setTransform(dpr*s,0,0,dpr*s,dpr*dx,dpr*dy);
- c.fillStyle='#1d4468';c.fill(chieu.nen);
- c.strokeStyle='#14212e';c.lineWidth=.7/s;
- for(const b of bando){c.fillStyle=b===gd.chinh?'#ff3b4e':'#8d99a6';c.fill(b.hinh);c.stroke(b.hinh)}
+ c.fillStyle='#a8d4ee';c.fill(chieu.nen);
+ c.strokeStyle='#a89a7c';c.lineWidth=.7/s;
+ for(const b of bando){c.fillStyle=b===gd.chinh?'#e8643c':'#f4eeda';c.fill(b.hinh);c.stroke(b.hinh)}
  c.setTransform(dpr,0,0,dpr,0,0);
  // vòng đánh dấu khi nước đang xem quá nhỏ
  const[[x0,y0],[x1,y1]]=gd.chinh.khung;
- if(Math.max(x1-x0,y1-y0)*s<12){c.beginPath();c.arc((x0+x1)/2*s+dx,(y0+y1)/2*s+dy,11,0,7);c.strokeStyle='#ff3b4e';c.lineWidth=2.5;c.stroke()}
+ if(Math.max(x1-x0,y1-y0)*s<12){c.beginPath();c.arc((x0+x1)/2*s+dx,(y0+y1)/2*s+dy,11,0,7);c.strokeStyle='#e8643c';c.lineWidth=2.5;c.stroke()}
  c.textAlign='center';c.textBaseline='middle';
  veQuanDao(c,s,dx,dy);
  for(const b of bando){
   if(!b.chu||b.ten.some(t=>/spratly|paracel|trường sa|hoàng sa/i.test(t)))continue;
   const px=Math.min(20,b.chu.co*s),x=b.chu.x*s+dx,y=b.chu.y*s+dy;
   if(px<5||x<-150||x>w+150||y<-60||y>h+60)continue;
-  c.font=GHIM.replace('100px',px+'px');c.fillStyle=b===gd.chinh?'#fff':'#101722';
+  c.font=GHIM.replace('100px',px+'px');c.fillStyle=b===gd.chinh?'#fff':'#4a4538';
   b.chu.dong.forEach((t,i)=>c.fillText(t,x,y+(i-(b.chu.dong.length-1)/2)*px*1.15));
  }
 }
 function veQuanDao(c,s,dx,dy){
  const vn=gd.chinh.ma==='VN',xy=d=>{const[x,y]=chieu(d);return[x*s+dx,y*s+dy]};
  for(const q of QUAN_DAO){
-  c.fillStyle=vn?'#ff3b4e':'#8d99a6';
+  c.fillStyle=vn?'#e8643c':'#8c7f63';
   for(const d of q.dao){const[x,y]=xy(d);c.beginPath();c.arc(x,y,Math.max(1,Math.min(4,s*.5)),0,7);c.fill()}
   if(s<3)continue;
   const[x,y]=xy(q.chu);
-  c.font='600 11px -apple-system,sans-serif';c.lineWidth=3;c.strokeStyle='#1d4468';c.fillStyle='#fff';
+  c.font='600 11px -apple-system,sans-serif';c.lineWidth=3;c.strokeStyle='#a8d4ee';c.fillStyle='#23414f';
   [q.ten,'(Việt Nam)'].forEach((t,i)=>{c.strokeText(t,x,y+i*12);c.fillText(t,x,y+i*12)});
  }
 }
@@ -551,7 +590,7 @@ async function moCau(p){
   if(!chinh)return msg('Chưa tìm thấy "'+ten+'" trên bản đồ.','error');
   chuanBiVe();msg('');
   $('gten').textContent=ten;
-  $('gco').hidden=!anhMay[p.stt];if(anhMay[p.stt])$('gco').src=anhMay[p.stt];
+  const co=coSrc(p);$('gco').hidden=!co;$('gco').onerror=()=>{$('gco').hidden=true};if(co)$('gco').src=co;
   $('globe').hidden=false;
   const w=$('gcv').clientWidth,h=$('gcv').clientHeight,[[x0,y0],[x1,y1]]=chinh.ma==='VN'?d3.geoPath(chieu).bounds({type:'MultiPoint',coordinates:[...chinh.dg.flatMap(v=>v[0]),...QUAN_DAO.flatMap(q=>q.dao)]}):chinh.khung;
   const k=Math.min(w*(chinh.ma==='VN'?.85:.6)/((x1-x0)*w/1000),h*.5/((y1-y0)*w/1000));
@@ -579,7 +618,7 @@ khungCau.onpointermove=e=>{
  const giua=a=>[(a[0]+kia[0])/2-r.left-r.width/2,(a[1]+kia[1])/2-r.top-r.height/2],m0=giua(cu),m1=giua(moi);
  const d0=Math.hypot(cu[0]-kia[0],cu[1]-kia[1]),d1=Math.hypot(moi[0]-kia[0],moi[1]-kia[1]);
  const px=gd.x+m0[0]/s,py=gd.y+m0[1]/s; // điểm dưới hai ngón đứng yên
- if(d0)gd.k=Math.max(1,Math.min(150,gd.k*d1/d0));
+ if(d0)gd.k=Math.max(kMin(),Math.min(150,gd.k*d1/d0));
  s=r.width/1000*gd.k;gd.x=px-m1[0]/s;gd.y=py-m1[1]/s;veCau();
 };
 khungCau.onpointerup=e=>{

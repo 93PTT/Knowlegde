@@ -88,7 +88,7 @@ header input{font-size:13px;padding:0 10px}
 body.go #kb{display:block}
 body.go footer,body.go #msg{display:none}
 body.go .card{height:20%}
-.card{position:relative}
+.card{position:relative;height:43%}
 .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
@@ -261,7 +261,8 @@ function filter(){
  show(pool.includes(cur)?cur:pool[0]);
 }
 let moKhoa=false,daTai=false;
-const msg=(t,loai='')=>{$('msg').textContent=t;$('msg').className='status '+loai};
+let henAn;
+const msg=(t,loai='')=>{clearTimeout(henAn);$('msg').textContent=t;$('msg').className='status '+loai;if(t&&!t.endsWith('...'))henAn=setTimeout(()=>$('msg').textContent='',3000)};
 function anh(p){
  const v=view(p),url=anhMay[p.stt]||(/^https:/.test(v.anh)?v.anh:'');
  $('card').textContent='🌿';
@@ -281,7 +282,7 @@ function show(p){
  anh(p);
  $('info').innerHTML=`<div class="name"><h1 ${o('ten')}>${esc(v.ten)}</h1><button class="lock${moKhoa?' on':''}" id="lock" aria-pressed="${moKhoa}">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci" ${o('khoahoc')}>${esc(v.khoahoc)}</div><h2>Công dụng</h2><div class="chips"><span ${o('congdung')}>${esc(v.congdung)}</span></div>`;
  $('info').scrollTop=0;
- $('lock').onclick=()=>{dongPhim();moKhoa=!moKhoa;show(cur);msg(moKhoa?'Chạm vào chữ để sửa.':'')};
+ $('lock').onclick=()=>{dongPhim();moKhoa=!moKhoa;show(cur);msg('')};
 }
 function hoi(tieuDe,noiDung,khong,co,lop=''){
  return new Promise(xong=>{

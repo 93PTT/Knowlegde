@@ -113,15 +113,14 @@ html.standalone .globe{height:100vh}
 .globe[hidden]{display:none}
 .globe canvas{display:block;width:100%;height:100%}
 .globe-head{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-radius:10px;background:#172a40e6;padding:4px 16px}
-/* vừa màn hình: ảnh nhận phần chỗ còn dư, ô dài bấm mới mở */
-main .card{flex:1 0 18%;height:auto}
-main .info{flex:0 1 auto}
-body.go main .card{flex:0 0 20%}
-.tt>div{height:var(--o,56px)}
-.tt>div:not(#oco){padding-block:4px;justify-content:center}
-.tt small{margin-bottom:1px}
-.mo{display:flex;gap:7px;margin-top:7px}
-.mo button{flex:1;min-width:0;min-height:40px;padding:4px;border:1px solid #2e5378;border-radius:11px;background:#172a40;color:#4fc4b0;font:600 13px -apple-system,sans-serif;cursor:pointer}
+/* khung ảnh giữ nguyên, chỉ thu gọn các ô trong phần thông tin */
+.tt{grid-template-columns:repeat(var(--c,3),minmax(0,1fr));gap:5px;margin-top:6px}
+.tt>div{height:var(--o,46px)}
+.tt>div:not(#oco){padding:3px;justify-content:center;border-radius:9px}
+.tt small{margin-bottom:0;white-space:nowrap;overflow:hidden;line-height:1.25}
+.tt span{min-height:16px}
+.mo{display:flex;gap:7px;margin-top:5px}
+.mo button{flex:1;min-width:0;min-height:32px;padding:2px;border:1px solid #2e5378;border-radius:11px;background:#172a40;color:#4fc4b0;font:600 13px -apple-system,sans-serif;cursor:pointer}
 .noidung{min-height:44px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
 .noidung[contenteditable=true]{border:1px solid #3a4450;border-radius:11px;padding:8px}
 .noidung[contenteditable=false]:empty::before{content:'Chưa có nội dung';color:#888}
@@ -344,11 +343,19 @@ function vuaO(){
   }
  }
 }
-// Nhiều ô quá thì hạ bớt chiều cao ô cho vừa màn hình
+// Thử từ 3 cột đến 4 cột, ô thấp dần, tới khi vừa phần còn lại dưới ảnh
 function vuaManHinh(){
- const i=$('info');let h=56;i.style.setProperty('--o',h+'px');
- while(i.scrollHeight>i.clientHeight&&h>42)i.style.setProperty('--o',(h-=2)+'px');
- vuaO();
+ const i=$('info');
+ for(const[c,h]of[[3,50],[3,44],[3,38],[4,38],[4,33]]){
+  i.style.setProperty('--c',c);i.style.setProperty('--o',h+'px');
+  for(const x of i.querySelectorAll('.tt small')){ // tiêu đề dài thì thu chữ, vẫn dài thì xuống dòng
+   let co=11;x.style.whiteSpace='';x.style.fontSize=co+'px';
+   while(x.scrollWidth>x.clientWidth&&co>8)x.style.fontSize=(co-=.5)+'px';
+   if(x.scrollWidth>x.clientWidth)x.style.whiteSpace='normal';
+  }
+  vuaO();
+  if(i.scrollHeight<=i.clientHeight)break;
+ }
 }
 addEventListener('resize',vuaManHinh);
 // Các cột chữ dài: chỉ hiện nút, bấm vào mới xem nội dung

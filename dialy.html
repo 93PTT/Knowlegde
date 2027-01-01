@@ -172,6 +172,7 @@ html.standalone .globe{height:100vh}
 <header>
  <input autocomplete="off" autocorrect="off" spellcheck="false" id="q" type="search" placeholder="Tìm kiếm">
  <div class="dots">
+  <button id="vung" style="background:#9b6cf0" aria-label="Chọn khu vực"></button>
   <button id="reload" style="background:#f0689a" aria-label="Tải lại trang"></button>
   <button id="load" style="background:#4f9cf5" aria-label="Tải dữ liệu về"></button>
   <button id="send" style="background:#38c07f" aria-label="Gửi chỗ đã sửa lên bảng"></button>
@@ -413,9 +414,31 @@ function xemTiep(){
  }
  if(k.length)show(k[Math.floor(Math.random()*k.length)]);
 }
+// Lọc theo khu vực (cột Khu vực trong bảng); '' là tất cả
+let vung=get('dl-vung','');
+const tenVung=p=>String(p.kv||'').replace(/\s+/g,' ').trim();
+function chonVung(){
+ const ds=luu.ds.filter(laQuocGia),dem=new Map(),d=$('dlg');
+ if(!ds.length)return msg('Hãy tải dữ liệu trước.','error');
+ ds.forEach(p=>{const v=tenVung(p);if(v)dem.set(v,(dem.get(v)||0)+1)});
+ const muc=[['','Tất cả',ds.length],...[...dem].map(([v,n])=>[v,v,n])];
+ d.innerHTML=`<section class="details-panel"><div class="details-head"><h2>Khu vực</h2><button class="details-close" id="x" type="button" aria-label="Đóng">×</button></div>`+
+  muc.map(([v,t,n])=>`<button type="button" data-v="${esc(v)}"${v===vung?' style="border-color:#9b6cf0;background:#33245a"':''}>${esc(t)} (${n} nước)</button>`).join('')+'</section>';
+ d.onclose=null;
+ d.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;
+  vung=b.dataset.v;put('dl-vung',vung);d.close();
+  $('q').value='';lichSu=[];viTri=-1;cur=undefined;$('back').disabled=true;
+  pool=luu.ds.filter(p=>laQuocGia(p)&&(!vung||tenVung(p)===vung));
+  if(pool.length)xemTiep();else show();
+ };
+ $('x').onclick=()=>d.close();
+ d.showModal();
+}
+$('vung').onclick=chonVung;
 function loc(){
+ if(vung&&luu.ds.length&&!luu.ds.some(p=>tenVung(p)===vung)){vung='';put('dl-vung','')} // khu vực đã đổi tên trong bảng
  const q=khongDau($('q').value.trim());
- pool=luu.ds.filter(p=>laQuocGia(p)&&khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
+ pool=luu.ds.filter(p=>laQuocGia(p)&&(!vung||tenVung(p)===vung)&&khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
  // ưu tiên nước có tên khớp từ khóa
  const khop=q&&pool.find(p=>khongDau(o(p,luu.cot.ten)).startsWith(q));
  show(khop||(pool.includes(cur)?cur:pool[0]));
@@ -527,14 +550,24 @@ async function napBanDo(){
   const r=await fetch(BANDO_URL);if(!r.ok)throw new Error('Không tải được bản đồ ('+r.status+').');
   j=await r.json();kho('readwrite',x=>x.put(j,'bando10')).catch(()=>{});
  }
+ // đảo nhỏ, đảo không tên (file riêng của Natural Earth)
+ let dao=await kho('readonly',x=>x.get('dao10')).catch(()=>null);
+ if(!dao){
+  const r=await fetch(BANDO_URL.replace('admin_0_countries','minor_islands'));if(!r.ok)throw new Error('Không tải được dữ liệu đảo ('+r.status+').');
+  dao=await r.json();kho('readwrite',x=>x.put(dao,'dao10')).catch(()=>{});
+ }
  let vi;try{vi=new Intl.DisplayNames(['vi'],{type:'region'})}catch(e){}
- daoVN=[];
+ daoVN=[];daoKhac=[];
+ const laDaoVN=v=>VUNG_DAO.some(([a,b,c,d])=>v[0].every(([x,y])=>x>=a&&x<=c&&y>=b&&y<=d));
+ for(const{geometry:g}of dao.features){
+  if(!g)continue;
+  for(const v of g.type==='Polygon'?[g.coordinates]:g.coordinates)(laDaoVN(v)?daoVN:daoKhac).push(v);
+ }
  bando=j.features.map(f=>{
   const t=Object.fromEntries(Object.entries(f.properties).map(([k,v])=>[k.toLowerCase(),v]));
   const ma=/^[A-Z]{2}$/.test(t.iso_a2_eh)?t.iso_a2_eh:t.iso_a2;
   const g=f.geometry;let dg=g.type==='Polygon'?[g.coordinates]:g.coordinates;
   // đảo thuộc Hoàng Sa, Trường Sa: tách ra để vẽ theo Việt Nam
-  const laDaoVN=v=>VUNG_DAO.some(([a,b,c,d])=>v[0].every(([x,y])=>x>=a&&x<=c&&y>=b&&y<=d));
   daoVN.push(...dg.filter(laDaoVN));dg=dg.filter(v=>!laDaoVN(v));
   f={type:'Feature',properties:f.properties,geometry:{type:'MultiPolygon',coordinates:dg}};
   // d3 cần đúng chiều vòng, nếu không sẽ tô ngược cả quả cầu
@@ -543,7 +576,7 @@ async function napBanDo(){
   return{f,dg,ma,hien:t.name_vi||tenVi||t.name,ten:[t.name_vi,tenVi,t.name_en,t.name,t.name_long,t.admin].filter(Boolean)};
  }).filter(b=>b.dg.length);
  // chiều vòng của đảo cũng phải đúng như đất liền
- daoVN.forEach(v=>{if(d3.geoArea({type:'Polygon',coordinates:v})>2*Math.PI)v.forEach(r=>r.reverse())});
+ [...daoVN,...daoKhac].forEach(v=>{if(d3.geoArea({type:'Polygon',coordinates:v})>2*Math.PI)v.forEach(r=>r.reverse())});
 }
 function timNuoc(ten){
  const thu=[ten,ten.split('(')[0],ten.match(/\(([^)]*)\)/)?.[1]].filter(x=>x&&x.trim());
@@ -557,7 +590,7 @@ function timNuoc(ten){
 const GHIM='600 100px -apple-system,sans-serif';
 let chieu=null;
 const VUNG_DAO=[[111,15.5,113.2,17.3],[111.5,7.5,116.8,11.9]];
-let daoVN=[],hinhDaoVN=[];
+let daoVN=[],hinhDaoVN=[],daoKhac=[],hinhDaoKhac=[];
 // bỏ bớt điểm sát nhau (đơn vị bản đồ), để phóng xa vẽ nhanh
 function gianDiem(r,sai){
  const kq=[r[0]];let c=r[0];
@@ -612,6 +645,7 @@ function chuanBiVe(){
   }
   chieu.nen=new Path2D(ve({type:'Sphere'}));
   hinhDaoVN=daoVN.map(v=>taoManh(chieuVong(v)));
+  hinhDaoKhac=daoKhac.map(v=>taoManh(chieuVong(v)));
  }
  // tên theo đúng cách viết trong sheet, nước không có trong sheet thì lấy tên của bản đồ
  const trongBang=new Map();
@@ -625,7 +659,7 @@ function chuanBiVe(){
 const kMin=()=>Math.max(1,$('gcv').clientHeight/$('gcv').clientWidth);
 function giuTrongKhung(){
  const w=$('gcv').clientWidth,h=$('gcv').clientHeight;
- gd.k=Math.max(kMin(),Math.min(150,gd.k));
+ gd.k=Math.max(kMin(),Math.min(300,gd.k));
  const s=w/1000*gd.k,nua=(v,man)=>v*s<=man?v/2:null;
  const kep=(tam,v,man)=>nua(v,man)??Math.max(man/2/s,Math.min(v-man/2/s,tam));
  gd.x=kep(gd.x,1000,w);gd.y=kep(gd.y,1000,h);
@@ -644,6 +678,7 @@ function veCau(){
   if(m.x1*s+dx<0||m.x0*s+dx>w||m.y1*s+dy<0||m.y0*s+dy>h)continue;
   const p=s<3?m.gon:m.ne;c.fill(p,'evenodd');c.stroke(p)}};
  for(const b of bando)veManh(b.manh,b===gd.chinh?'#e8643c':'#f4eeda');
+ veManh(hinhDaoKhac,'#f4eeda');
  veManh(hinhDaoVN,gd.chinh.ma==='VN'?'#e8643c':'#f4eeda');
  c.setTransform(dpr,0,0,dpr,0,0);
  // vòng đánh dấu khi nước đang xem quá nhỏ
@@ -707,7 +742,7 @@ khungCau.onpointermove=e=>{
  const giua=a=>[(a[0]+kia[0])/2-r.left-r.width/2,(a[1]+kia[1])/2-r.top-r.height/2],m0=giua(cu),m1=giua(moi);
  const d0=Math.hypot(cu[0]-kia[0],cu[1]-kia[1]),d1=Math.hypot(moi[0]-kia[0],moi[1]-kia[1]);
  const px=gd.x+m0[0]/s,py=gd.y+m0[1]/s; // điểm dưới hai ngón đứng yên
- if(d0)gd.k=Math.max(kMin(),Math.min(150,gd.k*d1/d0));
+ if(d0)gd.k=Math.max(kMin(),Math.min(300,gd.k*d1/d0));
  s=r.width/1000*gd.k;gd.x=px-m1[0]/s;gd.y=py-m1[1]/s;veCau();
 };
 khungCau.onpointerup=e=>{

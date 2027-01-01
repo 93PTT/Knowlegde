@@ -397,7 +397,10 @@ function vuaDong(){
 }
 addEventListener('resize',vuaDong);
 // Nước đã xem trong vòng hiện tại
-let daXem=new Set(get('dl-daxem',[]));
+// mỗi danh sách (Tất cả, từng khu vực) có một vòng riêng
+const vong=get('dl-vong',{});
+const daXemCua=()=>new Set(vong[vung]||[]);
+const luuVong=x=>{vong[vung]=[...x];put('dl-vong',vong)};
 // Lịch sử để Back/Next đi lại đúng thứ tự đã xem
 let lichSu=[],viTri=-1;
 function diLichSu(buoc){
@@ -409,11 +412,13 @@ function diLichSu(buoc){
 }
 function xemTiep(){
  if(diLichSu(1))return; // đang lùi thì đi tới trước đã
+ const daXem=daXemCua();
 
  let k=pool.filter(p=>p!==cur&&!daXem.has(p.stt));
  if(!k.length){ // hết danh sách: bắt đầu vòng mới
   pool.forEach(p=>daXem.delete(p.stt));
   if(cur)daXem.add(cur.stt);
+  luuVong(daXem);
   k=pool.filter(p=>p!==cur);
  }
  if(k.length)show(k[Math.floor(Math.random()*k.length)]);
@@ -445,7 +450,9 @@ function loc(){
  pool=luu.ds.filter(p=>laQuocGia(p)&&(!vung||tenVung(p)===vung)&&khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
  // ưu tiên nước có tên khớp từ khóa
  const khop=q&&pool.find(p=>khongDau(o(p,luu.cot.ten)).startsWith(q));
- show(khop||(pool.includes(cur)?cur:pool[0]));
+ // mở app: không hiện lại nước đầu danh sách mà bốc nước chưa xem
+ if(!q&&pool.length&&!pool.includes(cur)){cur=undefined;xemTiep()}
+ else show(khop||(pool.includes(cur)?cur:pool[0]));
 }
 function show(p){
  cur=p;
@@ -463,7 +470,7 @@ function show(p){
  anh(p);
  $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(p.kv)}</div><div class="tt">${oTin}</div>`;
  vuaDong();vuaO();
- daXem.add(p.stt);put('dl-daxem',[...daXem]);
+ luuVong(daXemCua().add(p.stt));
  if(lichSu[viTri]!==p.stt){lichSu.length=viTri+1;lichSu.push(p.stt);viTri++}
  $('back').disabled=viTri<1;
  dienCo(p);

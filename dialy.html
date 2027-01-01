@@ -470,19 +470,21 @@ function show(p){
  $('info').scrollTop=0;
  $('lock').onclick=()=>{document.activeElement?.blur();moKhoa=!moKhoa;show(cur)};
 }
-function hoi(tieuDe,noiDung,khong,co,lop=''){
+function hoi(tieuDe,noiDung,khong,co,lop='',khiDongY){
  return new Promise(xong=>{
   const d=$('dlg');let kq=false;
   d.innerHTML=`<section class="details-panel"><div class="details-head"><h2>${tieuDe}</h2><button class="details-close" id="x" type="button" aria-label="Đóng">×</button></div><p class="confirm-message">${noiDung}</p><div class="confirm-actions"><button id="no" type="button">${khong}</button><button class="confirm-yes ${lop}" id="yes" type="button">${co}</button></div></section>`;
-  $('x').onclick=$('no').onclick=()=>d.close();$('yes').onclick=()=>{kq=true;d.close()};
+  $('x').onclick=$('no').onclick=()=>d.close();$('yes').onclick=()=>{kq=true;khiDongY?.();d.close()}; // gọi ngay trong cú chạm để iPhone không chặn cửa sổ đăng nhập
   d.onclose=()=>xong(kq);d.showModal();
  });
 }
 
 async function load(){
- if(Object.keys(pending).length&&!await hoi('Tải dữ liệu','Có bản sửa chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản sửa đó. Bạn muốn tiếp tục không?','Hủy','Tiếp tục'))return;
+ let vao;const dn=()=>{vao=dangNhap();vao.catch(()=>{})};
+ if(Object.keys(pending).length&&!await hoi('Tải dữ liệu','Có bản sửa chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản sửa đó. Bạn muốn tiếp tục không?','Hủy','Tiếp tục','',dn))return;
  try{
-  await dangNhap();msg('Đang tải...');
+  if(!vao)dn();
+  await vao;msg('Đang tải...');
   const truoc=pending;pending={};
   try{await taiVe()}catch(e){pending=truoc;throw e}
   put('dl-sua',pending);
@@ -491,9 +493,10 @@ async function load(){
 async function send(){
  const n=Object.keys(pending).length;
  if(!n)return msg('Chưa có gì để ghi.');
- if(!await hoi('Xác nhận ghi dữ liệu','Bạn có chắc muốn ghi '+n+' nước đã sửa lên Google Sheet không?','Hủy','Ghi lên Google Sheet','upload-yes'))return;
+ let vao;
+ if(!await hoi('Xác nhận ghi dữ liệu','Bạn có chắc muốn ghi '+n+' nước đã sửa lên Google Sheet không?','Hủy','Ghi lên Google Sheet','upload-yes',()=>{vao=dangNhap();vao.catch(()=>{})}))return;
  try{
-  await dangNhap();msg('Đang ghi...');
+  await vao;msg('Đang ghi...');
   const{tab,v,dau,cot}=await docBang(),data=[];
   for(const[stt,doi]of Object.entries(pending)){
    // dữ liệu trên máy có thể đã cũ: dòng phải đúng tên nước đã sửa, STT đổi thì tìm theo tên

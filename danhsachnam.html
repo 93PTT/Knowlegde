@@ -134,6 +134,9 @@ main .card{height:calc((100% - 58px - 9vh) * .45)}
 .muc .noidung{min-height:22px;max-height:44px;overflow-y:auto;font-size:15px;line-height:22px}
 .muc .noidung[contenteditable=true]{padding:2px 8px}
 .ghichu{display:block;width:100%;min-height:42px;margin:10px 0 4px;border:1px solid #2e5378;border-radius:11px;background:#172a40;color:#4fc4b0;font:600 14px -apple-system,sans-serif;cursor:pointer}
+.info{display:flex;flex-direction:column;overflow:hidden}
+.info>.muc{flex:0 1 57px;min-height:0;overflow:hidden}
+.muc .noidung{max-height:100%;overflow:hidden}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -371,6 +374,14 @@ function vuaTen(){
  while((t.offsetHeight>h.clientHeight||t.scrollWidth>t.clientWidth)&&co>9)h.style.fontSize=(co-=.5)+'px';
 }
 addEventListener('resize',vuaTen);
+// Thông số đã khóa cuộn nên chữ dài thì thu nhỏ cho vừa ô
+function vuaO(){
+ for(const n of document.querySelectorAll('.muc .noidung')){
+  let co=15;n.style.fontSize='';n.style.lineHeight='';
+  while(n.scrollHeight>n.clientHeight+1&&co>8){co-=.5;n.style.fontSize=co+'px';n.style.lineHeight=1.25}
+ }
+}
+addEventListener('resize',vuaO);
 // Nấm đã xem trong vòng hiện tại
 // mỗi danh sách (Tất cả, từng khu vực) có một vòng riêng
 const vong=get('nam-vong',{});
@@ -446,6 +457,7 @@ function show(p){
  veAnh(p);
  $('info').innerHTML=`<div class="khoa">${ghiChu||'<span></span>'}<div class="tenanh"><span>${esc(anh)}</span></div><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div>${ds}`;
  vuaTen();
+ vuaO();
  luuVong(daXemCua().add(p.stt));
  if(lichSu[viTri]!==p.stt){lichSu.length=viTri+1;lichSu.push(p.stt);viTri++}
  $('back').disabled=viTri<1;
@@ -531,6 +543,7 @@ document.addEventListener('focusout',e=>{if(!laO(e.relatedTarget))document.body.
 // khóa phóng to, thu nhỏ
 for(const t of ['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(!e.target.closest('dialog'))e.preventDefault()},{passive:false});
 loc();
 kho('readonly',x=>x.get('hinh')).then(a=>{if(a){hinhMay=a;if(cur)veAnh(cur)}}).catch(()=>{});
 </script>

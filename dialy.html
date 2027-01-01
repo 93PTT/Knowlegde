@@ -298,12 +298,10 @@ async function taiVe(){
   anhMay=moi;await kho('readwrite',x=>x.put(moi,'anh')).catch(()=>{});
   hinhMay=hinh;await kho('readwrite',x=>x.put(hinh,'hinh')).catch(()=>{});
   if(cur)anh(cur);
-  msg('Đã tải '+ds.filter(laQuocGia).length+' quốc gia.','ok');
-  const la=ds.filter(p=>laQuocGia(p)&&!maCua(String(o(p,cot.ten)))).map(p=>o(p,cot.ten));
-  if(la.length){msg('Chưa nhận ra tên: '+la.join(', '),'error');clearTimeout(henAn)}
+  msg('Đã tải '+ds.length+' nước và vùng lãnh thổ.','ok');
  }catch(e){msg('Đã tải chữ, chưa tải được ảnh: '+e.message,'error')}
 }
-const TEN_KHAC={'my':'US','hoa ky':'US','anh':'GB','vuong quoc anh':'GB','nga':'RU','lien bang nga':'RU','trung quoc':'CN','han quoc':'KR','trieu tien':'KP','bac trieu tien':'KP','uc':'AU','a rap xe ut':'SA','cac tieu vuong quoc a rap thong nhat':'AE','uae':'AE','mien dien':'MM','myanmar':'MM','cong hoa sec':'CZ','sec':'CZ','bo bien nga':'CI','dong timor':'TL','cong hoa congo':'CG','congo':'CG','chdc congo':'CD','cong hoa dan chu congo':'CD','nam phi':'ZA','trung phi':'CF','cong hoa trung phi':'CF','dominica':'DM','cong hoa dominica':'DO','bac macedonia':'MK','eswatini':'SZ','swaziland':'SZ','cabo verde':'CV','cape verde':'CV','vatican':'VA','thanh vatican':'VA','palestine':'PS','dai loan':'TW','nam sudan':'SS','ha lan':'NL','bi':'BE','thuy si':'CH','thuy dien':'SE','na uy':'NO','phan lan':'FI','dan mach':'DK','ba lan':'PL','tay ban nha':'ES','bo dao nha':'PT','hy lap':'GR','tho nhi ky':'TR','ai cap':'EG','ma roc':'MA','an do':'IN','nhat ban':'JP','nhat':'JP','mong co':'MN','thai lan':'TH','campuchia':'KH','lao':'LA','viet nam':'VN','hong kong':'HK','ma cao':'MO','macau':'MO','greenland':'GL','puerto rico':'PR','guam':'GU','kosovo':'XK','tay sahara':'EH','nha nuoc palestine':'PS','saint lucia':'LC','saint vincent va grenadines':'VC','saint kitts va nevis':'KN','thanh kitts va nevis':'KN','thanh lucia':'LC'};
+const TEN_KHAC={'my':'US','hoa ky':'US','anh':'GB','vuong quoc anh':'GB','nga':'RU','lien bang nga':'RU','trung quoc':'CN','han quoc':'KR','trieu tien':'KP','bac trieu tien':'KP','uc':'AU','a rap xe ut':'SA','cac tieu vuong quoc a rap thong nhat':'AE','uae':'AE','mien dien':'MM','myanmar':'MM','cong hoa sec':'CZ','sec':'CZ','bo bien nga':'CI','dong timor':'TL','cong hoa congo':'CG','congo':'CG','chdc congo':'CD','cong hoa dan chu congo':'CD','nam phi':'ZA','trung phi':'CF','cong hoa trung phi':'CF','dominica':'DM','cong hoa dominica':'DO','bac macedonia':'MK','eswatini':'SZ','swaziland':'SZ','cabo verde':'CV','cape verde':'CV','vatican':'VA','thanh vatican':'VA','palestine':'PS','dai loan':'TW','nam sudan':'SS','ha lan':'NL','bi':'BE','thuy si':'CH','thuy dien':'SE','na uy':'NO','phan lan':'FI','dan mach':'DK','ba lan':'PL','tay ban nha':'ES','bo dao nha':'PT','hy lap':'GR','tho nhi ky':'TR','ai cap':'EG','ma roc':'MA','an do':'IN','nhat ban':'JP','nhat':'JP','mong co':'MN','thai lan':'TH','campuchia':'KH','lao':'LA','viet nam':'VN','hong kong':'HK','ma cao':'MO','macau':'MO','greenland':'GL','puerto rico':'PR','guam':'GU','kosovo':'XK','tay sahara':'EH','brasil':'BR','dac khu hong kong':'HK','dac khu ma cao':'MO','dao svalbard va jan mayen':'SJ','quan dao virgin thuoc my':'VI','quan dao virgin thuoc anh':'VG','dong samoa':'AS','lanh tho quan dao wallis va futuna':'WF','guyane thuoc phap':'GF','saint barthelemy':'BL','saint martin':'MF','reunion':'RE','guadeloupe':'GP','martinique':'MQ','liban':'LB','nha nuoc palestine':'PS','saint lucia':'LC','saint vincent va grenadines':'VC','saint kitts va nevis':'KN','thanh kitts va nevis':'KN','thanh lucia':'LC'};
 const gon=t=>khongDau(String(t??'')).replace(/&/g,' va ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\bst\b/g,'saint');
 // bỏ khoảng trắng và các chữ "cộng hòa, vương quốc..." để so lỏng
 const sat=t=>gon(t).replace(/^(cong hoa dan chu nhan dan|cong hoa hoi giao|cong hoa nhan dan|cong hoa dan chu|cong hoa|vuong quoc|lien bang|nha nuoc|dai cong quoc|cong quoc|quoc gia) /,'').replace(/ /g,'');
@@ -324,7 +322,7 @@ function maCua(ten){
  if(nhoMa.has(ten))return nhoMa.get(ten);
  dsMa??=taoDsMa();
  let ma='';
- for(const x of[ten,ten.split('(')[0],ten.match(/\(([^)]*)\)/)?.[1]]){
+ for(const x of[ten,ten.split('(')[0]]){
   if(!x?.trim())continue;
   ma=dsMa.find(([,t])=>coDau(t)===coDau(x))?.[0]||TEN_KHAC[gon(x)]||dsMa.find(([,t])=>gon(t)===gon(x))?.[0]
    ||Object.keys(PHIEN_AM).find(m=>PHIEN_AM[m].split('|').some(t=>sat(t)===sat(x)))
@@ -332,11 +330,6 @@ function maCua(ten){
   if(ma)break;
  }
  nhoMa.set(ten,ma);return ma;
-}
-function laQuocGia(p){
- const ten=String(o(p,luu.cot.ten)),ma=maCua(ten);
- // tên lạ chưa nhận ra thì vẫn giữ, trừ "đảo", "quần đảo"
- return ma?QUOC_GIA.has(ma):!/^(quan )?dao /.test(gon(ten));
 }
 function anh(p){veAnh(p);dienCo(p)}
 function dienCo(p){
@@ -365,7 +358,7 @@ function veAnh(p){
 }
 function loc(){
  const q=khongDau($('q').value.trim());
- pool=luu.ds.filter(p=>laQuocGia(p)&&khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
+ pool=luu.ds.filter(p=>khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
  // ưu tiên nước có tên khớp từ khóa
  const khop=q&&pool.find(p=>khongDau(o(p,luu.cot.ten)).startsWith(q));
  show(khop||(pool.includes(cur)?cur:pool[0]));
@@ -483,7 +476,7 @@ async function napBanDo(){
  });
 }
 function timNuoc(ten){
- const thu=[ten,ten.split('(')[0],ten.match(/\(([^)]*)\)/)?.[1]].filter(x=>x&&x.trim());
+ const thu=[ten,ten.split('(')[0]].filter(x=>x&&x.trim());
  for(const x of thu){
   let n=bando.find(b=>b.ten.some(y=>coDau(y)===coDau(x)));if(n)return n;
   const ma=TEN_KHAC[gon(x)];if(ma&&(n=bando.find(b=>b.ma===ma)))return n;

@@ -44,8 +44,8 @@ input,textarea{width:100%;border:1.5px solid #2e5378;border-radius:12px;backgrou
 .edit{padding:8px 16px;margin-top:10px}
 dialog label{display:block;font-size:13px;color:#4fc4b0;margin-bottom:8px}
 header{justify-content:flex-end}
-.name{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:4px}
-.name h1{grid-column:2}
+.name{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:4px}
+.name h1{grid-column:2;min-width:0;white-space:nowrap;overflow:hidden}
 .lock{height:32px;border:1px solid #3a4450;border-radius:11px;background:#222;color:#bbb;font-size:13px}
 .lock.on{border-color:#e15b65;background:#48252a;color:#ff8585}
 [contenteditable=true]{outline:none;-webkit-user-select:text;user-select:text}
@@ -375,6 +375,24 @@ function veAnh(p){
  const trang=document.createElement('div');trang.className='slide';trang.append(hinh);khung.append(trang);
  $('card').replaceChildren(khung);
 }
+// Tên nước luôn nằm 1 dòng, dài quá thì thu nhỏ chữ
+function vuaDong(){
+ const h=document.querySelector('.name h1');if(!h)return;
+ let co=27;h.style.fontSize=co+'px';
+ while(h.scrollWidth>h.clientWidth&&co>9)h.style.fontSize=(co-=.5)+'px';
+}
+addEventListener('resize',vuaDong);
+// Nước đã xem trong vòng hiện tại
+let daXem=new Set(get('dl-daxem',[]));
+function xemTiep(){
+ let k=pool.filter(p=>p!==cur&&!daXem.has(p.stt));
+ if(!k.length){ // hết danh sách: bắt đầu vòng mới
+  pool.forEach(p=>daXem.delete(p.stt));
+  if(cur)daXem.add(cur.stt);
+  k=pool.filter(p=>p!==cur);
+ }
+ if(k.length)show(k[Math.floor(Math.random()*k.length)]);
+}
 function loc(){
  const q=khongDau($('q').value.trim());
  pool=luu.ds.filter(p=>laQuocGia(p)&&khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
@@ -397,6 +415,8 @@ function show(p){
  if(!coCho)oTin+=oCo;
  anh(p);
  $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(p.kv)}</div><div class="tt">${oTin}</div>`;
+ vuaDong();
+ daXem.add(p.stt);put('dl-daxem',[...daXem]);
  dienCo(p);
  $('info').scrollTop=0;
  $('lock').onclick=()=>{document.activeElement?.blur();moKhoa=!moKhoa;show(cur)};
@@ -440,7 +460,7 @@ async function send(){
  }catch(e){msg('Chưa ghi được. '+e.message,'error')}
 }
 $('q').oninput=loc;
-$('next').onclick=()=>{const k=pool.filter(p=>p!==cur);if(k.length)show(k[Math.floor(Math.random()*k.length)])};
+$('next').onclick=xemTiep;
 $('reload').onclick=async()=>{if(!await hoi('Tải lại trang','Bạn có muốn tải lại trang Địa lý không?','Ở lại','Tải lại'))return;const u=new URL(location.href);u.searchParams.set('refresh',Date.now());location.replace(u.href)};
 $('load').onclick=load;$('send').onclick=send;
 $('info').addEventListener('input',e=>{

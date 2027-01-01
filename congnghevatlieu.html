@@ -113,14 +113,16 @@ footer{display:none}
 main .card{height:calc((100% - 58px - 9vh) * .45)}
 .mo button{min-height:40px}
 .mo{margin-bottom:6px}
-.ts{text-align:left;margin-top:2px}
-.ts h3{color:#4fc4b0;font-size:12px;margin-top:6px}
-.ts .o{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:var(--h,26px);border-bottom:1px solid #333}
-.ts small{color:#aab;font-size:14px}
-.info .ts p{margin:0;color:#fff;font-size:15px;line-height:1.2;text-align:right;min-width:0;overflow-wrap:anywhere}
+.info{display:flex;flex-direction:column;margin-bottom:-22px}
+.info>*{flex:none}
+.info>.ts{flex:1;min-height:0;display:flex;flex-direction:column;text-align:left}
+.ts h3{flex:none;color:#4fc4b0;font-size:12px;line-height:14px;margin-top:2px}
+.ts .o{flex:1 1 0;min-height:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #333}
+.ts small{color:#aab;font-size:.95em;white-space:nowrap;overflow:hidden;min-width:0}
+.info .ts p{margin:0;color:#fff;font-size:1em;line-height:1.1;text-align:right;white-space:nowrap;flex:none}
 .ts span{display:inline-block;font-weight:700}
 .ts span[contenteditable=true]{min-width:24px}
-.ts em{font-style:normal;color:#9aa8ba;font-size:12px;margin-left:4px}
+.ts em{font-style:normal;color:#9aa8ba;font-size:.82em;margin-left:4px}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -328,19 +330,23 @@ function veAnh(p){
  const trang=document.createElement('div');trang.className='slide';trang.append(hinh);khung.append(trang);
  $('card').replaceChildren(khung);
 }
-// Màn hình thấp thì thu dòng lại cho vừa, vẫn không vừa thì cuộn
+// Chữ theo chiều cao dòng; dòng nào dài quá thì thu nhỏ riêng dòng đó
 function vuaManHinh(){
- const i=$('info');
- for(const h of[26,24,22,20]){
-  i.style.setProperty('--h',h+'px');
-  if(i.scrollHeight<=i.clientHeight)break;
+ const ds=[...document.querySelectorAll('.ts .o')];if(!ds.length)return;
+ const co=Math.max(10,Math.min(15,Math.min(...ds.map(x=>x.clientHeight))*.72));
+ for(const x of ds){
+  let c=co;x.style.fontSize=c+'px';
+  const nhan=x.firstElementChild;
+  while(c>8&&(x.scrollWidth>x.clientWidth||nhan.scrollWidth>nhan.clientWidth))x.style.fontSize=(c-=.5)+'px';
  }
 }
 addEventListener('resize',vuaManHinh);
+new ResizeObserver(vuaManHinh).observe(document.getElementById('info'));
 // Tách tên cột và đơn vị, số và đơn vị; chỉ đổi cách hiển thị, không đổi dữ liệu
 const DV=String.raw`(?:%|°[CF]|[kMG]Pa|HB|HRC|HV|g\/cm[3³]|kg\/m[3³]|W\/\(?m[.·]?K\)?|J\/\(?kg[.·]?K\)?|(?:×\s*)?10⁻⁶\s*\/\s*(?:°C|K)|(?:[µμ]Ω|Ω)[.·]?c?m|N\/mm[2²])`;
+const sach=t=>gon(t).replace(/\s*\((?=[^()]*[A-Za-z]{3})[^()]*\)/g,'').replace(/\(?\s*không (có )?đơn vị\s*\)?/gi,'').replace(/[\s,]+$/,'').trim();
 function tachTen(n){
- const t=gon(n);
+ const t=sach(n);
  const m=t.match(/^(.*?)\s*,\s*([^,]+)$/)||t.match(new RegExp('^(.*?)\\s*\\(\\s*('+DV+')\\s*\\)$'))||t.match(/^(.*?)\s*\(([^()]*[\/%°][^()]*(?:\([^()]*\))?)\)$/);
  return m?[m[1],m[2]]:[t,''];
 }
@@ -426,7 +432,7 @@ function show(p){
  if(!p){$('card').textContent='⚙️';$('info').innerHTML='<p>'+(luu.ds.length?'Không tìm thấy.':'Bấm nút xanh dương để tải dữ liệu.')+'</p>';return}
  const{cot}=luu,sua=i=>`data-k="${i}" contenteditable="${moKhoa}" spellcheck="false"`;
  const motO=(p,n,i,sua)=>{
-  const[ten,dv]=tachTen(n),goc=o(p,i),[so,d]=moKhoa?[goc,dv]:tachSo(goc,dv);
+  const[ten,dv]=tachTen(n),goc=o(p,i),[so,d]=moKhoa?[goc,dv]:tachSo(sach(goc),dv);
   return`<div class="o"><small>${esc(ten)}</small><p><span ${sua(i)}>${esc(so||(moKhoa?'':'–'))}</span>${d?`<em>${esc(d)}</em>`:''}</p></div>`;
  };
  const nhomTS=n=>{const t=chuan(n);return/nhiet/.test(t)?'Nhiệt':/khoi luong|ty trong|poisson/.test(t)?'Vật lý':/dien/.test(t)?'Điện':'Cơ tính'};

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="apple-touch-icon" href="logo.png?v=5">
+<title>Địa lý</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif;overflow:hidden}
+body{height:100dvh;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+html.standalone,html.standalone body,html.standalone .blueprint{height:100vh}
+.blueprint{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.48}
+header,main,footer{position:relative;width:100%;max-width:390px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+select{appearance:none;-webkit-appearance:none;height:34px;padding:0 16px;border:1.5px solid #2e5378;border-radius:17px;background:#172a40;color:#fff;font:600 14px -apple-system,sans-serif;text-align:center}
+.dots{display:flex;gap:4px}
+.dots button{width:34px;height:34px;border:0;border-radius:50%;cursor:pointer}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;text-align:center}
+.card{flex:none;height:36%;margin:0 12px;border:1.5px solid #2e5378;border-radius:22px;background:#172a40;overflow:hidden;display:grid;place-items:center;font-size:72px}
+.card img{width:100%;height:100%;object-fit:contain;min-height:0}
+.info{flex:1;min-height:0;overflow-y:auto}
+h1{font-size:27px}
+.sci{color:#9aa8ba;font-size:13px;font-style:italic;margin:2px 0}
+h2{color:#4fc4b0;font-size:15px;margin:10px 0 8px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.chips span{padding:7px 11px;border:1px solid #3a4450;border-radius:11px;background:#222;font-size:13px}
+.info p{color:#aab;font-size:12.5px;line-height:1.45;margin-top:10px}
+footer{display:flex;justify-content:center}
+.next{height:50px;padding:0 34px;border:1.5px solid #4a80c4;border-radius:14px;background:#2a3d57;color:#fff;font:700 18px -apple-system,sans-serif;cursor:pointer}
+dialog{margin:auto;width:min(92vw,360px);max-height:76vh;padding:12px;border:1px solid #385875;border-radius:18px;background:#1a1a1a;color:#eee}
+dialog::backdrop{background:#0009}
+dialog button{display:block;width:100%;text-align:left;padding:11px;margin-bottom:6px;border:1px solid #2e5378;border-radius:11px;background:#172a40;color:#fff;font-size:15px}
+button:focus-visible,select:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
+.bar{display:flex;gap:8px;position:relative;width:100%;max-width:390px;margin:0 auto}
+input,textarea{width:100%;border:1.5px solid #2e5378;border-radius:12px;background:#172a40;color:#fff;font:16px -apple-system,sans-serif;padding:7px 12px}
+.bar button,.edit{border:1px solid #3a4450;border-radius:12px;background:#222;color:#fff;padding:0 13px;font-size:14px}
+.edit{padding:8px 16px;margin-top:10px}
+dialog label{display:block;font-size:13px;color:#4fc4b0;margin-bottom:8px}
+header{justify-content:flex-end}
+.name{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:4px}
+.name h1{grid-column:2}
+.lock{height:32px;border:1px solid #3a4450;border-radius:11px;background:#222;color:#bbb;font-size:13px}
+.lock.on{border-color:#e15b65;background:#48252a;color:#ff8585}
+[contenteditable=true]{outline:none;-webkit-user-select:text;user-select:text}
+#msg{min-height:16px;font-size:12px;color:#9aa8ba;text-align:center;position:relative}
+dialog p{margin:4px 4px 14px;font-size:14px;color:#ccc;line-height:1.45}
+dialog .row{display:flex;gap:8px}
+dialog .row button{text-align:center;margin:0}
+header input{flex:1;min-width:0;height:34px;padding:0 12px}
+.dots{flex:none}
+.details-backdrop{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#0009}
+.details-backdrop[hidden]{display:none}
+.details-panel{width:min(100%,390px);padding:16px;border:1px solid #444;border-radius:16px;background:#202020;box-shadow:0 12px 40px #0008}
+.details-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.details-head h2{font-size:17px}
+.details-close{width:30px;height:30px;border:1px solid #444;border-radius:50%;background:#292929;color:#eee;font-size:20px;line-height:1;cursor:pointer}
+.confirm-message{margin:4px 0 16px;color:#c9c9c9;font-size:14px;line-height:1.45}.confirm-actions{display:flex;justify-content:flex-end;gap:8px}.confirm-actions button{min-height:36px;padding:0 14px;border:1px solid #444;border-radius:10px;background:#292929;color:#eee;font:inherit;cursor:pointer}.confirm-actions .confirm-yes{border-color:#f0689a;background:#482638;color:#ff8db4;font-weight:700}
+.confirm-actions .upload-yes{border-color:#38c07f;background:#173d2e;color:#72dda0}
+.details-panel{max-height:calc(100dvh - 40px);overflow-y:auto}
+dialog{width:min(calc(100% - 40px),390px);max-width:none;padding:0;border:0;background:none;overflow:visible}
+dialog .details-panel{width:100%}
+dialog .details-panel button{display:inline-block;width:auto;margin:0;text-align:center}
+dialog .details-panel .details-close{width:30px}
+header{justify-content:space-between}
+header input{flex:0 1 170px;margin-right:auto}
+footer{margin-bottom:9vh}
+.status{min-height:16px;font-size:11px;line-height:16px;color:#bbb;text-align:center;position:relative}
+.status.error{color:#ff8585}.status.ok{color:#5ed28f}
+*{touch-action:manipulation}
+dialog .details-panel .details-close{width:30px;height:30px;flex:none;padding:0;display:grid;place-items:center}
+dialog .confirm-actions button{padding:0 14px}
+header input{font-size:13px;padding:0 10px}
+body.go footer,body.go #msg{display:none}
+body.go .card{height:20%}
+.card{position:relative;height:43%}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card img{object-fit:contain;padding:10px}
+.card{height:30%}
+.tt{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.tt div{border:1px solid #3a4450;border-radius:11px;background:#222;padding:7px;min-width:0;overflow-wrap:anywhere}
+.tt .dai{grid-column:1/-1}
+.tt small{display:block;color:#4fc4b0;font-size:11px;margin-bottom:3px}
+.tt span{display:block;font-size:14px;min-height:18px;white-space:pre-line}
+</style>
+<script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
+</head>
+<body>
+<svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><pattern id="technicalGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".45" opacity=".34"/></pattern></defs>
+ <rect width="375" height="812" fill="url(#technicalGrid)"/>
+ <g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".44">
+  <g transform="translate(47 125)"><circle cx="0" cy="0" r="18"/><circle cx="0" cy="0" r="7"/><path d="M-25 0h50M0-25v50M-13-13l26 26M13-13l-26 26" stroke-dasharray="3 4"/></g>
+  <g transform="translate(320 205)"><path d="M0-24v48M-21-12l42 24M21-12l-42 24"/><ellipse rx="27" ry="10" transform="rotate(45)"/><ellipse rx="27" ry="10" transform="rotate(-45)"/><circle r="3" fill="#8aa3c2"/></g>
+  <g transform="translate(62 430)"><path d="M-22 18l22-38 22 38zM-12 8h24M0-20v28"/><circle cx="0" cy="-3" r="28" stroke-dasharray="2 5"/></g>
+  <g transform="translate(310 594)"><path d="M-24-12h48v28h-48zM-14-12v-8h28v8M-12 0h24M-12 8h16"/><path d="M-34 25h68" stroke-dasharray="4 4"/></g>
+  <path d="M18 700h54l12-12 14 24 14-24 14 12h45" stroke-dasharray="5 4"/>
+  <path d="M250 76h34m-17-17v34m-12-12 24-24m0 24-24-24"/>
+ </g>
+ <g fill="none" stroke="#8aa3c2" stroke-width=".9" opacity=".5">
+  <g transform="translate(150 72)"><path d="M-16-10l16-9 16 9v19L0 19l-16-10zM-16-10L0 0l16-10M0 0v19"/><circle cx="0" cy="0" r="27" stroke-dasharray="2 5"/></g>
+  <g transform="translate(270 154)"><path d="M-18 17c2-12 7-27 18-30 11 3 16 18 18 30zM-11 7h22M-7-1H7M-3-9H3"/><path d="M-24 22h48"/></g>
+  <g transform="translate(108 238)"><circle r="21"/><circle r="6"/><ellipse rx="30" ry="10" transform="rotate(35)"/><ellipse rx="30" ry="10" transform="rotate(-35)"/><circle cx="23" cy="-10" r="2.5" fill="#8aa3c2"/></g>
+  <g transform="translate(240 300)"><path d="M-22-14h44M-17-14v28M-6-14v28M6-14v28M17-14v28M-24 15h48M-27-19h54l-27-12z"/></g>
+  <g transform="translate(55 314)"><path d="M-17-17h34v34h-34zM-17-6h34M-17 5h34M-6-17v34M5-17v34"/><path d="M-26 24h52" stroke-dasharray="3 4"/></g>
+  <g transform="translate(167 355)"><path d="M-21 17C-8 4-8-6-3-17c3 11 7 21 24 34M-15 8h30M-11-2h22M-7-11h14"/><circle r="28" stroke-dasharray="1 5"/></g>
+  <g transform="translate(326 365)"><path d="M0-22v44M-22 0h44M-16-16l32 32M16-16l-32 32"/><circle r="20"/><circle r="9"/></g>
+  <g transform="translate(94 515)"><path d="M-22 18h44M-17 18V2a17 17 0 0 1 34 0v16M-10 18V4a10 10 0 0 1 20 0v14M-3 18V6a3 3 0 0 1 6 0v12"/><path d="M-26 23h52" stroke-dasharray="3 4"/></g>
+  <g transform="translate(218 488)"><path d="M-21-17l42 34M-21 17l42-34M-21-17h42v34h-42z"/><circle r="7"/><path d="M0-27v54M-28 0h56" stroke-dasharray="2 4"/></g>
+  <g transform="translate(305 473)"><path d="M-19-20h38v40h-38zM-12-12h24M-12-4h18M-12 4h24M-12 12h12"/><circle cx="23" cy="-20" r="3"/></g>
+  <g transform="translate(50 621)"><path d="M-22 18h44M-16 18V0h32v18M-12 0v-12h24V0M-8-12l8-12 8 12M-8 7h16"/></g>
+  <g transform="translate(176 648)"><path d="M-22 0c8-18 16-18 22 0s14 18 22 0M-22 11c8-18 16-18 22 0s14 18 22 0"/><path d="M-25-22h50M-25 22h50" stroke-dasharray="3 4"/></g>
+  <g transform="translate(294 679)"><path d="M0-24l6 11 13-5-5 13 11 5-11 6 5 13-13-5-6 11-6-11-13 5 5-13-11-6 11-5-5-13 13 5z"/><circle r="7"/></g>
+  <g transform="translate(113 746)"><path d="M-20 14C-10-19 10-19 20 14M-14 7h28M-8-6h16M0-20v40"/><circle r="27" stroke-dasharray="2 5"/></g>
+  <g transform="translate(246 766)"><path d="M-22 16l11-32 11 21 9-13 13 24zM-24 22h48"/><circle cx="-11" cy="-16" r="2" fill="#8aa3c2"/><circle cx="9" cy="-8" r="2" fill="#8aa3c2"/></g>
+ </g>
+ <g fill="#91a8c4" opacity=".38" stroke="none" style="font:italic 11px Georgia,serif">
+  <text x="25" y="89">∑x²</text><text x="204" y="132">F = ma</text><text x="291" y="270">πr²</text>
+  <text x="29" y="390">a²+b²</text><text x="270" y="425">∫ f(x)</text><text x="148" y="572">H₂O</text>
+  <text x="216" y="720">E = mc²</text><text x="28" y="790">Δx / Δt</text>
+ </g>
+ <g fill="none" stroke="#8aa3c2" stroke-width=".85" opacity=".54">
+  <g transform="translate(-8 38)"><circle r="31"/><circle r="20" stroke-dasharray="2 4"/><path d="M-37 0h74M0-37v74M-26-26l52 52M26-26l-52 52"/></g>
+  <g transform="translate(365 35)"><path d="M-20 0h40M0-20v40M-14-14l28 28M14-14l-28 28"/><circle r="25"/><circle r="5"/></g>
+  <g transform="translate(14 185)"><path d="M-22 15h44M-18 15V-9h36v24M-11-9v-9h22v9M-7-18l7-10 7 10"/><circle r="30" stroke-dasharray="3 5"/></g>
+  <g transform="translate(365 286)"><path d="M-24-12l24-14 24 14v27H-24zM-24-12L0 2l24-14M0 2v13"/><circle r="34" stroke-dasharray="2 5"/></g>
+  <g transform="translate(4 365)"><path d="M-20 16h40M-15 16V-4h30v20M-9-4v-12h18v12M-6-16l6-9 6 9"/></g>
+  <g transform="translate(370 435)"><path d="M-26 0h52M-18-13h36M-18 13h36M0-25v50"/><circle r="20"/><circle r="8"/></g>
+  <g transform="translate(4 563)"><path d="M-25 17l13-34 12 22 9-13 16 25zM-27 23h54"/><circle cx="-12" cy="-17" r="2" fill="#8aa3c2"/></g>
+  <g transform="translate(368 745)"><path d="M0-29l7 14 16-6-6 16 14 7-14 7 6 16-16-6-7 14-7-14-16 6 6-16-14-7 14-7-6-16 16 6z"/><circle r="8"/></g>
+  <g transform="translate(183 803)"><path d="M-31 16h62M-23 16C-12-18 12-18 23 16M-16 7h32M-9-5h18M0-20v40"/><circle r="34" stroke-dasharray="2 5"/></g>
+  <path d="M28 54h39m-19-18v36m-13-13 26-26m0 26L35 36" stroke-dasharray="3 3"/>
+  <path d="M336 548h25m-13-13v26m-9-9 18-18m0 18-18-18"/>
+ </g>
+ <g fill="#91a8c4" opacity=".4" stroke="none" style="font:italic 10px Georgia,serif">
+  <text x="5" y="275">v = d/t</text><text x="326" y="345">∮B·dl</text>
+  <text x="8" y="482">Σ F</text><text x="320" y="625">x² + y²</text>
+  <text x="16" y="735">∫dx</text><text x="312" y="790">Ω / R</text>
+ </g>
+</svg>
+<header>
+ <input autocomplete="off" autocorrect="off" spellcheck="false" id="q" type="search" placeholder="Tìm kiếm">
+ <div class="dots">
+  <button id="reload" style="background:#f0689a" aria-label="Tải lại trang"></button>
+  <button id="load" style="background:#4f9cf5" aria-label="Tải dữ liệu về"></button>
+  <button id="send" style="background:#38c07f" aria-label="Gửi chỗ đã sửa lên bảng"></button>
+ </div>
+</header>
+<main>
+ <div class="card" id="card"></div>
+ <div class="info" id="info" aria-live="polite"></div>
+</main>
+<div id="msg" class="status" role="status"></div>
+<footer><button class="next" id="next">Xem nước khác</button></footer>
+<dialog id="dlg"></dialog>
+<script>
+// Đăng nhập Google giống chitieu.html
+const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
+const SHEET_ID='1xoXo-tjHSJJiepFWONJ16shUSbqtbXl7LOWu40Hsnso',GID=0;
+let token=null,het=0;
+function dangNhap(){
+ if(token&&Date.now()<het)return Promise.resolve();
+ if(!window.google?.accounts?.oauth2)return Promise.reject(new Error('Google chưa sẵn sàng, thử lại sau vài giây.'));
+ return new Promise((ok,loi)=>google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly',
+  callback:r=>{if(r.error)return loi(new Error('Google không cấp quyền: '+r.error));token=r.access_token;het=Date.now()+(r.expires_in-60)*1000;ok()},
+  error_callback:()=>loi(new Error('Chưa đăng nhập được Google.'))}).requestAccessToken());
+}
+async function api(duoi,body){
+ const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID+duoi,{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+ const j=await r.json();
+ if(!r.ok){if(r.status===401)token=null;throw new Error(j.error?.message||'Lỗi '+r.status)}
+ return j;
+}
+// Ảnh chèn trong ô: xuất bảng ra .xlsx qua Drive rồi đọc ảnh theo dòng
+async function layAnhTuBang(tenTab,cotAnh){
+ const r=await fetch('https://www.googleapis.com/drive/v3/files/'+SHEET_ID+'/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',{headers:{Authorization:'Bearer '+token}});
+ if(!r.ok)throw new Error('Không xuất được bảng để lấy ảnh ('+r.status+').');
+ return docAnh(await JSZip.loadAsync(await r.arrayBuffer()),tenTab,cotAnh);
+}
+async function docAnh(zip,tenTab,cotAnh){
+ const doc=async p=>zip.file(p)?zip.file(p).async('string'):'';
+ const giai=t=>t.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+ const the=(x,ten)=>[...x.matchAll(new RegExp('<(?:\\w+:)?'+ten+'(?=[\\s/>])([^>]*?)(?:/>|>([\\s\\S]*?)</(?:\\w+:)?'+ten+'>)','g'))].map(m=>({a:m[1],b:m[2]||''}));
+ const tt=(a,k)=>giai(a.match(new RegExp('(?:^|\\s)'+k+'="([^"]*)"'))?.[1]??'');
+ const noi=(goc,dich)=>{if(dich[0]==='/')return dich.slice(1);const p=goc.split('/').slice(0,-1);for(const s of dich.split('/'))s==='..'?p.pop():p.push(s);return p.join('/')};
+ const rels=async p=>{const x=await doc(p.replace(/([^/]+)$/,'_rels/$1.rels'));return Object.fromEntries(the(x,'Relationship').map(e=>[tt(e.a,'Id'),noi(p,tt(e.a,'Target'))]))};
+ const wb='xl/workbook.xml',s=the(await doc(wb),'sheet').find(e=>tt(e.a,'name')===tenTab);
+ if(!s)return{};
+ const sheet=(await rels(wb))[tt(s.a,'r:id')],relS=await rels(sheet),kq={};
+ // cách 1: ảnh dạng hình vẽ, neo theo dòng và cột
+ for(const dr of Object.values(relS).filter(p=>/drawings\/drawing\d+\.xml$/.test(p))){
+  const x=await doc(dr),relD=await rels(dr);
+  for(const n of [...the(x,'oneCellAnchor'),...the(x,'twoCellAnchor')]){
+   const f=the(n.b,'from')[0]?.b,id=n.b.match(/r:embed="([^"]+)"/)?.[1];
+   if(f&&id&&+the(f,'col')[0].b===cotAnh)kq[+the(f,'row')[0].b]=relD[id];
+  }
+ }
+ // cách 2: ảnh "trong ô" (rich value)
+ const meta=await doc('xl/metadata.xml');
+ if(meta){
+  const vm=the(the(meta,'valueMetadata')[0]?.b||'','bk').map(b=>+tt(the(b.b,'rc')[0].a,'v'));
+  const fm=the(the(meta,'futureMetadata')[0]?.b||'','bk').map(b=>+tt(the(b.b,'rvb')[0].a,'i'));
+  const rv=the(await doc('xl/richData/rdrichvalue.xml'),'rv').map(e=>+the(e.b,'v')[0].b);
+  const rp='xl/richData/richValueRel.xml',ds=the(await doc(rp),'rel').map(e=>tt(e.a,'r:id')),relR=await rels(rp);
+  for(const c of the(await doc(sheet),'c')){
+   const o=tt(c.a,'r').match(/^([A-Z])(\d+)$/),m=tt(c.a,'vm');
+   if(o&&m&&o[1].charCodeAt(0)-65===cotAnh){const p=relR[ds[rv[fm[vm[m-1]]]]];if(p)kq[o[2]-1]=p}
+  }
+ }
+ for(const k in kq){
+  const duoi=kq[k].split('.').pop().toLowerCase();
+  kq[k]='data:image/'+(duoi==='jpg'?'jpeg':duoi)+';base64,'+await zip.file(kq[k]).async('base64');
+ }
+ return kq;
+}
+// Lưu ảnh trên máy để mở lại vẫn thấy
+function kho(che,viec){
+ return new Promise((ok,loi)=>{
+  const m=indexedDB.open('dialy',1);
+  m.onupgradeneeded=()=>m.result.createObjectStore('kv');
+  m.onerror=()=>loi(m.error);
+  m.onsuccess=()=>{const q=viec(m.result.transaction('kv',che).objectStore('kv'));q.onsuccess=()=>ok(q.result);q.onerror=()=>loi(q.error)};
+ });
+}
+
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=t=>String(t??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+const khongDau=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const cotChu=i=>(i>=26?cotChu(Math.floor(i/26)-1):'')+String.fromCharCode(65+i%26);
+let luu=get('dl-data',{cot:{},ds:[]}),pending=get('dl-sua',{}),anhMay={},pool=[],cur,moKhoa=false,daTai=false,henAn;
+const msg=(t,loai='')=>{clearTimeout(henAn);$('msg').textContent=t;$('msg').className='status '+loai;if(t&&!t.endsWith('...'))henAn=setTimeout(()=>$('msg').textContent='',3000)};
+const o=(p,i)=>pending[p.stt]?.[i]??p.o[i]??'';
+
+// Dòng tiêu đề là dòng có ô STT và ô Tên quốc gia
+async function docBang(){
+ const info=await api('?fields=sheets(properties(sheetId,title))');
+ const sh=info.sheets.find(x=>x.properties.sheetId===GID)||info.sheets[0];
+ const ten=sh.properties.title,tab="'"+ten.replace(/'/g,"''")+"'";
+ const v=(await api('/values/'+encodeURIComponent(tab))).values||[];
+ const chuan=t=>khongDau(String(t??'').replace(/\s+/g,' ').trim());
+ const dau=v.findIndex(d=>d.some(x=>chuan(x)==='stt')&&d.some(x=>chuan(x)==='ten quoc gia'));
+ if(dau<0)throw new Error('Không thấy dòng tiêu đề có STT và Tên quốc gia.');
+ const nhan=Array.from(v[dau],x=>String(x??'').replace(/\s+/g,' ').trim());
+ const tim=t=>nhan.findIndex(x=>chuan(x)===t);
+ return{ten,tab,v,dau,cot:{stt:tim('stt'),ten:tim('ten quoc gia'),co:tim('quoc ky'),kv:tim('khu vuc'),nhan}};
+}
+async function taiVe(){
+ const{ten,v,dau,cot}=await docBang();
+ let kv='';
+ const ds=[];
+ v.forEach((d,r)=>{
+  if(r<=dau)return;
+  if(d[cot.kv])kv=d[cot.kv]; // ô Khu vực gộp: lấy giá trị dòng đầu nhóm
+  if(d[cot.stt]&&d[cot.ten])ds.push({stt:String(d[cot.stt]),dong:r,kv,o:d});
+ });
+ const stt=cur?.stt;
+ luu={cot,ds};put('dl-data',luu);cur=ds.find(p=>p.stt===stt);loc();daTai=true;
+ msg('Đang tải ảnh...');
+ try{
+  const theoDong=await layAnhTuBang(ten,cot.co),moi={};
+  ds.forEach(p=>{if(theoDong[p.dong])moi[p.stt]=theoDong[p.dong]});
+  anhMay=moi;await kho('readwrite',x=>x.put(moi,'anh')).catch(()=>{});
+  if(cur)anh(cur);
+  msg('Đã tải '+ds.length+' nước, '+Object.keys(moi).length+' quốc kỳ.','ok');
+ }catch(e){msg('Đã tải chữ, chưa tải được ảnh: '+e.message,'error')}
+}
+function anh(p){
+ $('card').textContent='🌏';
+ if(!anhMay[p.stt])return;
+ const img=new Image();img.alt='Quốc kỳ '+o(p,luu.cot.ten);img.src=anhMay[p.stt];$('card').replaceChildren(img);
+}
+function loc(){
+ const q=khongDau($('q').value.trim());
+ pool=luu.ds.filter(p=>khongDau(p.kv+' '+p.o.map((_,i)=>o(p,i)).join(' ')).includes(q));
+ // ưu tiên nước có tên khớp từ khóa
+ const khop=q&&pool.find(p=>khongDau(o(p,luu.cot.ten)).startsWith(q));
+ show(khop||(pool.includes(cur)?cur:pool[0]));
+}
+function show(p){
+ cur=p;
+ if(!p){$('card').textContent='🌏';$('info').innerHTML='<p>'+(luu.ds.length?'Không tìm thấy.':'Bấm nút xanh dương để tải dữ liệu.')+'</p>';return}
+ const{cot}=luu,sua=i=>`data-k="${i}" contenteditable="${moKhoa}" spellcheck="false"`;
+ const oTin=cot.nhan.map((n,i)=>{
+  if(!n||[cot.stt,cot.ten,cot.co,cot.kv].includes(i))return'';
+  const val=o(p,i);
+  return `<div class="${String(val).length>18?'dai':''}"><small>${esc(n)}</small><span ${sua(i)}>${esc(val)}</span></div>`;
+ }).join('');
+ anh(p);
+ $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(p.kv)}</div><div class="tt">${oTin}</div>`;
+ $('info').scrollTop=0;
+ $('lock').onclick=()=>{document.activeElement?.blur();moKhoa=!moKhoa;show(cur)};
+}
+function hoi(tieuDe,noiDung,khong,co,lop=''){
+ return new Promise(xong=>{
+  const d=$('dlg');let kq=false;
+  d.innerHTML=`<section class="details-panel"><div class="details-head"><h2>${tieuDe}</h2><button class="details-close" id="x" type="button" aria-label="Đóng">×</button></div><p class="confirm-message">${noiDung}</p><div class="confirm-actions"><button id="no" type="button">${khong}</button><button class="confirm-yes ${lop}" id="yes" type="button">${co}</button></div></section>`;
+  $('x').onclick=$('no').onclick=()=>d.close();$('yes').onclick=()=>{kq=true;d.close()};
+  d.onclose=()=>xong(kq);d.showModal();
+ });
+}
+
+async function load(){
+ if(Object.keys(pending).length&&!await hoi('Tải dữ liệu','Có bản sửa chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản sửa đó. Bạn muốn tiếp tục không?','Hủy','Tiếp tục'))return;
+ try{
+  await dangNhap();msg('Đang tải...');
+  const truoc=pending;pending={};
+  try{await taiVe()}catch(e){pending=truoc;throw e}
+  put('dl-sua',pending);
+ }catch(e){msg('Chưa tải được. '+e.message,'error')}
+}
+async function send(){
+ const n=Object.keys(pending).length;
+ if(!daTai)return msg('Hãy bấm nút xanh dương tải dữ liệu trước khi ghi.');
+ if(!n)return msg('Chưa có gì để ghi.');
+ if(!await hoi('Xác nhận ghi dữ liệu','Bạn có chắc muốn ghi '+n+' nước đã sửa lên Google Sheet không?','Hủy','Ghi lên Google Sheet','upload-yes'))return;
+ try{
+  await dangNhap();msg('Đang ghi...');
+  const{tab,v,dau,cot}=await docBang(),data=[];
+  for(const[stt,doi]of Object.entries(pending)){
+   const r=v.findIndex((d,i)=>i>dau&&String(d[cot.stt])===stt);
+   if(r<0)throw new Error('Không thấy STT '+stt+'.');
+   for(const[i,val]of Object.entries(doi)){
+    if(cot.nhan[i]!==luu.cot.nhan[i])throw new Error('Cột trong bảng đã đổi, hãy tải lại dữ liệu.');
+    data.push({range:tab+'!'+cotChu(+i)+(r+1),values:[[/^[=+@]/.test(val)?"'"+val:val]]});
+   }
+  }
+  await api('/values:batchUpdate',{valueInputOption:'USER_ENTERED',data});
+  pending={};put('dl-sua',pending);await taiVe();msg('Đã ghi lên Google Sheet.','ok');
+ }catch(e){msg('Chưa ghi được. '+e.message,'error')}
+}
+$('q').oninput=loc;
+$('next').onclick=()=>{const k=pool.filter(p=>p!==cur);if(k.length)show(k[Math.floor(Math.random()*k.length)])};
+$('reload').onclick=async()=>{if(!await hoi('Tải lại trang','Bạn có muốn tải lại trang Địa lý không?','Ở lại','Tải lại'))return;const u=new URL(location.href);u.searchParams.set('refresh',Date.now());location.replace(u.href)};
+$('load').onclick=load;$('send').onclick=send;
+$('info').addEventListener('input',e=>{
+ const i=e.target.dataset.k;if(!moKhoa||!i)return;
+ const val=e.target.innerText.trim(),doi={...pending[cur.stt]};
+ if(val===String(cur.o[i]??''))delete doi[i];else doi[i]=val;
+ if(Object.keys(doi).length)pending[cur.stt]=doi;else delete pending[cur.stt];
+ put('dl-sua',pending);
+});
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+// thu gọn ảnh khi đang gõ để bàn phím không che chữ
+const laO=t=>t?.closest?.('#q,[contenteditable=true]');
+document.addEventListener('focusin',e=>{if(laO(e.target))document.body.classList.add('go')});
+document.addEventListener('focusout',e=>{if(!laO(e.relatedTarget))document.body.classList.remove('go')});
+// khóa phóng to, thu nhỏ
+for(const t of ['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+loc();
+kho('readonly',x=>x.get('anh')).then(a=>{if(a){anhMay=a;if(cur)anh(cur)}}).catch(()=>{});
+</script>
+</body>
+</html>

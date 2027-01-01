@@ -313,7 +313,7 @@ function show(p){
  if(!p){$('card').textContent='🌏';$('info').innerHTML='<p>'+(luu.ds.length?'Không tìm thấy.':'Bấm nút xanh dương để tải dữ liệu.')+'</p>';return}
  const{cot}=luu,sua=i=>`data-k="${i}" contenteditable="${moKhoa}" spellcheck="false"`;
  const oTin=cot.nhan.map((n,i)=>{
-  if(!n||[cot.stt,cot.ten,cot.co,cot.kv,COT_HINH].includes(i))return'';
+  if(!n||[cot.stt,cot.ten,cot.co,cot.kv,COT_HINH].includes(i)||khongDau(n).includes('bien gioi'))return'';
   const val=o(p,i);
   return `<div class="${String(val).length>18?'dai':''}"><small>${esc(n)}</small><span ${sua(i)}>${esc(val)}</span></div>`;
  }).join('');

@@ -333,6 +333,12 @@ function taoDsMa(){
  }catch(e){}
  return ds;
 }
+// so tên tiếng Anh: "and" = "&", "Saint" = "St.", bỏ "the"
+const gonAnh=t=>khongDau(String(t)).replace(/\bst\.? /g,'saint ').replace(/&|\b(and|the)\b/g,' ').replace(/[^a-z]/g,'');
+function maAnh(x){
+ const en=new Intl.DisplayNames(['en'],{type:'region'}),k=gonAnh(x);
+ return k&&dsMa.find(([m])=>gonAnh(en.of(m))===k)?.[0];
+}
 function maCua(ten){
  if(nhoMa.has(ten))return nhoMa.get(ten);
  dsMa??=taoDsMa();
@@ -341,7 +347,7 @@ function maCua(ten){
   if(!x?.trim())continue;
   ma=dsMa.find(([,t])=>coDau(t)===coDau(x))?.[0]||TEN_KHAC[gon(x)]||dsMa.find(([,t])=>gon(t)===gon(x))?.[0]
    ||Object.keys(PHIEN_AM).find(m=>PHIEN_AM[m].split('|').some(t=>sat(t)===sat(x)))
-   ||TEN_KHAC[gon(x).replace(/^(cong hoa|vuong quoc) /,'')]||dsMa.find(([,t])=>sat(t)===sat(x))?.[0]||'';
+   ||TEN_KHAC[gon(x).replace(/^(cong hoa|vuong quoc) /,'')]||dsMa.find(([,t])=>sat(t)===sat(x))?.[0]||maAnh(x)||'';
   if(ma)break;
  }
  nhoMa.set(ten,ma);return ma;

@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1a1a1a">
@@ -73,6 +73,23 @@ header input{flex:0 1 170px;margin-right:auto}
 footer{margin-bottom:9vh}
 .status{min-height:16px;font-size:11px;line-height:16px;color:#bbb;text-align:center;position:relative}
 .status.error{color:#ff8585}.status.ok{color:#5ed28f}
+*{touch-action:manipulation}
+dialog .details-panel .details-close{width:30px;height:30px;flex:none;padding:0;display:grid;place-items:center}
+dialog .confirm-actions button{padding:0 14px}
+header input{font-size:13px;padding:0 10px}
+#kb{display:none;position:relative;width:100%;max-width:390px;margin:0 auto;user-select:none;-webkit-user-select:none}
+#kb div{display:flex;justify-content:center;gap:4px;margin-top:6px}
+#kb button{flex:1;min-width:0;height:40px;border:1px solid #2e5378;border-radius:9px;background:#172a40;color:#fff;font:18px -apple-system,sans-serif}
+#kb button:active{background:#2a3d57}
+#kb .phu{flex:1.5;background:#222;border-color:#3a4450;font-size:15px}
+#kb .bat{background:#ececec;color:#111}
+#kb .cach{flex:4;font-size:14px}
+#kb .done{flex:1.8;background:#2a3d57;border-color:#4a80c4;font-size:15px;font-weight:700}
+body.go #kb{display:block}
+body.go footer,body.go #msg{display:none}
+body.go .card{height:20%}
+.card{position:relative}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -130,7 +147,7 @@ footer{margin-bottom:9vh}
  </g>
 </svg>
 <header>
- <input id="q" type="search" placeholder="Tìm tên cây, công dụng...">
+ <input inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" id="q" type="search" placeholder="Tìm cây, công dụng">
  <div class="dots">
   <button id="reload" style="background:#f0689a" aria-label="Tải lại trang"></button>
   <button id="load" style="background:#4f9cf5" aria-label="Tải dữ liệu về"></button>
@@ -143,6 +160,7 @@ footer{margin-bottom:9vh}
 </main>
 <div id="msg" class="status" role="status"></div>
 <footer><button class="next" id="next">Xem cây khác</button></footer>
+<div id="kb"></div>
 <dialog id="dlg"></dialog>
 <script>
 // Đăng nhập Google giống chitieu.html
@@ -259,11 +277,11 @@ function ghiNhap(k,val){
 function show(p){
  cur=p;
  if(!p){$('card').textContent='🌿';$('info').innerHTML='<p>Không tìm thấy cây nào. Thử từ khóa khác.</p>';return}
- const v=view(p),o=k=>`data-k="${k}" contenteditable="${moKhoa}"`;
+ const v=view(p),o=k=>`data-k="${k}" contenteditable="${moKhoa}" inputmode="none" spellcheck="false"`;
  anh(p);
  $('info').innerHTML=`<div class="name"><h1 ${o('ten')}>${esc(v.ten)}</h1><button class="lock${moKhoa?' on':''}" id="lock" aria-pressed="${moKhoa}">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci" ${o('khoahoc')}>${esc(v.khoahoc)}</div><h2>Công dụng</h2><div class="chips"><span ${o('congdung')}>${esc(v.congdung)}</span></div>`;
  $('info').scrollTop=0;
- $('lock').onclick=()=>{moKhoa=!moKhoa;show(cur);msg(moKhoa?'Chạm vào chữ để sửa.':'')};
+ $('lock').onclick=()=>{dongPhim();moKhoa=!moKhoa;show(cur);msg(moKhoa?'Chạm vào chữ để sửa.':'')};
 }
 function hoi(tieuDe,noiDung,khong,co,lop=''){
  return new Promise(xong=>{
@@ -332,6 +350,85 @@ $('reload').onclick=async()=>{if(!await hoi('Tải lại trang','Bạn có muố
 $('load').onclick=load;$('send').onclick=send;
 $('info').addEventListener('input',e=>{const k=e.target.dataset.k;if(moKhoa&&k)ghiNhap(k,e.target.textContent.trim())});
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+// Bộ gõ Telex
+const DAU={s:'\u0301',f:'\u0300',r:'\u0309',x:'\u0303',j:'\u0323'};
+function telex(tu,k){
+ const a=[...tu.normalize('NFC')].map(c=>{const d=c.normalize('NFD');return{g:d[0],m:d.match(/[\u0302\u0306\u031b]/)?.[0]||'',t:d.match(/[\u0300\u0301\u0303\u0309\u0323]/)?.[0]||''}});
+ const p=k.toLowerCase(),la=c=>c.g.toLowerCase(),na=c=>'aeiouy'.includes(la(c));
+ let thanh=a.find(c=>c.t)?.t||'',huy=false,xong=false;
+ const coNA=a.some(na),cuoi=a[a.length-1];
+ if(coNA&&DAU[p]){huy=thanh===DAU[p];thanh=huy?'':DAU[p];xong=!huy}
+ else if(coNA&&p==='z'&&thanh){thanh='';xong=true}
+ else if(p==='d'&&a[0]&&la(a[0])==='d'){const c=a[0];if(c.g==='đ')xong=false;c.g=c.g==='D'?'Đ':'đ';xong=true}
+ else if(p==='d'&&a[0]&&a[0].g.toLowerCase()==='đ'){a[0].g=a[0].g==='Đ'?'D':'d';huy=true}
+ else if('aeo'.includes(p)){const c=[...a].reverse().find(c=>la(c)===p);if(c){if(c.m==='\u0302'){c.m='';huy=true}else{c.m='\u0302';xong=true}}}
+ else if(p==='w'){
+  const i=a.findIndex((c,i)=>la(c)==='u'&&a[i+1]&&la(a[i+1])==='o');
+  const c=[...a].reverse().find(c=>'aou'.includes(la(c)));
+  if(i>=0&&a[i+1].m!=='\u031b'){a[i].m=a[i+1].m='\u031b';xong=true}
+  else if(c){const m=la(c)==='a'?'\u0306':'\u031b';if(c.m===m){c.m='';huy=true}else{c.m=m;xong=true}}
+ }
+ if(!xong)a.push({g:k,m:'',t:''});
+ // đặt dấu thanh đúng nguyên âm
+ a.forEach(c=>c.t='');
+ if(thanh){
+  let v=a.map((c,i)=>na(c)?i:-1).filter(i=>i>=0);
+  if(v.length>1&&v[0]>0&&((la(a[v[0]])==='u'&&la(a[v[0]-1])==='q')||(la(a[v[0]])==='i'&&la(a[v[0]-1])==='g')))v=v.slice(1);
+  const coMu=v.filter(i=>a[i].m);
+  const i=coMu.length?coMu[coMu.length-1]:v[v.length-1]<a.length-1?v[v.length-1]:v.length>2?v[1]:v[0];
+  if(a[i])a[i].t=thanh;
+ }
+ return a.map(c=>(c.g+c.m+c.t).normalize('NFC')).join('');
+}
+// Bàn phím
+let oGo=null,hoa=false,so=false;
+const HANG=()=>so?['1234567890','-/:;()"\'','.,?!=+%']:['qwertyuiop','asdfghjkl','zxcvbnm'];
+function vePhim(){
+ const nut=(k,t=k,c='')=>`<button type="button" class="${c}" data-p="${k.replace(/"/g,'&quot;')}">${t}</button>`;
+ const h=HANG().map(r=>[...r].map(k=>nut(hoa?k.toUpperCase():k)));
+ $('kb').innerHTML=`<div>${h[0].join('')}</div><div>${h[1].join('')}</div><div>${so?'':nut('hoa','⇧','phu'+(hoa?' bat':''))}${h[2].join('')}${nut('xoa','⌫','phu')}</div><div>${nut('so',so?'ABC':'123','phu')}${nut(',')}${nut(' ','Dấu cách','cach')}${nut('.')}${nut('xong','Xong','done')}</div>`;
+}
+function thay(truoc,k){
+ const tu=truoc.match(/\p{L}*$/u)[0];
+ const moi=/^[a-z]$/i.test(k)?telex(tu,k):tu+k;
+ return truoc.slice(0,truoc.length-tu.length)+moi;
+}
+function go(k){
+ const sua=t=>k==='xoa'?[...t].slice(0,-1).join(''):thay(t,k);
+ if(oGo.tagName==='INPUT'){
+  const s=oGo.selectionStart,e=oGo.selectionEnd,v=oGo.value;
+  const dau=k==='xoa'&&s!==e?v.slice(0,s):sua(v.slice(0,s));
+  oGo.value=dau+v.slice(e);oGo.setSelectionRange(dau.length,dau.length);
+ }else{
+  const sel=getSelection();
+  let r=sel.rangeCount?sel.getRangeAt(0):null;
+  if(!r||!oGo.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(oGo);r.collapse(false)}
+  const truocR=document.createRange();truocR.selectNodeContents(oGo);truocR.setEnd(r.startContainer,r.startOffset);
+  const sauR=document.createRange();sauR.selectNodeContents(oGo);sauR.setStart(r.endContainer,r.endOffset);
+  const t=truocR.toString(),dau=k==='xoa'&&!r.collapsed?t:sua(t);
+  oGo.textContent=dau+sauR.toString();
+  if(oGo.firstChild)sel.collapse(oGo.firstChild,dau.length);
+ }
+ oGo.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function moPhim(o){oGo=o;vePhim();document.body.classList.add('go')}
+function dongPhim(){if(!oGo)return;oGo.blur();oGo=null;document.body.classList.remove('go')}
+const laO=t=>t.closest?.('#q,[contenteditable=true]');
+document.addEventListener('focusin',e=>{const o=laO(e.target);if(o)moPhim(o)});
+document.addEventListener('pointerdown',e=>{if(oGo&&!laO(e.target)&&!e.target.closest('#kb,#info'))dongPhim()});
+$('kb').addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ const b=e.target.closest('[data-p]');if(!b||!oGo)return;
+ const k=b.dataset.p;
+ if(k==='xong')return dongPhim();
+ if(k==='hoa'){hoa=!hoa;return vePhim()}
+ if(k==='so'){so=!so;return vePhim()}
+ go(k);
+ if(hoa){hoa=false;vePhim()}
+});
+// khóa phóng to, thu nhỏ
+for(const t of ['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 filter();
 kho('readonly',s=>s.get('anh')).then(a=>{if(a){anhMay=a;if(cur)anh(cur)}}).catch(()=>{});
 </script>

@@ -87,7 +87,7 @@ body.go .card{height:20%}
 .tt div{border:1px solid #3a4450;border-radius:11px;background:#222;padding:7px;min-width:0;overflow-wrap:anywhere}
 .tt .dai{grid-column:1/-1}
 .tt small{display:block;color:#4fc4b0;font-size:11px;margin-bottom:3px}
-.tt span{display:block;font-size:14px;min-height:18px;white-space:pre-line}
+.tt span{display:block;font-size:14px;min-height:18px;white-space:pre;overflow:hidden}
 .slides{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .slides::-webkit-scrollbar{display:none}
 .slide{position:relative;flex:0 0 100%;height:100%;display:grid;place-items:center;scroll-snap-align:start}
@@ -375,6 +375,15 @@ function veAnh(p){
  const trang=document.createElement('div');trang.className='slide';trang.append(hinh);khung.append(trang);
  $('card').replaceChildren(khung);
 }
+// Số liệu dài quá thì thu nhỏ chữ, tiêu đề ô giữ nguyên
+function vuaO(){
+ for(const x of document.querySelectorAll('.tt span')){
+  let co=14;x.style.fontSize=co+'px';x.style.whiteSpace='pre';
+  while(x.scrollWidth>x.clientWidth&&co>9)x.style.fontSize=(co-=.5)+'px';
+  if(x.scrollWidth>x.clientWidth)x.style.whiteSpace='pre-wrap'; // quá dài: xuống dòng để không mất chữ
+ }
+}
+addEventListener('resize',vuaO);
 // Tên nước luôn nằm 1 dòng, dài quá thì thu nhỏ chữ
 function vuaDong(){
  const h=document.querySelector('.name h1');if(!h)return;
@@ -426,7 +435,7 @@ function show(p){
  if(!coCho)oTin+=oCo;
  anh(p);
  $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(p.kv)}</div><div class="tt">${oTin}</div>`;
- vuaDong();
+ vuaDong();vuaO();
  daXem.add(p.stt);put('dl-daxem',[...daXem]);
  if(lichSu[viTri]!==p.stt){lichSu.length=viTri+1;lichSu.push(p.stt);viTri++}
  $('back').disabled=viTri<1;

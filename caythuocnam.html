@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#1a1a1a">
 <link rel="apple-touch-icon" href="logo.png?v=5">
 <title>Cây thuốc nam</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -36,6 +37,11 @@ dialog{margin:auto;width:min(92vw,360px);max-height:76vh;padding:12px;border:1px
 dialog::backdrop{background:#0009}
 dialog button{display:block;width:100%;text-align:left;padding:11px;margin-bottom:6px;border:1px solid #2e5378;border-radius:11px;background:#172a40;color:#fff;font-size:15px}
 button:focus-visible,select:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
+.bar{display:flex;gap:8px;position:relative;width:100%;max-width:390px;margin:0 auto}
+input,textarea{width:100%;border:1.5px solid #2e5378;border-radius:12px;background:#172a40;color:#fff;font:16px -apple-system,sans-serif;padding:7px 12px}
+.bar button,.edit{border:1px solid #3a4450;border-radius:12px;background:#222;color:#fff;padding:0 13px;font-size:14px}
+.edit{padding:8px 16px;margin-top:10px}
+dialog label{display:block;font-size:13px;color:#4fc4b0;margin-bottom:8px}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -95,11 +101,12 @@ button:focus-visible,select:focus-visible{outline:2px solid #6ab0f3;outline-offs
 <header>
  <select id="group" aria-label="Nhóm công dụng"></select>
  <div class="dots">
-  <button id="home" style="background:#f0689a" aria-label="Về trang chính" title="Về trang chính"></button>
-  <button id="list" style="background:#4f9cf5" aria-label="Danh sách cây" title="Danh sách cây"></button>
-  <button id="wiki" style="background:#38c07f" aria-label="Xem trên Wikipedia" title="Xem trên Wikipedia"></button>
+  <button id="reload" style="background:#f0689a" aria-label="Tải lại trang"></button>
+  <button id="load" style="background:#4f9cf5" aria-label="Tải dữ liệu về"></button>
+  <button id="send" style="background:#38c07f" aria-label="Gửi chỗ đã sửa lên bảng"></button>
  </div>
 </header>
+<div class="bar"><button id="home" aria-label="Về trang chính">‹</button><input id="q" type="search" placeholder="Tìm tên cây, công dụng..."></div>
 <main>
  <div class="card" id="card"></div>
  <div class="info" id="info" aria-live="polite"></div>
@@ -107,36 +114,110 @@ button:focus-visible,select:focus-visible{outline:2px solid #6ab0f3;outline-offs
 <footer><button class="next" id="next">Xem cây khác</button></footer>
 <dialog id="dlg"></dialog>
 <script>
-const PLANTS=[{"n":"Gừng","s":"Zingiber officinale Roscoe","b":"Thân rễ","c":["Ấm bụng","Đỡ buồn nôn","Đầy bụng","Cảm lạnh","Ho"],"l":"Tên khoa học cần đối chiếu với mẫu cây thực tế.","w":"Zingiber officinale"},{"n":"Nghệ","s":"Curcuma longa L.","b":"Thân rễ","c":["Tiêu hóa","Dạ dày","Mờ sẹo"],"l":"Không xem thông tin truyền thống là hướng dẫn điều trị.","w":"Curcuma longa"},{"n":"Tía tô","s":"Perilla frutescens (L.) Britton","b":"Lá, phần trên mặt đất","c":["Cảm lạnh","Ho","Đầy bụng","Dị ứng cua cá"],"l":"Tên khoa học có thể khác theo giống/nguồn phân loại.","w":"Perilla frutescens"},{"n":"Rau má","s":"Centella asiatica (L.) Urb.","b":"Phần trên mặt đất","c":["Thanh nhiệt","Giải độc","Lợi tiểu","Lành da"],"l":"Không tự dùng thay thuốc hoặc trì hoãn khám bệnh.","w":"Centella asiatica"},{"n":"Sả","s":"Cymbopogon citratus (DC.) Stapf","b":"Lá, bẹ/thân giả","c":["Giải cảm","Xông hơi","Tiêu hóa","Đầy bụng"],"l":"Tinh dầu đậm đặc khác với cách dùng làm thực phẩm.","w":"Cymbopogon citratus"},{"n":"Lá lốt","s":"Piper sarmentosum Roxb.","b":"Lá","c":["Đau nhức xương khớp","Mồ hôi tay chân","Đầy bụng"],"l":"Cần nhận diện đúng loài trước khi thu hái.","w":"Piper sarmentosum"},{"n":"Diếp cá","s":"Houttuynia cordata Thunb.","b":"Phần trên mặt đất","c":["Thanh nhiệt","Lợi tiểu","Mụn nhọt","Trĩ"],"l":"Rửa sạch kỹ nếu dùng làm rau sống.","w":"Houttuynia cordata"},{"n":"Trầu không","s":"Piper betle L.","b":"Lá","c":["Dùng ngoài","Sát khuẩn","Ngứa","Viêm da"],"l":"Không tự pha chế hoặc uống chế phẩm đậm đặc.","w":"Piper betle"},{"n":"Ngải cứu","s":"Artemisia argyi H.Lév. & Vaniot","b":"Lá, phần trên mặt đất","c":["Điều hòa kinh nguyệt","Đau bụng kinh","Nhức do lạnh"],"l":"Cần xác định đúng loài; phụ nữ mang thai nên hỏi nhân viên y tế trước khi dùng dạng thuốc.","w":"Artemisia argyi"},{"n":"Đinh lăng","s":"Polyscias fruticosa (L.) Harms","b":"Lá, rễ","c":["Bồi bổ","Đỡ mệt mỏi","Lợi sữa"],"l":"Bộ phận dùng và cách chế biến cần theo nguồn chuyên môn.","w":"Polyscias fruticosa"},{"n":"Mã đề","s":"Plantago asiatica L.","b":"Lá, hạt","c":["Lợi tiểu","Thanh nhiệt","Ho có đờm"],"l":"Không tự dùng để xử lý triệu chứng kéo dài hoặc nặng.","w":"Plantago asiatica"},{"n":"Bạc hà","s":"Mentha × piperita L.","b":"Lá","c":["Cảm nóng","Nghẹt mũi","Đau họng","Đầy bụng"],"l":"Tinh dầu bạc hà cô đặc không tương đương lá dùng làm thực phẩm.","w":"Peppermint"},{"n":"Nha đam","s":"Aloe vera (L.) Burm.f.","b":"Gel lá; phần lá cần phân biệt rõ","c":["Dịu da (bôi ngoài)","Bỏng nhẹ","Cháy nắng"],"l":"Nhựa vàng/latex của lá khác với gel; không tự uống hoặc tự chế thuốc.","w":"Aloe vera"},{"n":"Sen","s":"Nelumbo nucifera Gaertn.","b":"Hạt, lá, hoa và các bộ phận khác","c":["An thần","Dễ ngủ","Bồi bổ","Tiêu chảy"],"l":"Mỗi bộ phận có cách dùng khác nhau; ghi rõ bộ phận khi tra cứu.","w":"Nelumbo nucifera"},{"n":"Chè xanh","s":"Camellia sinensis (L.) Kuntze","b":"Lá","c":["Tỉnh táo","Chống oxy hóa","Rửa ngoài da"],"l":"Đồ uống có caffeine có thể không phù hợp với một số người hoặc thời điểm.","w":"Camellia sinensis"},{"n":"Kim ngân","s":"Lonicera japonica Thunb.","b":"Hoa/nụ, cành lá tùy tài liệu","c":["Thanh nhiệt","Mụn nhọt","Rôm sảy","Viêm họng"],"l":"Không tự dùng thay thuốc điều trị.","w":"Lonicera japonica"},{"n":"Rau sam","s":"Portulaca oleracea L.","b":"Phần trên mặt đất","c":["Thanh nhiệt","Giải độc","Đi lỵ","Mụn nhọt"],"l":"Nhận diện đúng cây, rửa sạch trước khi ăn.","w":"Portulaca oleracea"},{"n":"Cỏ nhọ nồi","s":"Eclipta prostrata (L.) L.","b":"Phần trên mặt đất","c":["Cầm máu","Thanh nhiệt"],"l":"Công dụng dân gian không đồng nghĩa hiệu quả điều trị đã được chứng minh.","w":"Eclipta prostrata"},{"n":"Hương nhu tía","s":"Ocimum tenuiflorum L.","b":"Lá, phần trên mặt đất","c":["Giải cảm","Ra mồ hôi","Gội đầu"],"l":"Đối chiếu tên khoa học và đặc điểm nhận dạng trước khi dùng.","w":"Ocimum tenuiflorum"},{"n":"Quế","s":"Cinnamomum cassia (L.) J.Presl","b":"Vỏ thân","c":["Ấm người","Đau bụng","Tiêu chảy do lạnh"],"l":"Không dùng lượng lớn hoặc chế phẩm đậm đặc nếu chưa hỏi chuyên môn.","w":"Cinnamomum cassia"},{"n":"Húng chanh","s":"Coleus amboinicus Lour.","b":"Lá","c":["Ho","Đờm","Đau họng","Cảm cúm"],"l":"Tên phân loại có thể được ghi là Plectranthus amboinicus trong một số nguồn.","w":"Coleus amboinicus"},{"n":"Kinh giới","s":"Elsholtzia ciliata (Thunb.) Hyl.","b":"Phần trên mặt đất","c":["Giải cảm","Mẩn ngứa","Dị ứng da"],"l":"Không dùng thông tin dân gian thay cho tư vấn y tế.","w":"Elsholtzia ciliata"},{"n":"Cúc hoa","s":"Chrysanthemum × morifolium (Ramat.) Hemsl.","b":"Cụm hoa","c":["Thanh nhiệt","Đau đầu","Mỏi mắt"],"l":"Kiểm tra dị ứng với các cây họ Cúc.","w":"Chrysanthemum × morifolium"},{"n":"Lạc tiên","s":"Passiflora foetida L.","b":"Phần trên mặt đất","c":["An thần","Giấc ngủ"],"l":"Cần đối chiếu đúng loài; không tự phối hợp với thuốc an thần.","w":"Passiflora foetida"},{"n":"Sắn dây","s":"Pueraria montana var. lobata (Willd.) Maesen & S.M.Almeida ex Sanjappa & Predeep","b":"Rễ củ","c":["Giải nhiệt","Giải khát"],"l":"Phân biệt bột sắn dây nguyên chất với sản phẩm pha trộn.","w":"Pueraria montana"},{"n":"Atisô","s":"Cynara cardunculus L. (nhóm atisô trồng)","b":"Cụm hoa, lá tùy sản phẩm","c":["Gan mật","Lợi tiểu","Tiêu hóa"],"l":"Không suy diễn công dụng của sản phẩm từ riêng tên cây.","w":"Artichoke"}];
-const GROUPS={'Tất cả cây':/./,'Giải cảm':/cảm/i,'Ho, họng':/\bHo\b|họng|Đờm/,'Tiêu hóa':/bụng$|Tiêu|Dạ dày/,'Thanh nhiệt':/nhiệt/i,'Giấc ngủ':/ngủ|An thần/i,'Ngoài da':/da\b|ngoài|ngứa|Mụn|Rôm/i};
-const $=id=>document.getElementById(id);
-const imgs={};
-let pool=PLANTS,cur;
-async function show(p){
- cur=p;
- $('info').innerHTML=`<h1>${p.n}</h1><div class="sci">${p.s}</div><div class="sci">Bộ phận dùng: ${p.b}</div><h2>Công dụng</h2><div class="chips">${p.c.map(x=>`<span>${x}</span>`).join('')}</div><p>Lưu ý: ${p.l}</p><p>Công dụng theo y học cổ truyền, dân gian, chỉ để tham khảo. Không thay thuốc hay việc đi khám.</p>`;
- $('info').scrollTop=0;
- $('card').textContent='🌿';
- try{
-  if(!(p.w in imgs)){
-   const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles='+encodeURIComponent(p.w));
-   imgs[p.w]=(await r.json()).query.pages[0].thumbnail?.source||'';
-  }
-  if(cur===p&&imgs[p.w]){const i=new Image();i.alt=p.n;i.onload=()=>{if(cur===p)$('card').replaceChildren(i)};i.src=imgs[p.w]}
- }catch(e){}
+// Đăng nhập Google giống chitieu.html
+const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
+const SHEET_ID='1I0vXPM9G1X_tof_w2va8tpV2-hyjyIomWeKPX0SANLE',GID=315795026;
+const COT={stt:'STT',ten:'Tên cây',anh:'Hình ảnh',khoahoc:'Tên khoa học tham khảo',bophan:'Bộ phận thường dùng',congdung:'Công dụng (theo YHCT/dân gian)',thongtin:'Thông tin tham khảo',luuy:'Lưu ý'};
+let token=null,het=0;
+function dangNhap(){
+ if(token&&Date.now()<het)return Promise.resolve();
+ if(!window.google?.accounts?.oauth2)return Promise.reject(new Error('Google chưa sẵn sàng, thử lại sau vài giây.'));
+ return new Promise((ok,loi)=>google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets',
+  callback:r=>{if(r.error)return loi(new Error('Google không cấp quyền: '+r.error));token=r.access_token;het=Date.now()+(r.expires_in-60)*1000;ok()},
+  error_callback:()=>loi(new Error('Chưa đăng nhập được Google.'))}).requestAccessToken());
 }
-function random(){const o=pool.filter(p=>p!==cur);show(o.length?o[Math.floor(Math.random()*o.length)]:pool[0])}
+async function api(duoi,body){
+ const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID+duoi,{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+ const j=await r.json();
+ if(!r.ok){if(r.status===401)token=null;throw new Error(j.error?.message||'Lỗi '+r.status)}
+ return j;
+}
+async function docBang(){
+ const info=await api('?fields=sheets(properties(sheetId,title))');
+ const s=info.sheets.find(x=>x.properties.sheetId===GID)||info.sheets.find(x=>x.properties.title==='Cây thuốc nam');
+ if(!s)throw new Error('Không tìm thấy tab cây thuốc nam.');
+ const tab="'"+s.properties.title.replace(/'/g,"''")+"'";
+ const v=(await api('/values/'+encodeURIComponent(tab)+'?valueRenderOption=FORMULA')).values||[];
+ const cot={};
+ for(const k in COT)cot[k]=(v[0]||[]).indexOf(COT[k]);
+ if(cot.stt<0||cot.ten<0)throw new Error('Dòng đầu của bảng phải có cột STT và Tên cây.');
+ return{tab,v,cot};
+}
+const SEED=[{"stt":1,"ten":"Gừng","khoahoc":"Zingiber officinale Roscoe","bophan":"Thân rễ","congdung":"Làm ấm bụng, hỗ trợ giảm buồn nôn, đầy bụng; dùng khi cảm lạnh, ho.","thongtin":"Cây gia vị quen thuộc; thân rễ có mùi thơm và vị cay, cũng được ghi trong tài liệu dược liệu.","luuy":"Tên khoa học cần đối chiếu với mẫu cây thực tế.","anh":""},{"stt":2,"ten":"Nghệ","khoahoc":"Curcuma longa L.","bophan":"Thân rễ","congdung":"Hỗ trợ tiêu hóa, giảm khó chịu dạ dày; dân gian dùng cho vết thương đã lành da, mờ sẹo.","thongtin":"Cây gia vị; thân rễ màu vàng cam được dùng trong ẩm thực và có hồ sơ trong tài liệu dược liệu.","luuy":"Không xem thông tin truyền thống là hướng dẫn điều trị.","anh":""},{"stt":3,"ten":"Tía tô","khoahoc":"Perilla frutescens (L.) Britton","bophan":"Lá, phần trên mặt đất","congdung":"Giải cảm lạnh, giảm ho, đầy bụng; dân gian dùng khi dị ứng do ăn cua, cá.","thongtin":"Rau gia vị phổ biến ở Việt Nam; tài liệu dược liệu mô tả các bộ phận và thành phần của cây.","luuy":"Tên khoa học có thể khác theo giống/nguồn phân loại.","anh":""},{"stt":4,"ten":"Rau má","khoahoc":"Centella asiatica (L.) Urb.","bophan":"Phần trên mặt đất","congdung":"Thanh nhiệt, giải độc, lợi tiểu; hỗ trợ làm lành da.","thongtin":"Rau ăn và cây thường gặp trong tài liệu dược liệu Việt Nam.","luuy":"Không tự dùng thay thuốc hoặc trì hoãn khám bệnh.","anh":""},{"stt":5,"ten":"Sả","khoahoc":"Cymbopogon citratus (DC.) Stapf","bophan":"Lá, bẹ/thân giả","congdung":"Giải cảm (nấu nước xông), hỗ trợ tiêu hóa, giảm đầy bụng.","thongtin":"Cây gia vị, thường dùng tạo mùi thơm trong món ăn và nước uống.","luuy":"Tinh dầu đậm đặc khác với cách dùng làm thực phẩm.","anh":""},{"stt":6,"ten":"Lá lốt","khoahoc":"Piper sarmentosum Roxb.","bophan":"Lá","congdung":"Giảm đau nhức xương khớp do lạnh, ra mồ hôi tay chân, đầy bụng.","thongtin":"Rau gia vị và cây được ghi nhận trong tài liệu cây thuốc Việt Nam.","luuy":"Cần nhận diện đúng loài trước khi thu hái.","anh":""},{"stt":7,"ten":"Diếp cá","khoahoc":"Houttuynia cordata Thunb.","bophan":"Phần trên mặt đất","congdung":"Thanh nhiệt, lợi tiểu; dân gian dùng khi mụn nhọt, trĩ.","thongtin":"Rau ăn phổ biến; có hồ sơ trong tài liệu thực vật và dược liệu.","luuy":"Rửa sạch kỹ nếu dùng làm rau sống.","anh":""},{"stt":8,"ten":"Trầu không","khoahoc":"Piper betle L.","bophan":"Lá","congdung":"Dùng ngoài: sát khuẩn, rửa chỗ ngứa, viêm ngoài da.","thongtin":"Cây trồng phổ biến; lá có mùi thơm đặc trưng và được ghi nhận trong tài liệu dược liệu.","luuy":"Không tự pha chế hoặc uống chế phẩm đậm đặc.","anh":""},{"stt":9,"ten":"Ngải cứu","khoahoc":"Artemisia argyi H.Lév. & Vaniot","bophan":"Lá, phần trên mặt đất","congdung":"Điều hòa kinh nguyệt, giảm đau bụng kinh, đau nhức do lạnh.","thongtin":"Cây rau và cây thuốc dân gian; tên gọi địa phương có thể chỉ các loài Artemisia khác nhau.","luuy":"Cần xác định đúng loài; phụ nữ mang thai nên hỏi nhân viên y tế trước khi dùng dạng thuốc.","anh":""},{"stt":10,"ten":"Đinh lăng","khoahoc":"Polyscias fruticosa (L.) Harms","bophan":"Lá, rễ","congdung":"Bồi bổ cơ thể, giảm mệt mỏi; dân gian dùng lợi sữa.","thongtin":"Cây trồng làm cảnh và được nhắc đến trong tài liệu cây thuốc Việt Nam.","luuy":"Bộ phận dùng và cách chế biến cần theo nguồn chuyên môn.","anh":""},{"stt":11,"ten":"Mã đề","khoahoc":"Plantago asiatica L.","bophan":"Lá, hạt","congdung":"Lợi tiểu, thanh nhiệt; hỗ trợ giảm ho có đờm.","thongtin":"Cây thường gặp ở Việt Nam, có hồ sơ trong tài liệu dược liệu.","luuy":"Không tự dùng để xử lý triệu chứng kéo dài hoặc nặng.","anh":""},{"stt":12,"ten":"Bạc hà","khoahoc":"Mentha × piperita L.","bophan":"Lá","congdung":"Giải cảm nóng, giảm nghẹt mũi, đau họng, đầy bụng.","thongtin":"Cây thơm dùng làm gia vị và nguyên liệu tạo hương.","luuy":"Tinh dầu bạc hà cô đặc không tương đương lá dùng làm thực phẩm.","anh":""},{"stt":13,"ten":"Nha đam","khoahoc":"Aloe vera (L.) Burm.f.","bophan":"Gel lá; phần lá cần phân biệt rõ","congdung":"Gel bôi ngoài: làm dịu da, bỏng nhẹ, cháy nắng.","thongtin":"Cây trồng phổ biến; gel trong lá thường được dùng ngoài da trong sản phẩm chăm sóc.","luuy":"Nhựa vàng/latex của lá khác với gel; không tự uống hoặc tự chế thuốc.","anh":""},{"stt":14,"ten":"Sen","khoahoc":"Nelumbo nucifera Gaertn.","bophan":"Hạt, lá, hoa và các bộ phận khác","congdung":"Tâm sen, lá sen: hỗ trợ an thần, dễ ngủ; hạt sen: bồi bổ, giảm tiêu chảy.","thongtin":"Cây thủy sinh quen thuộc; nhiều bộ phận được dùng làm thực phẩm hoặc được ghi trong tài liệu dược liệu.","luuy":"Mỗi bộ phận có cách dùng khác nhau; ghi rõ bộ phận khi tra cứu.","anh":""},{"stt":15,"ten":"Chè xanh","khoahoc":"Camellia sinensis (L.) Kuntze","bophan":"Lá","congdung":"Giúp tỉnh táo, chống oxy hóa; nước lá dùng rửa ngoài da.","thongtin":"Lá được dùng pha đồ uống; cũng có tài liệu nghiên cứu về thành phần của cây.","luuy":"Đồ uống có caffeine có thể không phù hợp với một số người hoặc thời điểm.","anh":""},{"stt":16,"ten":"Kim ngân","khoahoc":"Lonicera japonica Thunb.","bophan":"Hoa/nụ, cành lá tùy tài liệu","congdung":"Thanh nhiệt, giải độc; dùng khi mụn nhọt, rôm sảy, viêm họng.","thongtin":"Cây được ghi trong các tài liệu dược liệu; cần tra cứu đúng bộ phận và nguồn.","luuy":"Không tự dùng thay thuốc điều trị.","anh":""},{"stt":17,"ten":"Rau sam","khoahoc":"Portulaca oleracea L.","bophan":"Phần trên mặt đất","congdung":"Thanh nhiệt, giải độc; dân gian dùng khi đi lỵ, mụn nhọt.","thongtin":"Rau ăn phổ biến; có thể tra cứu thêm trong tài liệu thực vật và dược liệu.","luuy":"Nhận diện đúng cây, rửa sạch trước khi ăn.","anh":""},{"stt":18,"ten":"Cỏ nhọ nồi","khoahoc":"Eclipta prostrata (L.) L.","bophan":"Phần trên mặt đất","congdung":"Cầm máu, thanh nhiệt (theo y học cổ truyền).","thongtin":"Cây thường được nhắc đến trong y học dân gian và tài liệu dược liệu.","luuy":"Công dụng dân gian không đồng nghĩa hiệu quả điều trị đã được chứng minh.","anh":""},{"stt":19,"ten":"Hương nhu tía","khoahoc":"Ocimum tenuiflorum L.","bophan":"Lá, phần trên mặt đất","congdung":"Giải cảm, làm ra mồ hôi; nấu nước gội đầu.","thongtin":"Cây thơm thuộc nhóm húng; tên gọi và phân loại có thể thay đổi giữa tài liệu.","luuy":"Đối chiếu tên khoa học và đặc điểm nhận dạng trước khi dùng.","anh":""},{"stt":20,"ten":"Quế","khoahoc":"Cinnamomum cassia (L.) J.Presl","bophan":"Vỏ thân","congdung":"Làm ấm cơ thể, hỗ trợ khi đau bụng, tiêu chảy do lạnh.","thongtin":"Gia vị thơm; một số loài Cinnamomum có tên gọi gần nhau nên cần phân biệt.","luuy":"Không dùng lượng lớn hoặc chế phẩm đậm đặc nếu chưa hỏi chuyên môn.","anh":""},{"stt":21,"ten":"Húng chanh","khoahoc":"Coleus amboinicus Lour.","bophan":"Lá","congdung":"Giảm ho, đờm, đau họng, cảm cúm.","thongtin":"Rau thơm/cây trồng gia đình; có hồ sơ trong các tài liệu về cây thuốc.","luuy":"Tên phân loại có thể được ghi là Plectranthus amboinicus trong một số nguồn.","anh":""},{"stt":22,"ten":"Kinh giới","khoahoc":"Elsholtzia ciliata (Thunb.) Hyl.","bophan":"Phần trên mặt đất","congdung":"Giải cảm; dân gian dùng khi mẩn ngứa, dị ứng ngoài da.","thongtin":"Rau gia vị quen thuộc, đồng thời có mặt trong tài liệu dược liệu.","luuy":"Không dùng thông tin dân gian thay cho tư vấn y tế.","anh":""},{"stt":23,"ten":"Cúc hoa","khoahoc":"Chrysanthemum × morifolium (Ramat.) Hemsl.","bophan":"Cụm hoa","congdung":"Thanh nhiệt, hỗ trợ giảm đau đầu, mỏi mắt.","thongtin":"Hoa được dùng làm trà và được mô tả trong tài liệu dược liệu.","luuy":"Kiểm tra dị ứng với các cây họ Cúc.","anh":""},{"stt":24,"ten":"Lạc tiên","khoahoc":"Passiflora foetida L.","bophan":"Phần trên mặt đất","congdung":"An thần, hỗ trợ giấc ngủ.","thongtin":"Cây mọc phổ biến; tên “lạc tiên” có thể được dùng cho nhiều loài Passiflora.","luuy":"Cần đối chiếu đúng loài; không tự phối hợp với thuốc an thần.","anh":""},{"stt":25,"ten":"Sắn dây","khoahoc":"Pueraria montana var. lobata (Willd.) Maesen & S.M.Almeida ex Sanjappa & Predeep","bophan":"Rễ củ","congdung":"Giải nhiệt, giải khát.","thongtin":"Rễ củ được chế biến làm thực phẩm; có hồ sơ trong tài liệu dược liệu.","luuy":"Phân biệt bột sắn dây nguyên chất với sản phẩm pha trộn.","anh":""},{"stt":26,"ten":"Atisô","khoahoc":"Cynara cardunculus L. (nhóm atisô trồng)","bophan":"Cụm hoa, lá tùy sản phẩm","congdung":"Hỗ trợ chức năng gan mật, lợi tiểu, tiêu hóa.","thongtin":"Cây thực phẩm và nguyên liệu đồ uống; bộ phận dùng thay đổi theo sản phẩm.","luuy":"Không suy diễn công dụng của sản phẩm từ riêng tên cây.","anh":""}];
+const FIELDS={ten:'Tên cây',khoahoc:'Tên khoa học',bophan:'Bộ phận dùng',congdung:'Công dụng',thongtin:'Thông tin',luuy:'Lưu ý',anh:'Link ảnh (https)'};
+const GROUPS={'Tất cả cây':/./,'Giải cảm':/cảm/i,'Ho, họng':/(^|\s)ho([\s,;.]|$)|họng|đờm/i,'Tiêu hóa':/bụng|tiêu hóa|dạ dày/i,'Thanh nhiệt':/nhiệt/i,'Giấc ngủ':/ngủ|an thần/i,'Ngoài da':/ngoài da|ngứa|mụn|rôm/i};
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const khongDau=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+let data=get('ctn-data',SEED),pending=get('ctn-sua',{}),pool=[],cur;
+const view=p=>({...p,...pending[p.stt]});
+function filter(){
+ const q=khongDau($('q').value.trim()),re=GROUPS[$('group').value];
+ pool=data.filter(p=>{const v=view(p);return re.test(v.congdung)&&khongDau(v.ten+' '+v.khoahoc+' '+v.congdung).includes(q)});
+ show(pool.includes(cur)?cur:pool[0]);
+}
+function show(p){
+ cur=p;$('card').textContent='🌿';
+ if(!p){$('info').innerHTML='<p>Không tìm thấy cây nào. Thử từ khóa khác.</p>';return}
+ const v=view(p),n=Object.keys(pending).length;
+ if(/^https:/.test(v.anh)){const i=new Image();i.alt=v.ten;i.onload=()=>{if(cur===p)$('card').replaceChildren(i)};i.src=v.anh}
+ $('info').innerHTML=`<h1>${esc(v.ten)}</h1><div class="sci">${esc(v.khoahoc)}</div><div class="sci">Bộ phận dùng: ${esc(v.bophan)}</div><h2>Công dụng</h2><div class="chips">${v.congdung.split(';').map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div><p>${esc(v.thongtin)}</p><p>Lưu ý: ${esc(v.luuy)}</p><p>Chỉ để tham khảo, không thay việc đi khám.</p><button class="edit" id="edit">Sửa thông tin${n?` (${n} cây chờ gửi)`:''}</button>`;
+ $('info').scrollTop=0;$('edit').onclick=sua;
+}
+function sua(){
+ const v=view(cur),d=$('dlg');
+ d.innerHTML=Object.entries(FIELDS).map(([k,t])=>`<label>${t}<textarea data-k="${k}" rows="${k==='congdung'||k==='thongtin'?3:1}">${esc(v[k])}</textarea></label>`).join('')+'<button id="save">Lưu trên máy</button><button id="cancel">Hủy</button>';
+ $('save').onclick=()=>{
+  const doi={};d.querySelectorAll('textarea').forEach(t=>{const k=t.dataset.k;if(t.value!==String(cur[k]??''))doi[k]=t.value});
+  if(Object.keys(doi).length)pending[cur.stt]=doi;else delete pending[cur.stt];
+  put('ctn-sua',pending);d.close();show(cur);
+ };
+ $('cancel').onclick=()=>d.close();d.showModal();
+}
+async function taiVe(){
+ const{v,cot}=await docBang();
+ const stt=cur?.stt;
+ data=v.slice(1).map(d=>{const o={};for(const k in COT)o[k]=String(d[cot[k]]??'');o.anh=o.anh.match(/IMAGE\("([^"]+)"/i)?.[1]||'';return o}).filter(o=>o.ten);
+ put('ctn-data',data);cur=data.find(p=>String(p.stt)===String(stt));filter();
+}
+async function load(){
+ try{await dangNhap();await taiVe();alert('Đã tải '+data.length+' cây.')}
+ catch(e){alert('Chưa tải được. '+e.message)}
+}
+async function send(){
+ const n=Object.keys(pending).length;
+ if(!n)return alert('Chưa có gì để gửi.');
+ try{
+  await dangNhap();
+  if(!confirm('Gửi '+n+' cây đã sửa lên bảng?'))return;
+  const{tab,v,cot}=await docBang();
+  const chu=[],anh=[];
+  for(const[stt,doi]of Object.entries(pending)){
+   const r=v.findIndex((d,i)=>i>0&&String(d[cot.stt])===stt);
+   if(r<0)throw new Error('Không thấy STT '+stt+' trong bảng.');
+   for(const[k,val]of Object.entries(doi)){
+    if(!(cot[k]>=0))throw new Error('Bảng thiếu cột '+COT[k]+'.');
+    const range=tab+'!'+String.fromCharCode(65+cot[k])+(r+1);
+    if(k!=='anh')chu.push({range,values:[[val]]});
+    else if(/^https:\/\/[^"\s]+$/.test(val))anh.push({range,values:[['=IMAGE("'+val+'")']]});
+    else throw new Error('Link ảnh phải bắt đầu bằng https://');
+   }
+  }
+  if(chu.length)await api('/values:batchUpdate',{valueInputOption:'RAW',data:chu});
+  if(anh.length)await api('/values:batchUpdate',{valueInputOption:'USER_ENTERED',data:anh});
+  pending={};put('ctn-sua',pending);await taiVe();alert('Đã gửi lên bảng.');
+ }catch(e){alert('Chưa gửi được. '+e.message)}
+}
 $('group').innerHTML=Object.keys(GROUPS).map(g=>`<option>${g}</option>`).join('');
-$('group').onchange=e=>{const re=GROUPS[e.target.value];pool=PLANTS.filter(p=>p.c.some(c=>re.test(c)));show(pool[0])};
-$('next').onclick=random;
+$('group').onchange=filter;$('q').oninput=filter;
+$('next').onclick=()=>{const o=pool.filter(p=>p!==cur);if(o.length)show(o[Math.floor(Math.random()*o.length)])};
+$('reload').onclick=()=>{const u=new URL(location.href);u.searchParams.set('refresh',Date.now());location.replace(u.href)};
+$('load').onclick=load;$('send').onclick=send;
 $('home').onclick=()=>location.assign('index.html');
-$('wiki').onclick=()=>window.open('https://en.wikipedia.org/wiki/'+encodeURIComponent(cur.w),'_blank');
-$('list').onclick=()=>{
- $('dlg').replaceChildren(...pool.map(p=>{const b=document.createElement('button');b.textContent=p.n;b.onclick=()=>{$('dlg').close();show(p)};return b}));
- $('dlg').showModal();
-};
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
-show(PLANTS[0]);
+filter();
 </script>
 </body>
 </html>

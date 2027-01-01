@@ -88,6 +88,14 @@ body.go .card{height:20%}
 .tt .dai{grid-column:1/-1}
 .tt small{display:block;color:#4fc4b0;font-size:11px;margin-bottom:3px}
 .tt span{display:block;font-size:14px;min-height:18px;white-space:pre-line}
+.slides{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{position:relative;flex:0 0 100%;height:100%;display:grid;place-items:center;scroll-snap-align:start}
+.card .slide img.hinh{padding:0;cursor:zoom-in}
+.full{position:fixed;inset:0;z-index:20;background:#000;cursor:zoom-out}
+.full[hidden]{display:none}
+.full img{width:100%;height:100%;object-fit:contain}
+html.standalone .full{height:100vh}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -159,11 +167,13 @@ body.go .card{height:20%}
 <div id="msg" class="status" role="status"></div>
 <footer><button class="next" id="next">Xem nước khác</button></footer>
 <dialog id="dlg"></dialog>
+<div class="full" id="full" hidden><img id="fullimg" alt=""></div>
 <script>
 // Đăng nhập Google giống chitieu.html
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
 const SHEET_ID='1xoXo-tjHSJJiepFWONJ16shUSbqtbXl7LOWu40Hsnso',GID=0;
 let token=null,het=0;
+const COT_HINH=11; // cột L
 function dangNhap(){
  if(token&&Date.now()<het)return Promise.resolve();
  if(!window.google?.accounts?.oauth2)return Promise.reject(new Error('Google chưa sẵn sàng, thử lại sau vài giây.'));
@@ -178,10 +188,11 @@ async function api(duoi,body){
  return j;
 }
 // Ảnh chèn trong ô: xuất bảng ra .xlsx qua Drive rồi đọc ảnh theo dòng
-async function layAnhTuBang(tenTab,cotAnh){
+async function layAnhTuBang(tenTab,cacCot){
  const r=await fetch('https://www.googleapis.com/drive/v3/files/'+SHEET_ID+'/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',{headers:{Authorization:'Bearer '+token}});
  if(!r.ok)throw new Error('Không xuất được bảng để lấy ảnh ('+r.status+').');
- return docAnh(await JSZip.loadAsync(await r.arrayBuffer()),tenTab,cotAnh);
+ const zip=await JSZip.loadAsync(await r.arrayBuffer());
+ return Promise.all(cacCot.map(c=>docAnh(zip,tenTab,c)));
 }
 async function docAnh(zip,tenTab,cotAnh){
  const doc=async p=>zip.file(p)?zip.file(p).async('string'):'';
@@ -235,7 +246,7 @@ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=t=>String(t??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 const khongDau=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 const cotChu=i=>(i>=26?cotChu(Math.floor(i/26)-1):'')+String.fromCharCode(65+i%26);
-let luu=get('dl-data',{cot:{},ds:[]}),pending=get('dl-sua',{}),anhMay={},pool=[],cur,moKhoa=false,daTai=false,henAn;
+let luu=get('dl-data',{cot:{},ds:[]}),pending=get('dl-sua',{}),anhMay={},hinhMay={},pool=[],cur,moKhoa=false,daTai=false,henAn;
 const msg=(t,loai='')=>{clearTimeout(henAn);$('msg').textContent=t;$('msg').className='status '+loai;if(t&&!t.endsWith('...'))henAn=setTimeout(()=>$('msg').textContent='',3000)};
 const o=(p,i)=>pending[p.stt]?.[i]??p.o[i]??'';
 
@@ -265,17 +276,30 @@ async function taiVe(){
  luu={cot,ds};put('dl-data',luu);cur=ds.find(p=>p.stt===stt);loc();daTai=true;
  msg('Đang tải ảnh...');
  try{
-  const theoDong=await layAnhTuBang(ten,cot.co),moi={};
-  ds.forEach(p=>{if(theoDong[p.dong])moi[p.stt]=theoDong[p.dong]});
+  const[theoDong,hinhDong]=await layAnhTuBang(ten,[cot.co,COT_HINH]),moi={},hinh={};
+  ds.forEach(p=>{if(theoDong[p.dong])moi[p.stt]=theoDong[p.dong];if(hinhDong[p.dong])hinh[p.stt]=hinhDong[p.dong]});
   anhMay=moi;await kho('readwrite',x=>x.put(moi,'anh')).catch(()=>{});
+  hinhMay=hinh;await kho('readwrite',x=>x.put(hinh,'hinh')).catch(()=>{});
   if(cur)anh(cur);
   msg('Đã tải '+ds.length+' nước, '+Object.keys(moi).length+' quốc kỳ.','ok');
  }catch(e){msg('Đã tải chữ, chưa tải được ảnh: '+e.message,'error')}
 }
 function anh(p){
  $('card').textContent='🌏';
- if(!anhMay[p.stt])return;
- const img=new Image();img.alt='Quốc kỳ '+o(p,luu.cot.ten);img.src=anhMay[p.stt];$('card').replaceChildren(img);
+ const taoAnh=(src,alt)=>{const img=new Image();img.alt=alt;img.src=src;return img};
+ const co=anhMay[p.stt]&&taoAnh(anhMay[p.stt],'Quốc kỳ '+o(p,luu.cot.ten));
+ // cột L: ảnh chèn trong bảng, hoặc link ảnh dạng chữ
+ const link=String(o(p,COT_HINH)).trim(),src=hinhMay[p.stt]||(/^https?:\/\//i.test(link)?link:'');
+ if(!src){if(co)$('card').replaceChildren(co);return}
+ const hinh=taoAnh(src,'Hình ảnh '+o(p,luu.cot.ten));
+ hinh.className='hinh';
+ hinh.onclick=()=>{$('fullimg').src=src;$('full').hidden=false};
+ const khung=document.createElement('div');khung.className='slides';
+ for(const img of[hinh,co]){
+  if(!img)continue;
+  const trang=document.createElement('div');trang.className='slide';trang.append(img);khung.append(trang);
+ }
+ $('card').replaceChildren(khung);
 }
 function loc(){
  const q=khongDau($('q').value.trim());
@@ -289,7 +313,7 @@ function show(p){
  if(!p){$('card').textContent='🌏';$('info').innerHTML='<p>'+(luu.ds.length?'Không tìm thấy.':'Bấm nút xanh dương để tải dữ liệu.')+'</p>';return}
  const{cot}=luu,sua=i=>`data-k="${i}" contenteditable="${moKhoa}" spellcheck="false"`;
  const oTin=cot.nhan.map((n,i)=>{
-  if(!n||[cot.stt,cot.ten,cot.co,cot.kv].includes(i))return'';
+  if(!n||[cot.stt,cot.ten,cot.co,cot.kv,COT_HINH].includes(i))return'';
   const val=o(p,i);
   return `<div class="${String(val).length>18?'dai':''}"><small>${esc(n)}</small><span ${sua(i)}>${esc(val)}</span></div>`;
  }).join('');
@@ -347,6 +371,7 @@ $('info').addEventListener('input',e=>{
  if(Object.keys(doi).length)pending[cur.stt]=doi;else delete pending[cur.stt];
  put('dl-sua',pending);
 });
+$('full').onclick=()=>{$('full').hidden=true};
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 // thu gọn ảnh khi đang gõ để bàn phím không che chữ
 const laO=t=>t?.closest?.('#q,[contenteditable=true]');
@@ -357,6 +382,7 @@ for(const t of ['gesturestart','gesturechange','dblclick'])document.addEventList
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 loc();
 kho('readonly',x=>x.get('anh')).then(a=>{if(a){anhMay=a;if(cur)anh(cur)}}).catch(()=>{});
+kho('readonly',x=>x.get('hinh')).then(a=>{if(a){hinhMay=a;if(cur)anh(cur)}}).catch(()=>{});
 </script>
 </body>
 </html>

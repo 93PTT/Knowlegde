@@ -124,6 +124,8 @@ html.standalone .globe{height:100vh}
 .noidung{min-height:44px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
 .noidung[contenteditable=true]{border:1px solid #3a4450;border-radius:11px;padding:8px}
 .noidung[contenteditable=false]:empty::before{content:'Chưa có nội dung';color:#888}
+footer{display:none}
+main .card{height:calc((100% - 58px - 9vh) * .45)}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -346,7 +348,7 @@ function vuaO(){
 // Thử từ 3 cột đến 4 cột, ô thấp dần, tới khi vừa phần còn lại dưới ảnh
 function vuaManHinh(){
  const i=$('info');
- for(const[c,h]of[[3,50],[3,44],[3,38],[4,38],[4,33]]){
+ for(const[c,h]of[[3,56],[3,50],[3,44],[3,38],[4,38],[4,33]]){
   i.style.setProperty('--c',c);i.style.setProperty('--o',h+'px');
   for(const x of i.querySelectorAll('.tt small')){ // tiêu đề dài thì thu chữ, vẫn dài thì xuống dòng
    let co=11;x.style.whiteSpace='';x.style.fontSize=co+'px';
@@ -438,7 +440,7 @@ function show(p){
  const oTin=cot.nhan.map((n,i)=>!n||[cot.stt,cot.ten,cot.hinh].includes(i)||laCotDai(n)?'':`<div><small>${esc(n.split('(')[0].trim())}</small><span ${sua(i)}>${esc(o(p,i))}</span></div>`).join('');
  const nut=cot.nhan.map((n,i)=>n&&![cot.stt,cot.ten,cot.hinh].includes(i)&&laCotDai(n)?`<button type="button" data-mo="${i}">${esc(n.split('(')[0].trim())}</button>`:'').join('');
  veAnh(p);
- $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(nhomCua(p))}</div><div class="tt">${oTin}</div><div class="mo">${nut}</div>`;
+ $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(nhomCua(p))}</div><div class="mo">${nut}</div><div class="tt">${oTin}</div>`;
  vuaDong();vuaManHinh();
  luuVong(daXemCua().add(p.stt));
  if(lichSu[viTri]!==p.stt){lichSu.length=viTri+1;lichSu.push(p.stt);viTri++}
@@ -506,6 +508,17 @@ const ghiSua=e=>{
 };
 $('info').addEventListener('input',ghiSua);
 $('dlg').addEventListener('input',ghiSua);
+// vuốt sang trái: vật liệu tiếp theo, vuốt sang phải: quay lại
+let cham=null;
+const main=document.querySelector('main');
+main.addEventListener('touchstart',e=>{cham=e.touches.length===1&&!e.target.closest('[contenteditable=true]')?e.touches[0]:null},{passive:true});
+main.addEventListener('touchcancel',()=>{cham=null});
+main.addEventListener('touchend',e=>{
+ if(!cham)return;
+ const dx=e.changedTouches[0].clientX-cham.clientX,dy=e.changedTouches[0].clientY-cham.clientY;cham=null;
+ if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ if(dx<0)xemTiep();else diLichSu(-1);
+});
 $('full').onclick=()=>{$('full').hidden=true};
 // thu gọn ảnh khi đang gõ để bàn phím không che chữ
 const laO=t=>t?.closest?.('#q,[contenteditable=true]');

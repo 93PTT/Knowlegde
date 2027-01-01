@@ -189,10 +189,7 @@ html.standalone .globe{height:100vh}
 <script>
 // Đăng nhập Google giống chitieu.html
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
-// Dán ID Google Sheet vào đây, hoặc để trống: app sẽ hỏi link ở lần tải đầu tiên
-const SHEET_MAC_DINH='';
-let SHEET_ID=SHEET_MAC_DINH;
-try{SHEET_ID=SHEET_ID||localStorage.getItem('vl-sheet')||''}catch(e){}
+const SHEET_ID='1fM6BC05vypSBMpD1kqlZDEdIifGHLPJHOw-foyuB_Vs',GID=1158313835;
 let token=null,het=0;
 function dangNhap(){
  if(token&&Date.now()<het)return Promise.resolve();
@@ -276,14 +273,14 @@ const chuan=t=>khongDau(gon(t));
 const NHOM=[['Inox',/^inox/],['Thép',/^(thep|day dan)/],['Gang',/^gang/],['Nhôm',/^nhom/],['Đồng',/^dong/],['Titan',/^titan/],['Nhựa',/^nhua/],['Cao su',/^cao su/],['Gốm',/^gom/]];
 const nhomCua=p=>{const t=chuan(o(p,luu.cot.ten));return NHOM.find(([,r])=>r.test(t))?.[0]||'Khác'};
 
-// Dòng tiêu đề là dòng có ô STT và ô Tên vật liệu; tự tìm trong các tab
+// Dòng tiêu đề là dòng có ô STT và ô Tên vật liệu; đọc tab theo GID
 async function docBang(){
- const info=await api('?fields=sheets(properties(title))');
- for(const sh of info.sheets){
-  const ten=sh.properties.title,tab="'"+ten.replace(/'/g,"''")+"'";
-  const v=(await api('/values/'+encodeURIComponent(tab))).values||[];
-  const dau=v.findIndex(d=>d.some(x=>chuan(x)==='stt')&&d.some(x=>chuan(x)==='ten vat lieu'));
-  if(dau<0)continue;
+ const info=await api('?fields=sheets(properties(sheetId,title))');
+ const sh=info.sheets.find(x=>x.properties.sheetId===GID)||info.sheets[0];
+ const ten=sh.properties.title,tab="'"+ten.replace(/'/g,"''")+"'";
+ const v=(await api('/values/'+encodeURIComponent(tab))).values||[];
+ const dau=v.findIndex(d=>d.some(x=>chuan(x)==='stt')&&d.some(x=>chuan(x)==='ten vat lieu'));
+ if(dau>=0){
   const nhan=Array.from(v[dau],gon),tim=t=>nhan.findIndex(x=>chuan(x)===t);
   return{ten,tab,v,dau,cot:{stt:tim('stt'),ten:tim('ten vat lieu'),hinh:nhan.findIndex(x=>chuan(x).startsWith('hinh')),nhan}};
  }
@@ -422,18 +419,7 @@ function hoi(tieuDe,noiDung,khong,co,lop='',khiDongY){
  });
 }
 
-// Hỏi link Google Sheet lần đầu
-async function hoiSheet(){
- if(SHEET_ID)return true;
- let id='';
- const ok=await hoi('Liên kết Google Sheet','Dán link Google Sheet Công nghệ vật liệu:<br><br><input id="link" autocomplete="off">','Hủy','Lưu','upload-yes',()=>{const t=$('link').value.trim();id=t.match(/\/d\/([\w-]{20,})/)?.[1]||(/^[\w-]{20,}$/.test(t)?t:'')});
- if(!ok)return false;
- if(!id){msg('Link chưa đúng.','error');return false}
- SHEET_ID=id;try{localStorage.setItem('vl-sheet',id)}catch(e){}
- return true;
-}
 async function load(){
- if(!await hoiSheet())return;
  let vao;const dn=()=>{vao=dangNhap();vao.catch(()=>{})};
  if(Object.keys(pending).length&&!await hoi('Tải dữ liệu','Có bản sửa chưa tải lên, đang lưu trên máy. Tải dữ liệu từ Google Sheet sẽ thay bản sửa đó. Bạn muốn tiếp tục không?','Hủy','Tiếp tục','',dn))return;
  try{

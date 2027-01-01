@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="apple-touch-icon" href="logo.png?v=5">
+<title>Cây thuốc nam</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#1a1a1a;color:#ececec;font-family:-apple-system,BlinkMacSystemFont,sans-serif;overflow:hidden}
+body{height:100dvh;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+html.standalone,html.standalone body,html.standalone .blueprint{height:100vh}
+.blueprint{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.48}
+header,main,footer{position:relative;width:100%;max-width:390px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+select{appearance:none;-webkit-appearance:none;height:34px;padding:0 16px;border:1.5px solid #2e5378;border-radius:17px;background:#172a40;color:#fff;font:600 14px -apple-system,sans-serif;text-align:center}
+.dots{display:flex;gap:4px}
+.dots button{width:34px;height:34px;border:0;border-radius:50%;cursor:pointer}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;text-align:center}
+.card{flex:none;height:36%;margin:0 12px;border:1.5px solid #2e5378;border-radius:22px;background:#172a40;overflow:hidden;display:grid;place-items:center;font-size:72px}
+.card img{width:100%;height:100%;object-fit:contain;min-height:0}
+.info{flex:1;min-height:0;overflow-y:auto}
+h1{font-size:27px}
+.sci{color:#9aa8ba;font-size:13px;font-style:italic;margin:2px 0}
+h2{color:#4fc4b0;font-size:15px;margin:10px 0 8px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.chips span{padding:7px 11px;border:1px solid #3a4450;border-radius:11px;background:#222;font-size:13px}
+.info p{color:#aab;font-size:12.5px;line-height:1.45;margin-top:10px}
+footer{display:flex;justify-content:center}
+.next{height:50px;padding:0 34px;border:1.5px solid #4a80c4;border-radius:14px;background:#2a3d57;color:#fff;font:700 18px -apple-system,sans-serif;cursor:pointer}
+dialog{margin:auto;width:min(92vw,360px);max-height:76vh;padding:12px;border:1px solid #385875;border-radius:18px;background:#1a1a1a;color:#eee}
+dialog::backdrop{background:#0009}
+dialog button{display:block;width:100%;text-align:left;padding:11px;margin-bottom:6px;border:1px solid #2e5378;border-radius:11px;background:#172a40;color:#fff;font-size:15px}
+button:focus-visible,select:focus-visible{outline:2px solid #6ab0f3;outline-offset:2px}
+</style>
+<script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
+</head>
+<body>
+<svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><pattern id="technicalGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".45" opacity=".34"/></pattern></defs>
+ <rect width="375" height="812" fill="url(#technicalGrid)"/>
+ <g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".44">
+  <g transform="translate(47 125)"><circle cx="0" cy="0" r="18"/><circle cx="0" cy="0" r="7"/><path d="M-25 0h50M0-25v50M-13-13l26 26M13-13l-26 26" stroke-dasharray="3 4"/></g>
+  <g transform="translate(320 205)"><path d="M0-24v48M-21-12l42 24M21-12l-42 24"/><ellipse rx="27" ry="10" transform="rotate(45)"/><ellipse rx="27" ry="10" transform="rotate(-45)"/><circle r="3" fill="#8aa3c2"/></g>
+  <g transform="translate(62 430)"><path d="M-22 18l22-38 22 38zM-12 8h24M0-20v28"/><circle cx="0" cy="-3" r="28" stroke-dasharray="2 5"/></g>
+  <g transform="translate(310 594)"><path d="M-24-12h48v28h-48zM-14-12v-8h28v8M-12 0h24M-12 8h16"/><path d="M-34 25h68" stroke-dasharray="4 4"/></g>
+  <path d="M18 700h54l12-12 14 24 14-24 14 12h45" stroke-dasharray="5 4"/>
+  <path d="M250 76h34m-17-17v34m-12-12 24-24m0 24-24-24"/>
+ </g>
+ <g fill="none" stroke="#8aa3c2" stroke-width=".9" opacity=".5">
+  <g transform="translate(150 72)"><path d="M-16-10l16-9 16 9v19L0 19l-16-10zM-16-10L0 0l16-10M0 0v19"/><circle cx="0" cy="0" r="27" stroke-dasharray="2 5"/></g>
+  <g transform="translate(270 154)"><path d="M-18 17c2-12 7-27 18-30 11 3 16 18 18 30zM-11 7h22M-7-1H7M-3-9H3"/><path d="M-24 22h48"/></g>
+  <g transform="translate(108 238)"><circle r="21"/><circle r="6"/><ellipse rx="30" ry="10" transform="rotate(35)"/><ellipse rx="30" ry="10" transform="rotate(-35)"/><circle cx="23" cy="-10" r="2.5" fill="#8aa3c2"/></g>
+  <g transform="translate(240 300)"><path d="M-22-14h44M-17-14v28M-6-14v28M6-14v28M17-14v28M-24 15h48M-27-19h54l-27-12z"/></g>
+  <g transform="translate(55 314)"><path d="M-17-17h34v34h-34zM-17-6h34M-17 5h34M-6-17v34M5-17v34"/><path d="M-26 24h52" stroke-dasharray="3 4"/></g>
+  <g transform="translate(167 355)"><path d="M-21 17C-8 4-8-6-3-17c3 11 7 21 24 34M-15 8h30M-11-2h22M-7-11h14"/><circle r="28" stroke-dasharray="1 5"/></g>
+  <g transform="translate(326 365)"><path d="M0-22v44M-22 0h44M-16-16l32 32M16-16l-32 32"/><circle r="20"/><circle r="9"/></g>
+  <g transform="translate(94 515)"><path d="M-22 18h44M-17 18V2a17 17 0 0 1 34 0v16M-10 18V4a10 10 0 0 1 20 0v14M-3 18V6a3 3 0 0 1 6 0v12"/><path d="M-26 23h52" stroke-dasharray="3 4"/></g>
+  <g transform="translate(218 488)"><path d="M-21-17l42 34M-21 17l42-34M-21-17h42v34h-42z"/><circle r="7"/><path d="M0-27v54M-28 0h56" stroke-dasharray="2 4"/></g>
+  <g transform="translate(305 473)"><path d="M-19-20h38v40h-38zM-12-12h24M-12-4h18M-12 4h24M-12 12h12"/><circle cx="23" cy="-20" r="3"/></g>
+  <g transform="translate(50 621)"><path d="M-22 18h44M-16 18V0h32v18M-12 0v-12h24V0M-8-12l8-12 8 12M-8 7h16"/></g>
+  <g transform="translate(176 648)"><path d="M-22 0c8-18 16-18 22 0s14 18 22 0M-22 11c8-18 16-18 22 0s14 18 22 0"/><path d="M-25-22h50M-25 22h50" stroke-dasharray="3 4"/></g>
+  <g transform="translate(294 679)"><path d="M0-24l6 11 13-5-5 13 11 5-11 6 5 13-13-5-6 11-6-11-13 5 5-13-11-6 11-5-5-13 13 5z"/><circle r="7"/></g>
+  <g transform="translate(113 746)"><path d="M-20 14C-10-19 10-19 20 14M-14 7h28M-8-6h16M0-20v40"/><circle r="27" stroke-dasharray="2 5"/></g>
+  <g transform="translate(246 766)"><path d="M-22 16l11-32 11 21 9-13 13 24zM-24 22h48"/><circle cx="-11" cy="-16" r="2" fill="#8aa3c2"/><circle cx="9" cy="-8" r="2" fill="#8aa3c2"/></g>
+ </g>
+ <g fill="#91a8c4" opacity=".38" stroke="none" style="font:italic 11px Georgia,serif">
+  <text x="25" y="89">∑x²</text><text x="204" y="132">F = ma</text><text x="291" y="270">πr²</text>
+  <text x="29" y="390">a²+b²</text><text x="270" y="425">∫ f(x)</text><text x="148" y="572">H₂O</text>
+  <text x="216" y="720">E = mc²</text><text x="28" y="790">Δx / Δt</text>
+ </g>
+ <g fill="none" stroke="#8aa3c2" stroke-width=".85" opacity=".54">
+  <g transform="translate(-8 38)"><circle r="31"/><circle r="20" stroke-dasharray="2 4"/><path d="M-37 0h74M0-37v74M-26-26l52 52M26-26l-52 52"/></g>
+  <g transform="translate(365 35)"><path d="M-20 0h40M0-20v40M-14-14l28 28M14-14l-28 28"/><circle r="25"/><circle r="5"/></g>
+  <g transform="translate(14 185)"><path d="M-22 15h44M-18 15V-9h36v24M-11-9v-9h22v9M-7-18l7-10 7 10"/><circle r="30" stroke-dasharray="3 5"/></g>
+  <g transform="translate(365 286)"><path d="M-24-12l24-14 24 14v27H-24zM-24-12L0 2l24-14M0 2v13"/><circle r="34" stroke-dasharray="2 5"/></g>
+  <g transform="translate(4 365)"><path d="M-20 16h40M-15 16V-4h30v20M-9-4v-12h18v12M-6-16l6-9 6 9"/></g>
+  <g transform="translate(370 435)"><path d="M-26 0h52M-18-13h36M-18 13h36M0-25v50"/><circle r="20"/><circle r="8"/></g>
+  <g transform="translate(4 563)"><path d="M-25 17l13-34 12 22 9-13 16 25zM-27 23h54"/><circle cx="-12" cy="-17" r="2" fill="#8aa3c2"/></g>
+  <g transform="translate(368 745)"><path d="M0-29l7 14 16-6-6 16 14 7-14 7 6 16-16-6-7 14-7-14-16 6 6-16-14-7 14-7-6-16 16 6z"/><circle r="8"/></g>
+  <g transform="translate(183 803)"><path d="M-31 16h62M-23 16C-12-18 12-18 23 16M-16 7h32M-9-5h18M0-20v40"/><circle r="34" stroke-dasharray="2 5"/></g>
+  <path d="M28 54h39m-19-18v36m-13-13 26-26m0 26L35 36" stroke-dasharray="3 3"/>
+  <path d="M336 548h25m-13-13v26m-9-9 18-18m0 18-18-18"/>
+ </g>
+ <g fill="#91a8c4" opacity=".4" stroke="none" style="font:italic 10px Georgia,serif">
+  <text x="5" y="275">v = d/t</text><text x="326" y="345">∮B·dl</text>
+  <text x="8" y="482">Σ F</text><text x="320" y="625">x² + y²</text>
+  <text x="16" y="735">∫dx</text><text x="312" y="790">Ω / R</text>
+ </g>
+</svg>
+<header>
+ <select id="group" aria-label="Nhóm công dụng"></select>
+ <div class="dots">
+  <button id="home" style="background:#f0689a" aria-label="Về trang chính" title="Về trang chính"></button>
+  <button id="list" style="background:#4f9cf5" aria-label="Danh sách cây" title="Danh sách cây"></button>
+  <button id="wiki" style="background:#38c07f" aria-label="Xem trên Wikipedia" title="Xem trên Wikipedia"></button>
+ </div>
+</header>
+<main>
+ <div class="card" id="card"></div>
+ <div class="info" id="info" aria-live="polite"></div>
+</main>
+<footer><button class="next" id="next">Xem cây khác</button></footer>
+<dialog id="dlg"></dialog>
+<script>
+const PLANTS=[{"n":"Gừng","s":"Zingiber officinale Roscoe","b":"Thân rễ","c":["Ấm bụng","Đỡ buồn nôn","Đầy bụng","Cảm lạnh","Ho"],"l":"Tên khoa học cần đối chiếu với mẫu cây thực tế.","w":"Zingiber officinale"},{"n":"Nghệ","s":"Curcuma longa L.","b":"Thân rễ","c":["Tiêu hóa","Dạ dày","Mờ sẹo"],"l":"Không xem thông tin truyền thống là hướng dẫn điều trị.","w":"Curcuma longa"},{"n":"Tía tô","s":"Perilla frutescens (L.) Britton","b":"Lá, phần trên mặt đất","c":["Cảm lạnh","Ho","Đầy bụng","Dị ứng cua cá"],"l":"Tên khoa học có thể khác theo giống/nguồn phân loại.","w":"Perilla frutescens"},{"n":"Rau má","s":"Centella asiatica (L.) Urb.","b":"Phần trên mặt đất","c":["Thanh nhiệt","Giải độc","Lợi tiểu","Lành da"],"l":"Không tự dùng thay thuốc hoặc trì hoãn khám bệnh.","w":"Centella asiatica"},{"n":"Sả","s":"Cymbopogon citratus (DC.) Stapf","b":"Lá, bẹ/thân giả","c":["Giải cảm","Xông hơi","Tiêu hóa","Đầy bụng"],"l":"Tinh dầu đậm đặc khác với cách dùng làm thực phẩm.","w":"Cymbopogon citratus"},{"n":"Lá lốt","s":"Piper sarmentosum Roxb.","b":"Lá","c":["Đau nhức xương khớp","Mồ hôi tay chân","Đầy bụng"],"l":"Cần nhận diện đúng loài trước khi thu hái.","w":"Piper sarmentosum"},{"n":"Diếp cá","s":"Houttuynia cordata Thunb.","b":"Phần trên mặt đất","c":["Thanh nhiệt","Lợi tiểu","Mụn nhọt","Trĩ"],"l":"Rửa sạch kỹ nếu dùng làm rau sống.","w":"Houttuynia cordata"},{"n":"Trầu không","s":"Piper betle L.","b":"Lá","c":["Dùng ngoài","Sát khuẩn","Ngứa","Viêm da"],"l":"Không tự pha chế hoặc uống chế phẩm đậm đặc.","w":"Piper betle"},{"n":"Ngải cứu","s":"Artemisia argyi H.Lév. & Vaniot","b":"Lá, phần trên mặt đất","c":["Điều hòa kinh nguyệt","Đau bụng kinh","Nhức do lạnh"],"l":"Cần xác định đúng loài; phụ nữ mang thai nên hỏi nhân viên y tế trước khi dùng dạng thuốc.","w":"Artemisia argyi"},{"n":"Đinh lăng","s":"Polyscias fruticosa (L.) Harms","b":"Lá, rễ","c":["Bồi bổ","Đỡ mệt mỏi","Lợi sữa"],"l":"Bộ phận dùng và cách chế biến cần theo nguồn chuyên môn.","w":"Polyscias fruticosa"},{"n":"Mã đề","s":"Plantago asiatica L.","b":"Lá, hạt","c":["Lợi tiểu","Thanh nhiệt","Ho có đờm"],"l":"Không tự dùng để xử lý triệu chứng kéo dài hoặc nặng.","w":"Plantago asiatica"},{"n":"Bạc hà","s":"Mentha × piperita L.","b":"Lá","c":["Cảm nóng","Nghẹt mũi","Đau họng","Đầy bụng"],"l":"Tinh dầu bạc hà cô đặc không tương đương lá dùng làm thực phẩm.","w":"Peppermint"},{"n":"Nha đam","s":"Aloe vera (L.) Burm.f.","b":"Gel lá; phần lá cần phân biệt rõ","c":["Dịu da (bôi ngoài)","Bỏng nhẹ","Cháy nắng"],"l":"Nhựa vàng/latex của lá khác với gel; không tự uống hoặc tự chế thuốc.","w":"Aloe vera"},{"n":"Sen","s":"Nelumbo nucifera Gaertn.","b":"Hạt, lá, hoa và các bộ phận khác","c":["An thần","Dễ ngủ","Bồi bổ","Tiêu chảy"],"l":"Mỗi bộ phận có cách dùng khác nhau; ghi rõ bộ phận khi tra cứu.","w":"Nelumbo nucifera"},{"n":"Chè xanh","s":"Camellia sinensis (L.) Kuntze","b":"Lá","c":["Tỉnh táo","Chống oxy hóa","Rửa ngoài da"],"l":"Đồ uống có caffeine có thể không phù hợp với một số người hoặc thời điểm.","w":"Camellia sinensis"},{"n":"Kim ngân","s":"Lonicera japonica Thunb.","b":"Hoa/nụ, cành lá tùy tài liệu","c":["Thanh nhiệt","Mụn nhọt","Rôm sảy","Viêm họng"],"l":"Không tự dùng thay thuốc điều trị.","w":"Lonicera japonica"},{"n":"Rau sam","s":"Portulaca oleracea L.","b":"Phần trên mặt đất","c":["Thanh nhiệt","Giải độc","Đi lỵ","Mụn nhọt"],"l":"Nhận diện đúng cây, rửa sạch trước khi ăn.","w":"Portulaca oleracea"},{"n":"Cỏ nhọ nồi","s":"Eclipta prostrata (L.) L.","b":"Phần trên mặt đất","c":["Cầm máu","Thanh nhiệt"],"l":"Công dụng dân gian không đồng nghĩa hiệu quả điều trị đã được chứng minh.","w":"Eclipta prostrata"},{"n":"Hương nhu tía","s":"Ocimum tenuiflorum L.","b":"Lá, phần trên mặt đất","c":["Giải cảm","Ra mồ hôi","Gội đầu"],"l":"Đối chiếu tên khoa học và đặc điểm nhận dạng trước khi dùng.","w":"Ocimum tenuiflorum"},{"n":"Quế","s":"Cinnamomum cassia (L.) J.Presl","b":"Vỏ thân","c":["Ấm người","Đau bụng","Tiêu chảy do lạnh"],"l":"Không dùng lượng lớn hoặc chế phẩm đậm đặc nếu chưa hỏi chuyên môn.","w":"Cinnamomum cassia"},{"n":"Húng chanh","s":"Coleus amboinicus Lour.","b":"Lá","c":["Ho","Đờm","Đau họng","Cảm cúm"],"l":"Tên phân loại có thể được ghi là Plectranthus amboinicus trong một số nguồn.","w":"Coleus amboinicus"},{"n":"Kinh giới","s":"Elsholtzia ciliata (Thunb.) Hyl.","b":"Phần trên mặt đất","c":["Giải cảm","Mẩn ngứa","Dị ứng da"],"l":"Không dùng thông tin dân gian thay cho tư vấn y tế.","w":"Elsholtzia ciliata"},{"n":"Cúc hoa","s":"Chrysanthemum × morifolium (Ramat.) Hemsl.","b":"Cụm hoa","c":["Thanh nhiệt","Đau đầu","Mỏi mắt"],"l":"Kiểm tra dị ứng với các cây họ Cúc.","w":"Chrysanthemum × morifolium"},{"n":"Lạc tiên","s":"Passiflora foetida L.","b":"Phần trên mặt đất","c":["An thần","Giấc ngủ"],"l":"Cần đối chiếu đúng loài; không tự phối hợp với thuốc an thần.","w":"Passiflora foetida"},{"n":"Sắn dây","s":"Pueraria montana var. lobata (Willd.) Maesen & S.M.Almeida ex Sanjappa & Predeep","b":"Rễ củ","c":["Giải nhiệt","Giải khát"],"l":"Phân biệt bột sắn dây nguyên chất với sản phẩm pha trộn.","w":"Pueraria montana"},{"n":"Atisô","s":"Cynara cardunculus L. (nhóm atisô trồng)","b":"Cụm hoa, lá tùy sản phẩm","c":["Gan mật","Lợi tiểu","Tiêu hóa"],"l":"Không suy diễn công dụng của sản phẩm từ riêng tên cây.","w":"Artichoke"}];
+const GROUPS={'Tất cả cây':/./,'Giải cảm':/cảm/i,'Ho, họng':/\bHo\b|họng|Đờm/,'Tiêu hóa':/bụng$|Tiêu|Dạ dày/,'Thanh nhiệt':/nhiệt/i,'Giấc ngủ':/ngủ|An thần/i,'Ngoài da':/da\b|ngoài|ngứa|Mụn|Rôm/i};
+const $=id=>document.getElementById(id);
+const imgs={};
+let pool=PLANTS,cur;
+async function show(p){
+ cur=p;
+ $('info').innerHTML=`<h1>${p.n}</h1><div class="sci">${p.s}</div><div class="sci">Bộ phận dùng: ${p.b}</div><h2>Công dụng</h2><div class="chips">${p.c.map(x=>`<span>${x}</span>`).join('')}</div><p>Lưu ý: ${p.l}</p><p>Công dụng theo y học cổ truyền, dân gian, chỉ để tham khảo. Không thay thuốc hay việc đi khám.</p>`;
+ $('info').scrollTop=0;
+ $('card').textContent='🌿';
+ try{
+  if(!(p.w in imgs)){
+   const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles='+encodeURIComponent(p.w));
+   imgs[p.w]=(await r.json()).query.pages[0].thumbnail?.source||'';
+  }
+  if(cur===p&&imgs[p.w]){const i=new Image();i.alt=p.n;i.onload=()=>{if(cur===p)$('card').replaceChildren(i)};i.src=imgs[p.w]}
+ }catch(e){}
+}
+function random(){const o=pool.filter(p=>p!==cur);show(o.length?o[Math.floor(Math.random()*o.length)]:pool[0])}
+$('group').innerHTML=Object.keys(GROUPS).map(g=>`<option>${g}</option>`).join('');
+$('group').onchange=e=>{const re=GROUPS[e.target.value];pool=PLANTS.filter(p=>p.c.some(c=>re.test(c)));show(pool[0])};
+$('next').onclick=random;
+$('home').onclick=()=>location.assign('index.html');
+$('wiki').onclick=()=>window.open('https://en.wikipedia.org/wiki/'+encodeURIComponent(cur.w),'_blank');
+$('list').onclick=()=>{
+ $('dlg').replaceChildren(...pool.map(p=>{const b=document.createElement('button');b.textContent=p.n;b.onclick=()=>{$('dlg').close();show(p)};return b}));
+ $('dlg').showModal();
+};
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+show(PLANTS[0]);
+</script>
+</body>
+</html>

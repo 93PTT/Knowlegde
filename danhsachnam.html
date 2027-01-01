@@ -127,6 +127,13 @@ main .card{height:calc((100% - 58px - 9vh) * .45)}
 .info>.ts{display:block;text-align:left}
 .ts h3{font-size:13px;margin:10px 0 4px}
 .sci{min-height:16px}
+.khoa{display:flex;justify-content:flex-end}
+.khoa .lock{min-width:72px;padding:0 10px}
+.muc{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid #333;text-align:left}
+.muc b{color:#4fc4b0;font-size:13px;line-height:22px}
+.muc .noidung{min-height:22px;font-size:15px;line-height:22px}
+.muc .noidung[contenteditable=true]{padding:2px 8px}
+.ghichu{display:block;width:100%;min-height:42px;margin:10px 0 4px;border:1px solid #2e5378;border-radius:11px;background:#172a40;color:#4fc4b0;font:600 14px -apple-system,sans-serif;cursor:pointer}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -285,7 +292,9 @@ const chuan=t=>khongDau(gon(t));
 
 // Nhóm nấm suy ra từ cột "Ăn được không"
 const nhomCua=p=>{const t=chuan(o(p,luu.cot.an));return /(^|[^a-z])doc($|[^a-z])/.test(t)&&!/khong doc/.test(t)?'Nấm độc':/duoc lieu/.test(t)?'Dược liệu':/^an duoc/.test(t)?'Ăn được':'Khác'};
-const mauAn=p=>({'Nấm độc':'#ff8585','Dược liệu':'#e8c33c','Ăn được':'#5ed28f'})[nhomCua(p)]||'#fff';
+// Chỉ ghi "Không độc" khi bảng ghi rõ không độc hoặc ăn được, còn lại giữ chữ trong bảng
+const loaiDoc=p=>{const g=gon(o(p,luu.cot.an));return nhomCua(p)==='Nấm độc'?'Có độc':/khong doc/.test(chuan(g))||nhomCua(p)==='Ăn được'?'Không độc':g||'Chưa rõ'};
+const mauLoai=p=>({'Có độc':'#ff6b6b','Không độc':'#5ed28f'})[loaiDoc(p)]||'#e8c33c';
 
 // Dòng tiêu đề là dòng có ô STT và ô Tên; đọc tab theo GID
 const laTen=x=>chuan(x).startsWith('ten')&&!chuan(x).includes('khoa hoc');
@@ -335,8 +344,7 @@ function veAnh(p){
  const trang=document.createElement('div');trang.className='slide';trang.append(hinh);khung.append(trang);
  $('card').replaceChildren(khung);
 }
-// Các cột chữ dài: chỉ hiện nút, bấm vào mới xem nội dung
-const laCotDai=n=>/dac diem|moi truong|phan bo/.test(chuan(n));
+// Ghi chú: bấm vào ô mới xem
 function moO(i){
  const d=$('dlg');
  d.innerHTML=`<section class="details-panel"><div class="details-head"><h2>${esc(luu.cot.nhan[i].split('(')[0].trim())}</h2><button class="details-close" id="x" type="button" aria-label="Đóng">×</button></div><div class="noidung" data-k="${i}" contenteditable="${moKhoa}" spellcheck="false">${esc(o(cur,i))}</div></section>`;
@@ -345,13 +353,6 @@ function moO(i){
  $('x').onclick=()=>d.close();
  d.showModal();
 }
-// Tên nước luôn nằm 1 dòng, dài quá thì thu nhỏ chữ
-function vuaDong(){
- const h=document.querySelector('.name h1');if(!h)return;
- let co=27;h.style.fontSize=co+'px';
- while(h.scrollWidth>h.clientWidth&&co>9)h.style.fontSize=(co-=.5)+'px';
-}
-addEventListener('resize',vuaDong);
 // Nấm đã xem trong vòng hiện tại
 // mỗi danh sách (Tất cả, từng khu vực) có một vòng riêng
 const vong=get('nam-vong',{});
@@ -412,12 +413,18 @@ function show(p){
  cur=p;
  if(!p){$('card').textContent='🍄';$('info').innerHTML='<p>'+(luu.ds.length?'Không tìm thấy.':'Bấm nút xanh dương để tải dữ liệu.')+'</p>';return}
  const{cot}=luu,sua=i=>`data-k="${i}" contenteditable="${moKhoa}" spellcheck="false"`;
- // Ăn được không, Ghi chú và các cột thêm sau: hiện sẵn bên dưới
- const oTin=cot.nhan.map((n,i)=>n&&![cot.stt,cot.ten,cot.khoahoc,cot.hinh].includes(i)&&!laCotDai(n)?`<h3>${esc(n.split('(')[0].trim())}</h3><div class="noidung" ${sua(i)}${i===cot.an?` style="color:${mauAn(p)};font-weight:700"`:''}>${esc(o(p,i))}</div>`:'').join('');
- const nut=cot.nhan.map((n,i)=>n&&![cot.stt,cot.ten,cot.khoahoc,cot.hinh].includes(i)&&laCotDai(n)?`<button type="button" data-mo="${i}">${esc(n.split('(')[0].trim())}</button>`:'').join('');
+ // Mọi thông tin thành danh sách, riêng Ghi chú là 1 ô cuối cùng, bấm mới xem
+ const muc=(ten,val,them='')=>`<div class="muc"><b>${esc(ten)}</b><div class="noidung" ${them}>${esc(val)}</div></div>`;
+ const tenCot=i=>cot.nhan[i].split('(')[0].trim();
+ const con=cot.nhan.map((n,i)=>i).filter(i=>cot.nhan[i]&&![cot.stt,cot.ten,cot.khoahoc,cot.hinh,cot.an,cot.ghichu].includes(i));
+ const ds=muc('Tên tiếng Việt',o(p,cot.ten),sua(cot.ten))
+  +(cot.khoahoc>=0?muc('Tên khoa học',o(p,cot.khoahoc),sua(cot.khoahoc)+' style="font-style:italic"'):'')
+  // khi mở khóa thì hiện chữ gốc trong bảng để sửa đúng
+  +(cot.an>=0?muc('Loại',moKhoa?o(p,cot.an):loaiDoc(p),sua(cot.an)+` style="color:${mauLoai(p)};font-weight:700"`):'')
+  +con.map(i=>muc(tenCot(i),o(p,i),sua(i))).join('');
+ const ghiChu=cot.ghichu>=0?`<button type="button" class="ghichu" data-mo="${cot.ghichu}">${esc(tenCot(cot.ghichu))}</button>`:'';
  veAnh(p);
- $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci" ${cot.khoahoc>=0?sua(cot.khoahoc):''}>${esc(o(p,cot.khoahoc)||nhomCua(p))}</div><div class="mo">${nut}</div><div class="ts">${oTin}</div>`;
- vuaDong();
+ $('info').innerHTML=`<div class="khoa"><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div>${ds}${ghiChu}`;
  luuVong(daXemCua().add(p.stt));
  if(lichSu[viTri]!==p.stt){lichSu.length=viTri+1;lichSu.push(p.stt);viTri++}
  $('back').disabled=viTri<1;

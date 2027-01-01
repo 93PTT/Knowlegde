@@ -113,6 +113,18 @@ html.standalone .globe{height:100vh}
 .globe[hidden]{display:none}
 .globe canvas{display:block;width:100%;height:100%}
 .globe-head{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-radius:10px;background:#172a40e6;padding:4px 16px}
+/* vừa màn hình: ảnh nhận phần chỗ còn dư, ô dài bấm mới mở */
+main .card{flex:1 0 18%;height:auto}
+main .info{flex:0 1 auto}
+body.go main .card{flex:0 0 20%}
+.tt>div{height:var(--o,56px)}
+.tt>div:not(#oco){padding-block:4px;justify-content:center}
+.tt small{margin-bottom:1px}
+.mo{display:flex;gap:7px;margin-top:7px}
+.mo button{flex:1;min-width:0;min-height:40px;padding:4px;border:1px solid #2e5378;border-radius:11px;background:#172a40;color:#4fc4b0;font:600 13px -apple-system,sans-serif;cursor:pointer}
+.noidung{min-height:44px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+.noidung[contenteditable=true]{border:1px solid #3a4450;border-radius:11px;padding:8px}
+.noidung[contenteditable=false]:empty::before{content:'Chưa có nội dung';color:#888}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -332,7 +344,23 @@ function vuaO(){
   }
  }
 }
-addEventListener('resize',vuaO);
+// Nhiều ô quá thì hạ bớt chiều cao ô cho vừa màn hình
+function vuaManHinh(){
+ const i=$('info');let h=56;i.style.setProperty('--o',h+'px');
+ while(i.scrollHeight>i.clientHeight&&h>42)i.style.setProperty('--o',(h-=2)+'px');
+ vuaO();
+}
+addEventListener('resize',vuaManHinh);
+// Các cột chữ dài: chỉ hiện nút, bấm vào mới xem nội dung
+const laCotDai=n=>/tinh chat|cau tao|ung dung/.test(chuan(n));
+function moO(i){
+ const d=$('dlg');
+ d.innerHTML=`<section class="details-panel"><div class="details-head"><h2>${esc(luu.cot.nhan[i].split('(')[0].trim())}</h2><button class="details-close" id="x" type="button" aria-label="Đóng">×</button></div><div class="noidung" data-k="${i}" contenteditable="${moKhoa}" spellcheck="false">${esc(o(cur,i))}</div></section>`;
+ d.onclose=null;
+ d.onclick=e=>{if(e.target===d)d.close()};
+ $('x').onclick=()=>d.close();
+ d.showModal();
+}
 // Tên nước luôn nằm 1 dòng, dài quá thì thu nhỏ chữ
 function vuaDong(){
  const h=document.querySelector('.name h1');if(!h)return;
@@ -400,10 +428,11 @@ function show(p){
  cur=p;
  if(!p){$('card').textContent='⚙️';$('info').innerHTML='<p>'+(luu.ds.length?'Không tìm thấy.':'Bấm nút xanh dương để tải dữ liệu.')+'</p>';return}
  const{cot}=luu,sua=i=>`data-k="${i}" contenteditable="${moKhoa}" spellcheck="false"`;
- const oTin=cot.nhan.map((n,i)=>!n||[cot.stt,cot.ten,cot.hinh].includes(i)?'':`<div><small>${esc(n.split('(')[0].trim())}</small><span ${sua(i)}>${esc(o(p,i))}</span></div>`).join('');
+ const oTin=cot.nhan.map((n,i)=>!n||[cot.stt,cot.ten,cot.hinh].includes(i)||laCotDai(n)?'':`<div><small>${esc(n.split('(')[0].trim())}</small><span ${sua(i)}>${esc(o(p,i))}</span></div>`).join('');
+ const nut=cot.nhan.map((n,i)=>n&&![cot.stt,cot.ten,cot.hinh].includes(i)&&laCotDai(n)?`<button type="button" data-mo="${i}">${esc(n.split('(')[0].trim())}</button>`:'').join('');
  veAnh(p);
- $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(nhomCua(p))}</div><div class="tt">${oTin}</div>`;
- vuaDong();vuaO();
+ $('info').innerHTML=`<div class="name"><h1 ${sua(cot.ten)}>${esc(o(p,cot.ten))}</h1><button class="lock${moKhoa?' on':''}" id="lock">${moKhoa?'Khóa':'Mở khóa'}</button></div><div class="sci">${esc(nhomCua(p))}</div><div class="tt">${oTin}</div><div class="mo">${nut}</div>`;
+ vuaDong();vuaManHinh();
  luuVong(daXemCua().add(p.stt));
  if(lichSu[viTri]!==p.stt){lichSu.length=viTri+1;lichSu.push(p.stt);viTri++}
  $('back').disabled=viTri<1;
@@ -460,13 +489,16 @@ $('back').onclick=()=>diLichSu(-1);
 $('back').disabled=true;
 $('reload').onclick=async()=>{if(!await hoi('Tải lại trang','Bạn có muốn tải lại trang Công nghệ vật liệu không?','Ở lại','Tải lại'))return;const u=new URL(location.href);u.searchParams.set('refresh',Date.now());location.replace(u.href)};
 $('load').onclick=load;$('send').onclick=send;
-$('info').addEventListener('input',e=>{
+$('info').addEventListener('click',e=>{const b=e.target.closest('[data-mo]');if(b)moO(+b.dataset.mo)});
+const ghiSua=e=>{
  const i=e.target.dataset.k;if(!moKhoa||!i)return;
  const val=e.target.innerText.trim(),doi={...pending[cur.stt]};
  if(val===String(cur.o[i]??''))delete doi[i];else doi[i]=val;
  if(Object.keys(doi).length)pending[cur.stt]=doi;else delete pending[cur.stt];
  put('dl-sua',pending);
-});
+};
+$('info').addEventListener('input',ghiSua);
+$('dlg').addEventListener('input',ghiSua);
 $('full').onclick=()=>{$('full').hidden=true};
 // thu gọn ảnh khi đang gõ để bàn phím không che chữ
 const laO=t=>t?.closest?.('#q,[contenteditable=true]');

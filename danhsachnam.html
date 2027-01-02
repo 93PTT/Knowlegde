@@ -230,7 +230,11 @@ async function api(duoi,body){
 }
 // Ảnh chèn trong ô: xuất bảng ra .xlsx qua Drive rồi đọc ảnh theo dòng
 async function layAnhTuBang(tenTab){
- const r=await fetch('https://www.googleapis.com/drive/v3/files/'+SHEET_ID+'/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',{headers:{Authorization:'Bearer '+token}});
+ const h={headers:{Authorization:'Bearer '+token}};
+ let r=await fetch('https://www.googleapis.com/drive/v3/files/'+SHEET_ID+'/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',h);
+ // Bảng trên 10 MB: Drive API từ chối, thử link xuất trực tiếp của Google Sheet
+ if(r.status===403&&(await r.clone().text()).includes('exportSizeLimitExceeded'))
+  r=await fetch('https://docs.google.com/spreadsheets/export?id='+SHEET_ID+'&exportFormat=xlsx',h).catch(()=>{throw new Error('Bảng quá 10 MB và trình duyệt chặn đường tải dự phòng. Cần nén ảnh hoặc dùng link ảnh.')});
  if(!r.ok){const j=await r.json().catch(()=>({}));if(r.status===401)token=null;throw new Error('Không xuất được bảng để lấy ảnh ('+r.status+' '+(j.error?.errors?.[0]?.reason||'')+'): '+(j.error?.message||''))}
  const zip=await JSZip.loadAsync(await r.arrayBuffer());
  return docAnh(zip,tenTab);

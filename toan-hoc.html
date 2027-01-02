@@ -8,7 +8,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#1a1a1a;color:#eee;font-family:-apple-system,Helvetica,sans-serif}
 .blueprint{position:fixed;inset:0;width:100%;height:100%;opacity:.48;pointer-events:none}
-main{position:relative;height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0}
+main{position:relative;height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px max(12px,calc(env(safe-area-inset-bottom,0px) - 8px))}
 [hidden]{display:none!important}
 header{display:flex;gap:8px;align-items:center}
 input,.btn{height:34px;border:1px solid #385875;border-radius:11px;background:#172a40;color:#eee;font:16px -apple-system,sans-serif;padding:0 12px}
@@ -17,7 +17,7 @@ input{flex:1;min-width:0}
 #chips{display:flex;gap:6px;overflow-x:auto;flex:none}
 #chips .btn{flex:none;font-size:13px}#chips .on{border-color:#e8c33c;background:#3a3216;color:#ffd84d}
 #status{font-size:12px;color:#aaa;text-align:center}
-.scroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0px);touch-action:pan-y;scrollbar-width:none}
+.scroll{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;scrollbar-width:none}
 ::-webkit-scrollbar{display:none}
 html.standalone,html.standalone body{height:100vh}
 #detail{flex:1;min-height:0;display:flex;flex-direction:column}#top .hero{max-height:28vh;overflow-y:auto}
@@ -38,6 +38,9 @@ h1{font-size:21px}
 .panel p{margin:14px 0 16px;color:#bbb;font-size:14px}
 .actions{display:flex;justify-content:flex-end;gap:8px}.actions button{min-width:82px;height:38px;font-size:14px;background:#222a45}
 .actions .yes{background:#f0689a;border-color:#f0689a;font-weight:700}
+.title{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:8px;align-items:center}
+.lock{height:32px;border:1px solid #3a4450;border-radius:11px;background:#222;color:#bbb;font-size:13px}
+.lock.on{border-color:#e15b65;background:#48252a;color:#ff8585}
 </style></head><body>
 <svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
  <defs><pattern id="technicalGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".45" opacity=".34"/></pattern></defs>
@@ -92,7 +95,7 @@ h1{font-size:21px}
  </g>
 </svg>
 <main>
-<header><input id="q" type="search" placeholder="Tìm kiếm"><button class="dot" id="lock" style="background:#9b6cf0" aria-label="Mở khóa để sửa">🔒</button><button class="dot" id="reload" aria-label="Tải lại trang"></button><button class="dot" id="load" style="background:#4f9cf5" aria-label="Tải dữ liệu về"></button><button class="dot" id="send" style="background:#38c07f" aria-label="Tải chỗ đã sửa lên"></button></header>
+<header><input id="q" type="search" placeholder="Tìm kiếm"><button class="dot" id="reload" aria-label="Tải lại trang"></button><button class="dot" id="load" style="background:#4f9cf5" aria-label="Tải dữ liệu về"></button><button class="dot" id="send" style="background:#38c07f" aria-label="Tải chỗ đã sửa lên"></button></header>
 <div id="chips"></div>
 <div id="status" role="status"></div>
 <div class="scroll" id="list"></div>
@@ -123,7 +126,7 @@ function draw(){
 function show(i){
  cur=i;const r=shown[i],ed=open&&key(r)?'true':'false';
  const name=col('ten'),f=col('cong thuc'),box=(k,c)=>`<div class="${c}" data-k="${k}" contenteditable="${ed}" spellcheck="false">${esc(at(r,k))}</div>`;
- $('top').innerHTML=`<h1>${box(name,'')}</h1><div class="hero">${box(f,'formula')}</div>`;
+ $('top').innerHTML=`<div class="title"><h1>${box(name,'')}</h1><button class="lock${open?' on':''}" id="lock">${open?'Khóa':'Mở khóa'}</button></div><div class="hero">${box(f,'formula')}</div>`;
  $('rows').innerHTML=data.head.map((h,k)=>[col('ma'),name,f].includes(k)||(!open&&(!at(r,k)||plain(at(r,k))==='khong can hinh'))?'':`<div class="row"><b>${esc(h)}</b>${box(k,'')}</div>`).join('');
  $('rows').scrollTop=0;view(true);
 }
@@ -138,7 +141,7 @@ $('detail').addEventListener('input',e=>{
 });
 $('rows').addEventListener('focusin',()=>document.body.classList.add('typing'));
 $('detail').addEventListener('focusout',()=>document.body.classList.remove('typing'));
-$('lock').onclick=()=>{open=!open;$('lock').textContent=open?'🔓':'🔒';if(!$('detail').hidden)show(cur);$('status').textContent=open?'Đã mở khóa, bấm vào một công thức để sửa.':''};
+$('top').onclick=e=>{if(e.target.id!=='lock')return;document.activeElement?.blur();open=!open;show(cur)};
 addEventListener('popstate',e=>view(!!e.state?.d&&!!shown[cur]));
 $('chips').onclick=e=>{const b=e.target.closest('[data-g]');if(b){group=b.dataset.g;draw();$('list').scrollTop=0}};
 $('q').oninput=draw;

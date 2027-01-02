@@ -13,16 +13,17 @@ main{position:relative;height:100%;max-width:520px;margin:auto;display:flex;flex
 header{display:flex;gap:8px;align-items:center}
 input,.btn{height:34px;border:1px solid #385875;border-radius:11px;background:#172a40;color:#eee;font:16px -apple-system,sans-serif;padding:0 12px}
 input{flex:1;min-width:0}
-.dot{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:#f0689a}
-#chips{display:flex;gap:6px;overflow-x:auto;flex:none}
-#chips .btn{flex:none;font-size:13px}#chips .on{border-color:#e8c33c;background:#3a3216;color:#ffd84d}
-#status{font-size:12px;color:#aaa;text-align:center}
+.dots{display:flex;gap:4px;flex:none}.dot{width:34px;height:34px;padding:0;display:block;flex:none;border:0;border-radius:50%;background:#f0689a}
+#bar{display:flex;gap:10px;align-items:center;flex:none}#group{font-size:14px;flex:none}
+#status{flex:1;font-size:12px;color:#aaa;text-align:right}
+#options{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:60vh;overflow-y:auto}#options .btn{min-height:44px;font-size:14px}#options .on{border-color:#e8c33c;background:#3a3216;color:#ffd84d}
+#list{scroll-snap-type:y mandatory}.item{scroll-snap-align:start}.item.cut{visibility:hidden}
 .scroll{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;scrollbar-width:none}
 ::-webkit-scrollbar{display:none}
 html.standalone,html.standalone body{height:100vh}
 #detail{flex:1;min-height:0;display:flex;flex-direction:column}#top .hero{max-height:28vh;overflow-y:auto}
 body.typing #top .hero{display:none}
-[contenteditable=true]{outline:1px dashed #9b6cf0;border-radius:8px;padding:3px 6px;min-height:28px;-webkit-user-select:text;user-select:text}
+[contenteditable=true]{outline:0;min-height:22px;-webkit-user-select:text;user-select:text}
 .item{display:block;width:100%;text-align:left;margin-bottom:8px;padding:11px 13px;border:1.5px solid #2e5378;border-radius:16px;background:#172a40e6;color:#eee}
 .item small{display:block;color:#999;font-size:12px;margin-bottom:5px}
 .formula{font:20px/1.4 "Cambria Math","STIX Two Math",Georgia,serif;color:#ffd84d;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -95,12 +96,12 @@ h1{font-size:21px}
  </g>
 </svg>
 <main>
-<header><input id="q" type="search" placeholder="Tìm kiếm"><button class="dot" id="reload" aria-label="Tải lại trang"></button><button class="dot" id="load" style="background:#4f9cf5" aria-label="Tải dữ liệu về"></button><button class="dot" id="send" style="background:#38c07f" aria-label="Tải chỗ đã sửa lên"></button></header>
-<div id="chips"></div>
-<div id="status" role="status"></div>
+<header><input id="q" type="search" placeholder="Tìm kiếm"><div class="dots"><button class="dot" id="reload" aria-label="Tải lại trang"></button><button class="dot" id="load" style="background:#4f9cf5" aria-label="Tải dữ liệu về"></button><button class="dot" id="send" style="background:#38c07f" aria-label="Tải chỗ đã sửa lên"></button></div></header>
+<div id="bar"><button class="btn" id="group"></button><div id="status" role="status"></div></div>
 <div class="scroll" id="list"></div>
 <div id="detail" hidden><div id="top"></div><div class="scroll" id="rows"></div></div>
 </main>
+<div class="backdrop" id="pick" hidden><section class="panel" role="dialog" aria-modal="true" aria-label="Chọn lĩnh vực"><div id="options"></div></section></div>
 <div class="backdrop" id="dlg" hidden><section class="panel" role="dialog" aria-modal="true"><div class="head"><h2>Tải lại trang?</h2><button class="close" id="x" aria-label="Đóng">×</button></div><p>Bạn có muốn tải lại trang Toán học không?</p><div class="actions"><button class="btn" id="no">Hủy</button><button class="btn yes" id="yes">Tải lại</button></div></section></div>
 <script>
 const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
@@ -117,12 +118,21 @@ const col=name=>data.head.findIndex(h=>plain(h).startsWith(name));
 const val=(r,name)=>at(r,col(name));
 function draw(){
  const groups=[...new Set(data.rows.map(r=>val(r,'linh vuc')).filter(Boolean))];
- $('chips').innerHTML=groups.length?['',...groups].map(g=>`<button class="btn${g===group?' on':''}" data-g="${esc(g)}">${esc(g||'Tất cả')}</button>`).join(''):'';
+ $('group').textContent=(group||'Tất cả')+' ▾';$('group').hidden=!groups.length;
+ $('options').innerHTML=['',...groups].map(g=>`<button class="btn${g===group?' on':''}" data-g="${esc(g)}">${esc(g||'Tất cả')}</button>`).join('');
  const q=plain($('q').value);
  shown=data.rows.filter(r=>(!group||val(r,'linh vuc')===group)&&plain(data.head.map((h,k)=>at(r,k)).join(' ')).includes(q));
  $('list').innerHTML=shown.map((r,i)=>`<button class="item" data-i="${i}"><small>${esc(val(r,'ten'))}</small><div class="formula">${esc(val(r,'cong thuc'))}</div></button>`).join('');
  $('status').textContent=data.rows.length?shown.length+' công thức':'Chưa có dữ liệu. Bấm nút xanh để tải từ Google Sheet.';
+ requestAnimationFrame(trim);
 }
+// chỉ hiện ô nằm trọn trong khung, ô bị cắt ngang thì ẩn tới khi cuộn tới
+function trim(){
+ const box=$('list').getBoundingClientRect();if(!box.height)return;
+ for(const el of $('list').children){const b=el.getBoundingClientRect();el.classList.toggle('cut',b.bottom>box.bottom+1||b.top<box.top-1)}
+}
+$('list').addEventListener('scroll',trim,{passive:true});
+new ResizeObserver(trim).observe($('list'));
 function show(i){
  cur=i;const r=shown[i],ed=open&&key(r)?'true':'false';
  const name=col('ten'),f=col('cong thuc'),box=(k,c)=>`<div class="${c}" data-k="${k}" contenteditable="${ed}" spellcheck="false">${esc(at(r,k))}</div>`;
@@ -130,7 +140,7 @@ function show(i){
  $('rows').innerHTML=data.head.map((h,k)=>[col('ma'),name,f].includes(k)||(!open&&(!at(r,k)||plain(at(r,k))==='khong can hinh'))?'':`<div class="row"><b>${esc(h)}</b>${box(k,'')}</div>`).join('');
  $('rows').scrollTop=0;view(true);
 }
-function view(d){$('detail').hidden=!d;for(const id of['list','chips'])$(id).hidden=d;$('status').textContent='';$('q').disabled=d;if(!d)draw()}
+function view(d){$('detail').hidden=!d;for(const id of['list','bar'])$(id).hidden=d;$('status').textContent='';$('q').disabled=d;if(!d)draw()}
 $('list').onclick=e=>{const b=e.target.closest('[data-i]');if(b){history.pushState({d:1},'');show(+b.dataset.i)}};
 const save=()=>{try{localStorage.setItem('toan-sua',JSON.stringify(pending))}catch(e){}};
 $('detail').addEventListener('input',e=>{
@@ -143,7 +153,8 @@ $('rows').addEventListener('focusin',()=>document.body.classList.add('typing'));
 $('detail').addEventListener('focusout',()=>document.body.classList.remove('typing'));
 $('top').onclick=e=>{if(e.target.id!=='lock')return;document.activeElement?.blur();open=!open;show(cur)};
 addEventListener('popstate',e=>view(!!e.state?.d&&!!shown[cur]));
-$('chips').onclick=e=>{const b=e.target.closest('[data-g]');if(b){group=b.dataset.g;draw();$('list').scrollTop=0}};
+$('group').onclick=()=>$('pick').hidden=false;
+$('pick').onclick=e=>{const b=e.target.closest('[data-g]');if(b){group=b.dataset.g;draw();$('list').scrollTop=0}if(b||e.target===$('pick'))$('pick').hidden=true};
 $('q').oninput=draw;
 // vuốt giữa màn hình để đổi công thức, mép trái dành cho vuốt quay về
 let start=null;

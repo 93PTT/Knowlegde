@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1a1a1a">
+<link rel="apple-touch-icon" href="logo.png?v=5"><title>Toán học</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1a1a1a;color:#eee;font-family:-apple-system,Helvetica,sans-serif}
+.blueprint{position:fixed;inset:0;width:100%;height:100%;opacity:.48;pointer-events:none}
+main{position:relative;height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+header{display:flex;gap:8px;align-items:center}
+input,.btn{height:34px;border:1px solid #385875;border-radius:11px;background:#172a40;color:#eee;font:16px -apple-system,sans-serif;padding:0 12px}
+input{flex:1;min-width:0}
+.dot{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:#f0689a}
+#chips{display:flex;gap:6px;overflow-x:auto;flex:none}
+#chips .btn{flex:none;font-size:13px}#chips .on{border-color:#e8c33c;background:#3a3216;color:#ffd84d}
+#status{font-size:12px;color:#aaa;text-align:center}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:16px;touch-action:pan-y}
+.item{display:block;width:100%;text-align:left;margin-bottom:8px;padding:11px 13px;border:1.5px solid #2e5378;border-radius:16px;background:#172a40e6;color:#eee}
+.item small{display:block;color:#999;font-size:12px;margin-bottom:5px}
+.formula{font:20px/1.4 "Cambria Math","STIX Two Math",Georgia,serif;color:#ffd84d;overflow-wrap:anywhere;white-space:pre-wrap}
+h1{font-size:21px}
+.hero{margin:10px 0;padding:22px 12px;text-align:center;border:1.5px solid #e8c33c;border-radius:20px;background:#172a40}
+.hero .formula{font-size:27px}
+.row{padding:9px 2px;border-bottom:1px solid #333;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.row b{display:block;color:#4fc4b0;font-size:13px}
+.backdrop{position:fixed;inset:0;display:grid;place-items:center;padding:18px;background:#0009;z-index:5}
+.panel{width:min(100%,390px);padding:16px;border:1px solid #385875;border-radius:18px;background:#1a1a1a}
+.head{display:flex;justify-content:space-between;align-items:center}.head h2{font-size:19px}
+.close{width:34px;height:34px;border:1px solid #444;border-radius:50%;background:#2b2b2b;color:#eee;font-size:23px}
+.panel p{margin:14px 0 16px;color:#bbb;font-size:14px}
+.actions{display:flex;justify-content:flex-end;gap:8px}.actions button{min-width:82px;height:38px;font-size:14px;background:#222a45}
+.actions .yes{background:#f0689a;border-color:#f0689a;font-weight:700}
+</style></head><body>
+<svg class="blueprint" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><pattern id="technicalGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#60748d" stroke-width=".45" opacity=".34"/></pattern></defs>
+ <rect width="375" height="812" fill="url(#technicalGrid)"/>
+ <g fill="none" stroke="#8aa3c2" stroke-width="1" opacity=".44">
+  <g transform="translate(47 125)"><circle cx="0" cy="0" r="18"/><circle cx="0" cy="0" r="7"/><path d="M-25 0h50M0-25v50M-13-13l26 26M13-13l-26 26" stroke-dasharray="3 4"/></g>
+  <g transform="translate(320 205)"><path d="M0-24v48M-21-12l42 24M21-12l-42 24"/><ellipse rx="27" ry="10" transform="rotate(45)"/><ellipse rx="27" ry="10" transform="rotate(-45)"/><circle r="3" fill="#8aa3c2"/></g>
+  <g transform="translate(62 430)"><path d="M-22 18l22-38 22 38zM-12 8h24M0-20v28"/><circle cx="0" cy="-3" r="28" stroke-dasharray="2 5"/></g>
+  <g transform="translate(310 594)"><path d="M-24-12h48v28h-48zM-14-12v-8h28v8M-12 0h24M-12 8h16"/><path d="M-34 25h68" stroke-dasharray="4 4"/></g>
+  <path d="M18 700h54l12-12 14 24 14-24 14 12h45" stroke-dasharray="5 4"/>
+  <path d="M250 76h34m-17-17v34m-12-12 24-24m0 24-24-24"/>
+ </g>
+ <g fill="none" stroke="#8aa3c2" stroke-width=".9" opacity=".5">
+  <g transform="translate(150 72)"><path d="M-16-10l16-9 16 9v19L0 19l-16-10zM-16-10L0 0l16-10M0 0v19"/><circle cx="0" cy="0" r="27" stroke-dasharray="2 5"/></g>
+  <g transform="translate(270 154)"><path d="M-18 17c2-12 7-27 18-30 11 3 16 18 18 30zM-11 7h22M-7-1H7M-3-9H3"/><path d="M-24 22h48"/></g>
+  <g transform="translate(108 238)"><circle r="21"/><circle r="6"/><ellipse rx="30" ry="10" transform="rotate(35)"/><ellipse rx="30" ry="10" transform="rotate(-35)"/><circle cx="23" cy="-10" r="2.5" fill="#8aa3c2"/></g>
+  <g transform="translate(240 300)"><path d="M-22-14h44M-17-14v28M-6-14v28M6-14v28M17-14v28M-24 15h48M-27-19h54l-27-12z"/></g>
+  <g transform="translate(55 314)"><path d="M-17-17h34v34h-34zM-17-6h34M-17 5h34M-6-17v34M5-17v34"/><path d="M-26 24h52" stroke-dasharray="3 4"/></g>
+  <g transform="translate(167 355)"><path d="M-21 17C-8 4-8-6-3-17c3 11 7 21 24 34M-15 8h30M-11-2h22M-7-11h14"/><circle r="28" stroke-dasharray="1 5"/></g>
+  <g transform="translate(326 365)"><path d="M0-22v44M-22 0h44M-16-16l32 32M16-16l-32 32"/><circle r="20"/><circle r="9"/></g>
+  <g transform="translate(94 515)"><path d="M-22 18h44M-17 18V2a17 17 0 0 1 34 0v16M-10 18V4a10 10 0 0 1 20 0v14M-3 18V6a3 3 0 0 1 6 0v12"/><path d="M-26 23h52" stroke-dasharray="3 4"/></g>
+  <g transform="translate(218 488)"><path d="M-21-17l42 34M-21 17l42-34M-21-17h42v34h-42z"/><circle r="7"/><path d="M0-27v54M-28 0h56" stroke-dasharray="2 4"/></g>
+  <g transform="translate(305 473)"><path d="M-19-20h38v40h-38zM-12-12h24M-12-4h18M-12 4h24M-12 12h12"/><circle cx="23" cy="-20" r="3"/></g>
+  <g transform="translate(50 621)"><path d="M-22 18h44M-16 18V0h32v18M-12 0v-12h24V0M-8-12l8-12 8 12M-8 7h16"/></g>
+  <g transform="translate(176 648)"><path d="M-22 0c8-18 16-18 22 0s14 18 22 0M-22 11c8-18 16-18 22 0s14 18 22 0"/><path d="M-25-22h50M-25 22h50" stroke-dasharray="3 4"/></g>
+  <g transform="translate(294 679)"><path d="M0-24l6 11 13-5-5 13 11 5-11 6 5 13-13-5-6 11-6-11-13 5 5-13-11-6 11-5-5-13 13 5z"/><circle r="7"/></g>
+  <g transform="translate(113 746)"><path d="M-20 14C-10-19 10-19 20 14M-14 7h28M-8-6h16M0-20v40"/><circle r="27" stroke-dasharray="2 5"/></g>
+  <g transform="translate(246 766)"><path d="M-22 16l11-32 11 21 9-13 13 24zM-24 22h48"/><circle cx="-11" cy="-16" r="2" fill="#8aa3c2"/><circle cx="9" cy="-8" r="2" fill="#8aa3c2"/></g>
+ </g>
+ <g fill="#91a8c4" opacity=".38" stroke="none" style="font:italic 11px Georgia,serif">
+  <text x="25" y="89">∑x²</text><text x="204" y="132">F = ma</text><text x="291" y="270">πr²</text>
+  <text x="29" y="390">a²+b²</text><text x="270" y="425">∫ f(x)</text><text x="148" y="572">H₂O</text>
+  <text x="216" y="720">E = mc²</text><text x="28" y="790">Δx / Δt</text>
+ </g>
+ <g fill="none" stroke="#8aa3c2" stroke-width=".85" opacity=".54">
+  <g transform="translate(-8 38)"><circle r="31"/><circle r="20" stroke-dasharray="2 4"/><path d="M-37 0h74M0-37v74M-26-26l52 52M26-26l-52 52"/></g>
+  <g transform="translate(365 35)"><path d="M-20 0h40M0-20v40M-14-14l28 28M14-14l-28 28"/><circle r="25"/><circle r="5"/></g>
+  <g transform="translate(14 185)"><path d="M-22 15h44M-18 15V-9h36v24M-11-9v-9h22v9M-7-18l7-10 7 10"/><circle r="30" stroke-dasharray="3 5"/></g>
+  <g transform="translate(365 286)"><path d="M-24-12l24-14 24 14v27H-24zM-24-12L0 2l24-14M0 2v13"/><circle r="34" stroke-dasharray="2 5"/></g>
+  <g transform="translate(4 365)"><path d="M-20 16h40M-15 16V-4h30v20M-9-4v-12h18v12M-6-16l6-9 6 9"/></g>
+  <g transform="translate(370 435)"><path d="M-26 0h52M-18-13h36M-18 13h36M0-25v50"/><circle r="20"/><circle r="8"/></g>
+  <g transform="translate(4 563)"><path d="M-25 17l13-34 12 22 9-13 16 25zM-27 23h54"/><circle cx="-12" cy="-17" r="2" fill="#8aa3c2"/></g>
+  <g transform="translate(368 745)"><path d="M0-29l7 14 16-6-6 16 14 7-14 7 6 16-16-6-7 14-7-14-16 6 6-16-14-7 14-7-6-16 16 6z"/><circle r="8"/></g>
+  <g transform="translate(183 803)"><path d="M-31 16h62M-23 16C-12-18 12-18 23 16M-16 7h32M-9-5h18M0-20v40"/><circle r="34" stroke-dasharray="2 5"/></g>
+  <path d="M28 54h39m-19-18v36m-13-13 26-26m0 26L35 36" stroke-dasharray="3 3"/>
+  <path d="M336 548h25m-13-13v26m-9-9 18-18m0 18-18-18"/>
+ </g>
+ <g fill="#91a8c4" opacity=".4" stroke="none" style="font:italic 10px Georgia,serif">
+  <text x="5" y="275">v = d/t</text><text x="326" y="345">∮B·dl</text>
+  <text x="8" y="482">Σ F</text><text x="320" y="625">x² + y²</text>
+  <text x="16" y="735">∫dx</text><text x="312" y="790">Ω / R</text>
+ </g>
+</svg>
+<main>
+<header><input id="q" type="search" placeholder="Tìm công thức"><button class="dot" id="reload" aria-label="Tải lại trang"></button><button class="dot" id="load" style="background:#4f9cf5" aria-label="Tải dữ liệu về"></button></header>
+<div id="chips"></div>
+<div id="status" role="status"></div>
+<div class="scroll" id="list"></div>
+<div class="scroll" id="detail" hidden></div>
+</main>
+<div class="backdrop" id="dlg" hidden><section class="panel" role="dialog" aria-modal="true"><div class="head"><h2>Tải lại trang?</h2><button class="close" id="x" aria-label="Đóng">×</button></div><p>Bạn có muốn tải lại trang Toán học không?</p><div class="actions"><button class="btn" id="no">Hủy</button><button class="btn yes" id="yes">Tải lại</button></div></section></div>
+<script>
+const CLIENT_ID='568600833900-fuqa0rh2ueiklcivi1d2j81vsdnkgghd.apps.googleusercontent.com';
+const SHEET='https://sheets.googleapis.com/v4/spreadsheets/1ciTucUQDp-rvU7inNQYiimLTWl9XArol0y5tkgZ6GVc',GID=173563055;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plain=t=>String(t??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+let data={head:[],rows:[]},group='',shown=[],cur=0,token='';
+try{data=JSON.parse(localStorage.getItem('toan-data'))||data}catch(e){}
+const col=name=>data.head.findIndex(h=>plain(h).startsWith(name));
+const val=(r,name)=>r[col(name)]||'';
+function draw(){
+ const groups=[...new Set(data.rows.map(r=>val(r,'linh vuc')).filter(Boolean))];
+ $('chips').innerHTML=groups.length?['',...groups].map(g=>`<button class="btn${g===group?' on':''}" data-g="${esc(g)}">${esc(g||'Tất cả')}</button>`).join(''):'';
+ const q=plain($('q').value);
+ shown=data.rows.filter(r=>(!group||val(r,'linh vuc')===group)&&plain(r.join(' ')).includes(q));
+ $('list').innerHTML=shown.map((r,i)=>`<button class="item" data-i="${i}"><small>${esc(val(r,'ten'))}</small><div class="formula">${esc(val(r,'cong thuc'))}</div></button>`).join('');
+ $('status').textContent=data.rows.length?shown.length+' công thức':'Chưa có dữ liệu. Bấm nút xanh để tải từ Google Sheet.';
+}
+function show(i){
+ cur=i;const r=shown[i];
+ const skip=['ma','ten','cong thuc'].map(col);
+ $('detail').innerHTML=`<button class="btn" id="back">‹ Danh sách</button><h1 style="margin-top:12px">${esc(val(r,'ten'))}</h1><div class="hero"><div class="formula">${esc(val(r,'cong thuc'))}</div></div>`+
+  data.head.map((h,k)=>skip.includes(k)||!r[k]||plain(r[k])==='khong can hinh'?'':`<div class="row"><b>${esc(h)}</b>${esc(r[k])}</div>`).join('');
+ $('detail').scrollTop=0;view(true);
+}
+function view(open){$('detail').hidden=!open;for(const id of['list','chips','status'])$(id).hidden=open;$('q').disabled=open}
+$('list').onclick=e=>{const b=e.target.closest('[data-i]');if(b){history.pushState({d:1},'');show(+b.dataset.i)}};
+$('detail').onclick=e=>{if(e.target.id==='back')history.back()};
+addEventListener('popstate',e=>view(!!e.state?.d&&!!shown[cur]));
+$('chips').onclick=e=>{const b=e.target.closest('[data-g]');if(b){group=b.dataset.g;draw();$('list').scrollTop=0}};
+$('q').oninput=draw;
+// vuốt giữa màn hình để đổi công thức, mép trái dành cho vuốt quay về
+let start=null;
+$('detail').addEventListener('touchstart',e=>{const t=e.touches[0];start=e.touches.length===1&&t.clientX>32?{x:t.clientX,y:t.clientY}:null},{passive:true});
+$('detail').addEventListener('touchend',e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;start=null;if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.2)return;const n=cur+(dx<0?1:-1);if(shown[n])show(n)},{passive:true});
+async function get(url){const r=await fetch(url,{cache:'no-store',headers:{Authorization:'Bearer '+token}}),j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return j}
+async function fetchSheet(){
+ $('status').textContent='Đang tải dữ liệu…';
+ try{
+  const info=await get(SHEET+'?fields=sheets(properties(sheetId,title))');
+  const tab=info.sheets.find(s=>s.properties.sheetId===GID);if(!tab)throw new Error('Không thấy tab công thức.');
+  const v=(await get(SHEET+'/values/'+encodeURIComponent("'"+tab.properties.title.replace(/'/g,"''")+"'"))).values||[];
+  const at=v.findIndex(r=>r.some(c=>plain(c).startsWith('cong thuc')));if(at<0)throw new Error('Không thấy cột Công thức.');
+  data={head:v[at],rows:v.slice(at+1).filter(r=>r[v[at].findIndex(c=>plain(c).startsWith('cong thuc'))])};
+  try{localStorage.setItem('toan-data',JSON.stringify(data))}catch(e){}
+  draw();
+ }catch(e){$('status').textContent='Chưa tải được: '+e.message}
+}
+$('load').onclick=()=>{
+ if(!$('detail').hidden)history.back();
+ if(!window.google?.accounts?.oauth2){$('status').textContent='Google chưa sẵn sàng, thử lại sau vài giây.';return}
+ google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/spreadsheets.readonly',callback:r=>{if(r.error){$('status').textContent='Google không cấp quyền.';return}token=r.access_token;fetchSheet()}}).requestAccessToken();
+};
+$('reload').onclick=()=>$('dlg').hidden=false;
+$('dlg').onclick=e=>{if(e.target===$('dlg')||e.target.id==='x'||e.target.id==='no')$('dlg').hidden=true};
+$('yes').onclick=()=>{const u=new URL(location.href);u.searchParams.set('refresh',Date.now());location.replace(u.href)};
+history.replaceState(null,'');draw();
+</script></body></html>

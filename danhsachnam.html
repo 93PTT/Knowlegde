@@ -137,6 +137,8 @@ main .card{height:calc((100% - 58px - 9vh) * .45)}
 .info{display:flex;flex-direction:column;overflow:hidden}
 .info>.muc{flex:0 1 57px;min-height:0;overflow:hidden}
 .muc .noidung{max-height:100%;overflow:hidden}
+.slides{overflow:hidden;touch-action:none}
+.card,.card img{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -534,12 +536,16 @@ let cham=null;
 const main=document.querySelector('main');
 main.addEventListener('touchstart',e=>{cham=e.touches.length===1&&!e.target.closest('[contenteditable=true]')?e.touches[0]:null},{passive:true});
 main.addEventListener('touchcancel',()=>{cham=null});
-main.addEventListener('touchend',e=>{
+function vuot(e){
  if(!cham)return;
- const dx=e.changedTouches[0].clientX-cham.clientX,dy=e.changedTouches[0].clientY-cham.clientY;cham=null;
+ const t=e.changedTouches[0],dx=t.clientX-cham.clientX,dy=t.clientY-cham.clientY;
  if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ cham=null;
+ if(e.cancelable)e.preventDefault(); // tránh vuốt xong lại mở ảnh to
  if(dx<0)xemTiep();else diLichSu(-1);
-});
+}
+main.addEventListener('touchmove',vuot,{passive:false});
+main.addEventListener('touchend',e=>{vuot(e);cham=null},{passive:false});
 $('full').onclick=()=>{$('full').hidden=true};
 // thu gọn ảnh khi đang gõ để bàn phím không che chữ
 const laO=t=>t?.closest?.('#q,[contenteditable=true]');

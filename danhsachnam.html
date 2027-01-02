@@ -139,6 +139,13 @@ main .card{height:calc((100% - 58px - 9vh) * .45)}
 .muc .noidung{max-height:100%;overflow:hidden}
 .slides{overflow:hidden}main,main *{touch-action:pan-y}
 .card,.card img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* bảng tải lại: giống index.html */
+dialog .details-panel.tailai{padding:16px;border:1px solid #385875;border-radius:18px;background:#1a1a1a;box-shadow:0 12px 40px #0008;font-family:-apple-system,Helvetica,sans-serif}
+.tailai .details-head{gap:12px;margin-bottom:14px}dialog .details-panel.tailai .details-head h2{margin:0;color:#eee;font-size:19px;line-height:1.2}
+dialog .details-panel.tailai .details-close{width:34px;height:34px;border:1px solid #444;background:#2b2b2b;font-size:23px}
+.tailai .confirm-message{color:#bbb}
+dialog .details-panel.tailai .confirm-actions button{min-width:82px;height:38px;padding:0 14px;border:1px solid #385875;border-radius:11px;background:#222a45;color:#eee;font:500 14px -apple-system,Helvetica,sans-serif}
+dialog .details-panel.tailai .confirm-actions .confirm-yes{border-color:#f0689a;background:#f0689a;color:#fff;font-weight:700}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 </head>
@@ -474,9 +481,10 @@ function show(p){
 function hoi(tieuDe,noiDung,khong,co,lop='',khiDongY){
  return new Promise(xong=>{
   const d=$('dlg');let kq=false;
-  d.innerHTML=`<section class="details-panel"><div class="details-head"><h2>${tieuDe}</h2><button class="details-close" id="x" type="button" aria-label="Đóng">×</button></div><p class="confirm-message">${noiDung}</p><div class="confirm-actions"><button id="no" type="button">${khong}</button><button class="confirm-yes ${lop}" id="yes" type="button">${co}</button></div></section>`;
+  d.innerHTML=`<section class="details-panel ${lop==='tailai'?lop:''}"><div class="details-head"><h2>${tieuDe}</h2><button class="details-close" id="x" type="button" aria-label="Đóng">×</button></div><p class="confirm-message">${noiDung}</p><div class="confirm-actions"><button id="no" type="button">${khong}</button><button class="confirm-yes ${lop}" id="yes" type="button">${co}</button></div></section>`;
   $('x').onclick=$('no').onclick=()=>d.close();$('yes').onclick=()=>{kq=true;khiDongY?.();d.close()}; // gọi ngay trong cú chạm để iPhone không chặn cửa sổ đăng nhập
-  d.onclose=()=>xong(kq);d.showModal();
+  d.onclick=e=>{if(lop==='tailai'&&e.target===d)d.close()};
+  d.onclose=()=>{d.onclick=null;xong(kq)};d.showModal();
  });
 }
 
@@ -519,7 +527,7 @@ $('q').oninput=loc;
 $('next').onclick=xemTiep;
 $('back').onclick=()=>diLichSu(-1);
 $('back').disabled=true;
-$('reload').onclick=async()=>{if(!await hoi('Tải lại trang','Bạn có muốn tải lại trang Danh sách nấm không?','Ở lại','Tải lại'))return;const u=new URL(location.href);u.searchParams.set('refresh',Date.now());location.replace(u.href)};
+$('reload').onclick=async()=>{if(!await hoi('Tải lại trang?','Bạn có muốn tải lại trang Danh sách nấm không?','Hủy','Tải lại','tailai'))return;const u=new URL(location.href);u.searchParams.set('refresh',Date.now());location.replace(u.href)};
 $('load').onclick=load;$('send').onclick=send;
 $('info').addEventListener('click',e=>{const b=e.target.closest('[data-mo]');if(b)moO(+b.dataset.mo)});
 const ghiSua=e=>{

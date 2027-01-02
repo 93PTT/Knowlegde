@@ -231,7 +231,7 @@ async function api(duoi,body){
 // Ảnh chèn trong ô: xuất bảng ra .xlsx qua Drive rồi đọc ảnh theo dòng
 async function layAnhTuBang(tenTab){
  const r=await fetch('https://www.googleapis.com/drive/v3/files/'+SHEET_ID+'/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',{headers:{Authorization:'Bearer '+token}});
- if(!r.ok)throw new Error('Không xuất được bảng để lấy ảnh ('+r.status+').');
+ if(!r.ok){const j=await r.json().catch(()=>({}));if(r.status===401)token=null;throw new Error('Không xuất được bảng để lấy ảnh ('+r.status+' '+(j.error?.errors?.[0]?.reason||'')+'): '+(j.error?.message||''))}
  const zip=await JSZip.loadAsync(await r.arrayBuffer());
  return docAnh(zip,tenTab);
 }
@@ -288,7 +288,7 @@ const esc=t=>String(t??'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&g
 const khongDau=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 const cotChu=i=>(i>=26?cotChu(Math.floor(i/26)-1):'')+String.fromCharCode(65+i%26);
 let luu=get('nam-data',{cot:{},ds:[]}),pending=get('nam-sua',{}),hinhMay={},pool=[],cur,moKhoa=false,henAn;
-const msg=(t,loai='')=>{clearTimeout(henAn);$('msg').textContent=t;$('msg').className='status '+loai;if(t&&!t.endsWith('...'))henAn=setTimeout(()=>$('msg').textContent='',3000)};
+const msg=(t,loai='')=>{clearTimeout(henAn);$('msg').textContent=t;$('msg').className='status '+loai;if(t&&loai!=='error'&&!t.endsWith('...'))henAn=setTimeout(()=>$('msg').textContent='',3000)};
 const o=(p,i)=>pending[p.stt]?.[i]??p.o[i]??'';
 const gon=t=>String(t??'').replace(/\s+/g,' ').trim();
 const chuan=t=>khongDau(gon(t));
@@ -333,7 +333,8 @@ async function taiVe(){
   }
   hinhMay=hinh;await kho('readwrite',x=>x.put(hinh,'hinh')).catch(()=>{});
   if(cur)veAnh(cur);
-  msg('Đã tải '+ds.length+' loại nấm.','ok');
+  const soAnh=Object.keys(hinh).length;
+  msg('Đã tải '+ds.length+' loại nấm, '+soAnh+' ảnh.',soAnh?'ok':'error');
  }catch(e){msg('Đã tải chữ, chưa tải được ảnh: '+e.message,'error')}
 }
 function linkAnh(l){
